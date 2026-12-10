@@ -21,4 +21,56 @@
     <value>Yesterday {0}</value>
     <comment>Item date from yesterday; {0} is the time. Reorder as needed.</comment>
   </data>
+  <data name="RuleItem" xml:space="preserve">
+    <value>Item</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="RuleItemTitle" xml:space="preserve">
+    <value>Item title</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="RuleItemBody" xml:space="preserve">
+    <value>Item body</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="RuleItemAuthor" xml:space="preserve">
+    <value>Item author</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="RuleReadStatus" xml:space="preserve">
+    <value>Read status</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="RuleFlagStatus" xml:space="preserve">
+    <value>Flag status</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="RuleEnclosure" xml:space="preserve">
+    <value>Enclosure</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="RulePodcast" xml:space="preserve">
+    <value>Podcast</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="RuleCategory" xml:space="preserve">
+    <value>Category</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="RuleFeedTitle" xml:space="preserve">
+    <value>Feed title</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="RuleFeedSource" xml:space="preserve">
+    <value>Feed source</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="RuleParentFolder" xml:space="preserve">
+    <value>Parent folder title</value>
+    <comment>Search folder rule label</comment>
+  </data>
+  <data name="NewSearchFolder" xml:space="preserve">
+    <value>New Search Folder</value>
+    <comment>Default title of a search folder that has none</comment>
+  </data>
 </root>

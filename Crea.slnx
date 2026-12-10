@@ -2,10 +2,12 @@
   <Folder Name="/src/">
     <Project Path="src/Crea.App/Crea.App.csproj" />
     <Project Path="src/Crea.Core/Crea.Core.csproj" />
+    <Project Path="src/Crea.Opml/Crea.Opml.csproj" />
     <Project Path="src/Crea.Parsing/Crea.Parsing.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Crea.Core.Tests/Crea.Core.Tests.csproj" />
+    <Project Path="tests/Crea.Opml.Tests/Crea.Opml.Tests.csproj" />
     <Project Path="tests/Crea.Parsing.Tests/Crea.Parsing.Tests.csproj" />
   </Folder>
 </Solution>

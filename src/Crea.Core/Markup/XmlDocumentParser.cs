@@ -40,6 +40,31 @@ public static class XmlDocumentParser
         }
     }
 
+    /// <summary>
+    /// Parses a well-formed XML document from bytes, honouring its encoding declaration (files such
+    /// as OPML). Same protections as <see cref="Parse(string, ICollection{string})"/>, but named HTML
+    /// entities are not accepted: only feeds need that leniency.
+    /// </summary>
+    /// <param name="data">The document bytes; read to the end, not closed.</param>
+    /// <param name="errors">Receives one "Line l, Column c: message" entry on failure; may be null.</param>
+    /// <returns>The document, or <see langword="null"/> if it is not well-formed.</returns>
+    public static XDocument? Parse(Stream data, ICollection<string>? errors)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        try
+        {
+            XmlReaderSettings settings = CreateSettings(DtdProcessing.Parse);
+            settings.CloseInput = false;
+            using XmlReader reader = XmlReader.Create(data, settings);
+            return XDocument.Load(reader, LoadOptions.PreserveWhitespace);
+        }
+        catch (XmlException exception)
+        {
+            errors?.Add(string.Create(CultureInfo.InvariantCulture, $"Line {exception.LineNumber}, Column {exception.LinePosition}: {exception.Message}"));
+            return null;
+        }
+    }
+
     /// <summary>Reader settings shared by every strict parse: no network, no file access, bounded expansion.</summary>
     /// <param name="dtdProcessing">How to treat a DOCTYPE.</param>
     /// <returns>New settings.</returns>

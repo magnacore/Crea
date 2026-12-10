@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<opml version="1.0">
+  <head>
+    <title>Liferea Feed List Export</title>
+  </head>
+  <body>
+    <outline title="Example Person" text="Example Person" description="Example Person" type="folder">
+      <outline title="Science &amp; Tech" text="Science &amp; Tech" description="Science &amp; Tech" type="folder">
+        <outline title="Alpha Lab" text="Alpha Lab" description="Alpha Lab" type="atom" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCexample0000000000000000" htmlUrl="https://www.youtube.com/channel/UCexample0000000000000000" updateInterval="-1"/>
+        <outline title="Bravo's Bench" text="Bravo's Bench" description="Bravo's Bench" type="atom" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCexample0000000000000001" htmlUrl="https://www.youtube.com/channel/UCexample0000000000000001" updateInterval="-1"/>
+        <outline title="🥷 Charlie Tips 📡" text="🥷 Charlie Tips 📡" description="🥷 Charlie Tips 📡" type="atom" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCexample0000000000000002" htmlUrl="https://www.youtube.com/channel/UCexample0000000000000002" updateInterval="-1"/>
+      </outline>
+      <outline title="Talks &quot;Live&quot;" text="Talks &quot;Live&quot;" description="Talks &quot;Live&quot;" type="folder">
+        <outline title="Delta Talks" text="Delta Talks" description="Delta Talks" type="atom" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCexample0000000000000009" htmlUrl="https://www.youtube.com/channel/UCexample0000000000000009" updateInterval="-1"/>
+      </outline>
+      <outline title="Empty" text="Empty" description="Empty" type="folder"/>
+    </outline>
+    <outline title="A Blog" text="A Blog" description="A Blog" type="rss" xmlUrl="https://blog.example.com/feed?format=rss&amp;lang=en" htmlUrl="" updateInterval="-1"/>
+  </body>
+</opml>

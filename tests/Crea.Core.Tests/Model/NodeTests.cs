@@ -191,6 +191,37 @@ public sealed class NodeTests
         Assert.Throws<InvalidOperationException>(() => node.AttachSubscription(new Subscription("https://other.example/")));
     }
 
+    [Fact]
+    public void TypeName_IsTheFeedFormatForFeedsAndTheProviderIdOtherwise()
+    {
+        Node feed = _registry.Create(NodeProviders.Feed);
+        Assert.Null(feed.TypeName);
+        feed.AttachSubscription(new Subscription("https://example.com/feed.xml") { FeedFormat = "atom" });
+        Assert.Equal("atom", feed.TypeName);
+        Assert.Equal("vfolder", _registry.Create(NodeProviders.SearchFolder).TypeName);
+        Assert.Equal("newsbin", _registry.Create(NodeProviders.NewsBin).TypeName);
+    }
+
+    [Fact]
+    public void RuleCatalog_HasLifereasRulesWithLabels()
+    {
+        Assert.Equal(
+            new[] { "exact", "exact_title", "exact_desc", "exact_author", "unread", "flagged", "enclosure", "podcast", "category", "feed_title", "feed_source", "parent_folder" },
+            RuleCatalog.All.Select(static k => k.Id));
+        Assert.Equal("Item title", RuleCatalog.Find("exact_title")?.Title(System.Globalization.CultureInfo.InvariantCulture));
+        Assert.False(RuleCatalog.Find("unread")?.NeedsParameter);
+        Assert.Null(RuleCatalog.Find("no_such_rule"));
+    }
+
+    [Fact]
+    public void SearchFolderDefinition_DefaultsToAnyMatch()
+    {
+        SearchFolderDefinition definition = new();
+        Assert.True(definition.AnyMatch);
+        Assert.False(definition.UnreadOnly || definition.TotalCount);
+        Assert.Empty(definition.Rules);
+    }
+
     [Theory]
     [InlineData("feed", NodeCapabilities.Update | NodeCapabilities.Export | NodeCapabilities.ShowUnreadCount)]
     [InlineData("folder", NodeCapabilities.AddChildren | NodeCapabilities.Subfolders | NodeCapabilities.Export)]

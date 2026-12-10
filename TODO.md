@@ -21,7 +21,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] URI helpers (escape, sanitize, RFC 3986 resolution) — `parse_uri` cases ported
 - [x] XML/XHTML safety: strict parse (no resolver, capped expansion, HTML entities), lenient HTML parse, extract, well-formed check, strip DHTML, unhtmlize/unxmlize — `parse_xml` cases ported
 - [x] Mutation controls for every rule (`tools/mutate.sh`)
-- Deferred to the phase that writes them (check a writer exists when adding): `Node` item/unread counts (6), availability (5), expansion (3); `Item` hidden flag (6) and remote read/flag states (11); `Subscription` settings flags, filter command (3), parse validity and fetch errors (2/5); every `UpdateState` field must be written by storage (4) or updates (5).
+- Deferred to the phase that writes them (check a writer exists when adding): `Node` item/unread counts (6), availability (5); `Item` hidden flag (6) and remote read/flag states (11); `Subscription` parse validity and fetch errors (5); every `UpdateState` field must be written by storage (4) or updates (5).
 
 ## Phase 2 — Feed parsing (`Crea.Parsing`)
 - [x] Pure parser pipeline: XML formats, text formats, auto-discovery (≤5), HTML formats; `FeedParseResult` instead of side effects
@@ -35,10 +35,13 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - Later phases: liferea's expected item/node JSON for these test cases (phase 8); favicon discovery from `html.c` and the gopher network fetch (phase 5); comment feeds and HTML5 enrichment (phase 6).
 
 ## Phase 3 — OPML (`Crea.Opml`)
-- [ ] Import (trusted and untrusted rules, `|command` neutralizing, type inference)
-- [ ] Export (user export and internal feed list with trusted attributes, write-then-rename)
-- [ ] Round-trip test on a synthetic fixture shaped like `liferea_youtube_rss_2026_09_28.opml`
-- [ ] Opt-in test against the user's real OPML via environment variable (file stays out of the repo)
+- [x] Import (trusted and untrusted rules, `|command` neutralising, type inference, search folders with rules, news bins, node sources)
+- [x] Export (exchange file and internal feed list, libxml2-identical output, write-then-rename, file permissions)
+- [x] Byte-identical round trips of synthetic fixtures (YouTube-shaped export and a full trusted feed list)
+- [x] Opt-in test against the user's real OPML (`CREA_REAL_OPML`): round-trips byte for byte; the file stays out of the repo
+- [x] Mutation controls (18)
+- Owed by phase 6 (feed list service): load `feedlist.opml` at startup (trusted), write `feedlist.opml.backup` after a successful load, fall back to liferea's bundled `opml/feedlist_<lang>.opml` when missing, debounced save via `OpmlExporter.ExportFile`, "Import Feed List" into a new folder titled "Imported feed list", and update `OpmlImportResult.NodesToUpdate` right away.
+- Owed by phase 11 (node sources): each source's subtree in `feedlist_<id>.opml`.
 
 ## Phase 4 — Persistence (`Crea.Storage`)
 - [ ] SQLite schema v11 (tables, indexes, triggers), migrations, startup cleanup

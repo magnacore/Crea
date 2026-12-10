@@ -123,4 +123,32 @@ public sealed class MarkupParsingTests
         XDocument? document = XmlDocumentParser.Parse("<!DOCTYPE t [<!ENTITY who \"world\">]><t>hello &who;</t>", null);
         Assert.Equal("hello world", document?.Root?.Value);
     }
+
+    [Fact]
+    public void ParseStream_HonoursTheDeclaredEncoding()
+    {
+        byte[] latin1 = System.Text.Encoding.Latin1.GetBytes("<?xml version=\"1.0\" encoding=\"ISO-8859-1\"?><t>caf\u00e9</t>");
+        using MemoryStream stream = new(latin1);
+        Assert.Equal("caf\u00e9", XmlDocumentParser.Parse(stream, null)?.Root?.Value);
+    }
+
+    [Fact]
+    public void ParseStream_RefusesEntityExpansionBombsAndReportsErrors()
+    {
+        string bomb = "<!DOCTYPE t [<!ENTITY a \"aaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\"><!ENTITY c \"&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;\">"
+            + "<!ENTITY d \"&c;&c;&c;&c;&c;&c;&c;&c;&c;&c;\"><!ENTITY e \"&d;&d;&d;&d;&d;&d;&d;&d;&d;&d;\"><!ENTITY f \"&e;&e;&e;&e;&e;&e;&e;&e;&e;&e;\">"
+            + "<!ENTITY g \"&f;&f;&f;&f;&f;&f;&f;&f;&f;&f;\">]><t>&g;</t>";
+        using MemoryStream stream = new(System.Text.Encoding.UTF8.GetBytes(bomb));
+        List<string> errors = [];
+        Assert.Null(XmlDocumentParser.Parse(stream, errors));
+        Assert.NotEmpty(errors);
+    }
+
+    [Fact]
+    public void ParseStream_LeavesTheStreamOpen()
+    {
+        using MemoryStream stream = new(System.Text.Encoding.UTF8.GetBytes("<t/>"));
+        XmlDocumentParser.Parse(stream, null);
+        Assert.True(stream.CanRead);
+    }
 }

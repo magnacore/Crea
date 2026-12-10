@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Crea.Core.Text;
 
 namespace Crea.Core.Model;
@@ -29,7 +30,8 @@ public sealed class Node
     /// <summary>What this node supports.</summary>
     public NodeCapabilities Capabilities => Provider.Capabilities;
 
-    /// <summary>The label in the feed list; line breaks become spaces and surrounding whitespace is removed.</summary>
+    /// <summary>The label in the feed list; line breaks become spaces, surrounding whitespace is removed, null becomes empty.</summary>
+    [AllowNull]
     public string Title
     {
         get => _title;
@@ -44,6 +46,15 @@ public sealed class Node
 
     /// <summary>The subscription of a feed or node source, if any.</summary>
     public Subscription? Subscription { get; private set; }
+
+    /// <summary>Whether the node is expanded in the feed list (folders and sources).</summary>
+    public bool IsExpanded { get; set; }
+
+    /// <summary>The search folder's rules and options; set only for search folders.</summary>
+    public SearchFolderDefinition? SearchFolder { get; set; }
+
+    /// <summary>The node source type id (e.g. "fl_ttrss"); set only for node sources.</summary>
+    public string? SourceType { get; set; }
 
     /// <summary>The item list column this node sorts by.</summary>
     public NodeSortColumn SortColumn { get; private set; } = NodeSortColumn.Time;
@@ -116,6 +127,13 @@ public sealed class Node
 
         return false;
     }
+
+    /// <summary>
+    /// The type name stored in the feed list and the database (liferea's node_provider_get_name):
+    /// the provider id, except for feeds, which store their format ("rss", "atom", ...) or nothing
+    /// before the first download.
+    /// </summary>
+    public string? TypeName => ReferenceEquals(Provider, NodeProviders.Feed) ? Subscription?.FeedFormat : Provider.Id;
 
     /// <summary>Sets the item list sort for this node.</summary>
     /// <param name="column">The sort column.</param>

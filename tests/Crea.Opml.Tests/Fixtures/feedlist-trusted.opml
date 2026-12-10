@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<opml version="1.0">
+  <head>
+    <title>Liferea Feed List Export</title>
+  </head>
+  <body>
+    <outline title="News" text="News" description="News" type="folder" id="aaaaaaa" sortColumn="time" expanded="true">
+      <outline title="Full Settings" text="Full Settings" description="Full Settings" type="rss" id="bbbbbbb" sortColumn="title" sortReversed="false" xmlUrl="https://example.com/rss" htmlUrl="https://example.com/" filtercmd="xsltproc fix.xsl -" updateInterval="90" dontUseProxy="true" cacheLimit="50" encAutoDownload="true" ignoreComments="true" markAsRead="true" html5Extract="true" loadItemLink="true" alwaysShowInReducedMode="true"/>
+      <outline title="Never Cached" text="Never Cached" description="Never Cached" type="atom" id="ccccccc" sortColumn="state" xmlUrl="https://example.com/atom" htmlUrl="" updateInterval="-2" cacheLimit="0"/>
+      <outline title="Script" text="Script" description="Script" type="rss" id="ddddddd" sortColumn="parent" xmlUrl="|my-feed-script.sh --all" htmlUrl="" updateInterval="-1" cacheLimit="unlimited"/>
+    </outline>
+    <outline title="Collapsed" text="Collapsed" description="Collapsed" type="folder" id="eeeeeee" sortColumn="time" expanded="false">
+      <outline title="Not Yet Downloaded" text="Not Yet Downloaded" description="Not Yet Downloaded" id="fffffff" sortColumn="time" xmlUrl="https://new.example/feed" htmlUrl="" updateInterval="-1"/>
+    </outline>
+    <outline title="Unread Podcasts" text="Unread Podcasts" description="Unread Podcasts" type="vfolder" id="ggggggg" sortColumn="time" matchType="all" unreadOnly="true" totalCount="false">
+      <outline type="rule" text="Podcast" rule="podcast" value="" additive="true"/>
+      <outline type="rule" text="Item title" rule="exact_title" value="interview" additive="false"/>
+    </outline>
+    <outline title="Saved" text="Saved" description="Saved" type="newsbin" id="hhhhhhh" sortColumn="time"/>
+    <outline title="My TT-RSS" text="My TT-RSS" description="My TT-RSS" type="source" id="iiiiiii" sortColumn="time" sourceType="fl_ttrss" xmlUrl="https://rss.example.org" htmlUrl="" updateInterval="-1"/>
+  </body>
+</opml>
