@@ -11,5 +11,6 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Crea.Core.Tests" />
+    <InternalsVisibleTo Include="Crea.Storage" />
   </ItemGroup>
 </Project>

@@ -47,6 +47,9 @@ public sealed class Node
     /// <summary>The subscription of a feed or node source, if any.</summary>
     public Subscription? Subscription { get; private set; }
 
+    /// <summary>Whether the node's source could be read at the last update (shown with an error icon otherwise).</summary>
+    public bool IsAvailable { get; set; } = true;
+
     /// <summary>Whether the node is expanded in the feed list (folders and sources).</summary>
     public bool IsExpanded { get; set; }
 

@@ -14,7 +14,8 @@ The domain model and the utilities every other system uses. Depends only on the 
 - HTML is queried as an `XDocument` without namespaces, so liferea's XPath expressions port unchanged.
 - Model types carry liferea's normalisation rules in their setters (titles, links, longest description wins, metadata typing). Do not bypass them with reflection or raw stores.
 - `MetadataRegistry.Default` is process-wide; node sources and plugins register extra keys there.
-- Fields arrive with the phase that writes them: node counts and availability, parse validity and fetch errors are still to come (see `TODO.md`).
+- `MetadataList.Restore`/`Clear` and `Item`'s derived `HasEnclosure` exist for `Crea.Storage` (internal, via InternalsVisibleTo): stored values are restored without re-checking.
+- Fields arrive with the phase that writes them: node counts, parse validity and fetch errors are still to come (see `TODO.md`).
 
 ## Work Guidance
 - Port liferea's test cases first (`liferea/src/tests/*.c`), then the code; record every deliberate difference in `docs/divergences.md`.

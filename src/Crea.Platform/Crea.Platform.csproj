@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Operating system integration behind small interfaces: per-OS folders now; notifications,
+       credentials, tray and D-Bus in the platform phase. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Platform</RootNamespace>
+  </PropertyGroup>
+</Project>
