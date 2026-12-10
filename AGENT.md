@@ -50,7 +50,7 @@ Decided with the user; change only with their agreement.
 - Do not install anything on the computer. If you need any software, let the user know and she will install it and let you know.
 - The remote is <https://github.com/magnacore/Crea>, public, default branch `main`. Push when asked to; do not push unasked, and never force-push a published branch or tag.
 - Only `/home/manuj/Projects/Crea/Crea/` is a git repository.
-- Run `./build.sh publish` after merging, or `crea` keeps running the previous binary.
+- Run `./build.sh publish` after merging, or `crea` keeps running the previous binary. It writes only to `publish/<rid>/`; the user installs and tests that build themselves, so never install it anywhere.
 - Release with `./build.sh release`, never by hand. It refuses on a dirty tree, an untagged `HEAD`, a tag that disagrees with `<Version>`, a tag already released, a version mismatch between the binary and its package, a packaged manual that is not what `--clean --man` produces, or an AppImage that will not start. `--dry-run` does everything except publish.
 - Never risk data. No forced or lazy unmounts, no overwrite without a check, and read a file before deleting or replacing it.
 - If you come across an important piece of learning that will be beneficial in the future, turn it into a skill ans save in project folder, not outside it.
@@ -150,6 +150,8 @@ When the user requests a durable behavior change, record it here or in the relev
 - Item and web views use bundled Chromium, not the OS web view.
 - macOS shortcuts use Cmd where liferea uses Ctrl.
 - `./build.sh release` ships the Linux AppImage first.
+- `./build.sh publish` must not install a launcher or copy anything outside the repo; the user installs builds themselves.
+- Theme: follow the OS light/dark setting (on Linux the `org.freedesktop.appearance color-scheme` portal value); when the OS states no preference or cannot be read, use dark. Applies to the Avalonia UI and to rendered pages (`prefers-color-scheme`), in every package including the AppImage.
 - Never commit the user's personal OPML exports; tests use synthetic fixtures or an opt-in path.
 
 ## Child DOX Index
@@ -157,7 +159,7 @@ When the user requests a durable behavior change, record it here or in the relev
 This file (`AGENT.md`, imported by `../CLAUDE.md`) is the root DOX doc; child docs are named `AGENTS.md`.
 
 - `TODO.md` — phase-by-phase work list; the resume point for every session.
-- `build.sh` — build, test, publish and release driver (repo root, owned here).
+- `build.sh` — build, test, publish and release driver (repo root, owned here). `publish` is self-contained ReadyToRun with its own intermediates under `artifacts/`, staged and swapped in only after the binary reports `Crea <Version>` for `--version`.
 - `src/AGENTS.md` — production projects: layout, project boundaries, coding rules.
 - `docs/AGENTS.md` — liferea reference inventories and the divergence log.
 - `.claude/skills/` — project skills distilled from hard-won lessons (`cefglue-avalonia`: hosting Chromium).

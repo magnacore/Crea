@@ -10,3 +10,4 @@ Crea matches liferea 2.0.4 in behaviour and shortcuts. Every place it deliberate
 | Shortcuts on macOS | n/a | Ctrl replaced by Cmd; everything else identical | Platform convention; user decision |
 | Plugins | libpeas, Python/GJS | C# assemblies against `Crea.Sdk` | Project requirement: C# plugins |
 | YouTube items | `media:description` only used as image alt text | Thumbnail and description text both shown | AGENT.md requirement; liferea hides the description |
+| Theme fallback | Follows the desktop color scheme; light when there is no preference | Follows the OS; **dark** when there is no preference or it cannot be read | User preference |
