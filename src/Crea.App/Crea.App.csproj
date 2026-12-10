@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Crea desktop application: Avalonia UI shell and the `crea` executable. -->
+  <PropertyGroup>
+    <!-- CefGlue copies Chromium's native files only for OutputType 'Exe' with a RuntimeIdentifier,
+         so the app is 'Exe' everywhere except Windows (where 'WinExe' hides the console). -->
+    <OutputType>Exe</OutputType>
+    <OutputType Condition="$([MSBuild]::IsOSPlatform('Windows'))">WinExe</OutputType>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</RuntimeIdentifier>
+    <SelfContained Condition="'$(SelfContained)' == ''">false</SelfContained>
+    <AssemblyName>crea</AssemblyName>
+    <RootNamespace>Crea.App</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <!-- The cef.runtime packages copy Chromium into $(TargetDir) only. When publishing, point their
+       copy at the publish folder instead so the published app carries Chromium.
+       macOS packages copy only for a net10.0-macos target framework: handled in the macOS packaging phase. -->
+  <PropertyGroup Condition="'$(_IsPublishing)' == 'true' AND '$(PublishDir)' != ''">
+    <CefRedistLinuxX64TargetDir>$(PublishDir)</CefRedistLinuxX64TargetDir>
+    <CefRedistLinuxArm64TargetDir>$(PublishDir)</CefRedistLinuxArm64TargetDir>
+    <CefRedistWinX64TargetDir>$(PublishDir)</CefRedistWinX64TargetDir>
+    <CefRedistWinArm64TargetDir>$(PublishDir)</CefRedistWinArm64TargetDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="CefGlue.Next.Avalonia" />
+  </ItemGroup>
+
+  <!-- Chromium on Linux and Windows reads icudtl.dat, the .pak files and locales/ from the
+       directory that holds libcef, but the cef.runtime packages put them in Resources/.
+       Copy them up beside libcef after build and after publish so every Chromium process finds them.
+       Item globs inside a target are evaluated when it runs, after the package's own copy step. -->
+  <Target Name="FlattenCefResources" AfterTargets="Build" Condition="!$([MSBuild]::IsOSPlatform('OSX'))">
+    <ItemGroup>
+      <_CreaCefResource Include="$(TargetDir)Resources/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_CreaCefResource)" DestinationFiles="@(_CreaCefResource->'$(TargetDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="FlattenCefResourcesOnPublish" AfterTargets="Publish" Condition="!$([MSBuild]::IsOSPlatform('OSX'))">
+    <ItemGroup>
+      <_CreaCefPublishResource Include="$(PublishDir)Resources/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_CreaCefPublishResource)" DestinationFiles="@(_CreaCefPublishResource->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

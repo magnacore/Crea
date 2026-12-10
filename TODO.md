@@ -1,0 +1,102 @@
+# Crea TODO
+
+Resumable work list. One system per phase, each on a GitFlow `feature/<system>` branch off `develop`, test-first. Tick items as they merge to `develop`. References: [core inventory](docs/liferea/core-inventory.md), [UI inventory](docs/liferea/ui-inventory.md), [divergences from liferea](docs/divergences.md).
+
+## Phase 0 — Bootstrap
+- [x] Git repo, `main` + `develop`, remote `origin`
+- [x] `.editorconfig` (no `var`, file-scoped namespaces, braces), `Directory.Build.props`, `Directory.Packages.props`, `global.json`, `Crea.slnx`
+- [x] Liferea inventories in `docs/liferea/`
+- [x] Spike: Avalonia + CefGlue.Next renders HTML on linux-x64 (result: Avalonia 11.3 required; see AGENT.md)
+- [x] `build.sh build|test|publish` (`release` refuses until phase 14)
+- [x] AGENT.md stack, platform rules and Child DOX Index; child `AGENTS.md` files
+- [ ] Ask the user whether `./build.sh publish` should also install a `crea` launcher on the PATH (outside the repo)
+
+## Phase 1 — Core model and utilities (`Crea.Core`)
+- [ ] Node tree (Composite) with ids, parent/children, counts, expanded, sort column/reversed
+- [ ] Node provider strategy: feed, folder, root, search folder, news bin, node source
+- [ ] Item, Enclosure (JSON plus legacy `enc:` and bare URL forms), Metadata registry with key types and sanitizing
+- [ ] Subscription, UpdateOptions, UpdateState, error flags, cache limit and interval semantics
+- [ ] Date parsing and formatting (RFC 822, ISO 8601) — port `parse_date` cases
+- [ ] URI helpers (`common_build_url`, sanitize) — port `parse_uri` cases
+- [ ] XML/XHTML safety: strict parse, lenient HTML parse, `xhtml_extract`, well-formed check, strip DHTML, unhtmlize — port `parse_xml` cases
+
+## Phase 2 — Feed parsing (`Crea.Parsing`)
+- [ ] Parser pipeline: XML handlers, text handler, auto-discovery (≤5), HTML handlers
+- [ ] RSS 0.9x/1.0/1.1/2.0, Atom 1.0
+- [ ] Namespaces: dc, content, slash, syn, admin, cc, wfw, itunes, trackback, georss, source, media (register `http://search.yahoo.com/mrss/` explicitly)
+- [ ] YouTube: `media:group` thumbnail + description captured
+- [ ] HTML5 and ld+json feeds, gopher
+- [ ] Feed and blogroll auto-discovery — port `parse_html`, `parse_rss`, `parse_atom`, `parse_enclosure`
+
+## Phase 3 — OPML (`Crea.Opml`)
+- [ ] Import (trusted and untrusted rules, `|command` neutralizing, type inference)
+- [ ] Export (user export and internal feed list with trusted attributes, write-then-rename)
+- [ ] Round-trip test on a synthetic fixture shaped like `liferea_youtube_rss_2026_09_28.opml`
+- [ ] Opt-in test against the user's real OPML via environment variable (file stays out of the repo)
+
+## Phase 4 — Persistence (`Crea.Storage`)
+- [ ] SQLite schema v11 (tables, indexes, triggers), migrations, startup cleanup
+- [ ] Item, metadata, node, subscription, update-state, search-folder repositories; single writer
+- [ ] Settings store with every liferea key and default
+- [ ] Per-OS data/config/cache paths (`Crea.Platform`)
+
+## Phase 5 — Update pipeline (`Crea.Net`)
+- [ ] Request/result/job model, flow jobs, priority, cancel by owner
+- [ ] Channels-based queue with `max-update-threads` parallelism
+- [ ] HTTP: conditional GET, `A-IM: feed`, Cache-Control, 429 back-off, redirects, 401/410, proxy/no-proxy, cookies, UA and env overrides
+- [ ] Local file and command sources, filters (XSLT and command), timeouts
+- [ ] Effective update interval and gating — port `subscription` cases
+- [ ] Favicon discovery and download — port `favicon` cases
+- [ ] Network online/offline monitor
+
+## Phase 6 — Feed list and item state (`Crea.Core`)
+- [ ] Feed list service: events, debounced save, batched recount, startup sequence
+- [ ] Merge logic, cache limits, duplicates, enclosure auto-download hook
+- [ ] Item state: read/flag/delete, same-guid propagation, item history
+- [ ] Rules and search folders, incremental rebuild — port `rule`, `itemlist`
+- [ ] News bins, mark-all-read, comments feeds, HTML5 enrichment
+
+## Phase 7 — Plugin host and SDK (`Crea.Sdk`)
+- [ ] Contracts: app, shell, node source, auth, download extension points; feed list / item list events; menu and action registration
+- [ ] Collectible AssemblyLoadContext loader, discovery dirs, enable/disable persisted (`active-plugins`)
+- [ ] Sample plugin and authoring guide
+
+## Phase 8 — Rendering (`Crea.Rendering`)
+- [ ] Item and node JSON contracts (liferea field names)
+- [ ] Templates, CSS (light/dark), user CSS/JS hooks, CSP, `liferea://`-style scheme
+- [ ] YouTube: thumbnail **and** description text shown
+- [ ] Enclosure players, comments, image fallback, sanitizing, zoom, Update Monitor page
+
+## Phase 9 — UI shell (`Crea.App`)
+- [ ] Main window, header bar, menus, toast overlay, update status
+- [ ] Feed list view (badges, icons, context menu, DnD rules)
+- [ ] Item list view (Normal/Wide rows, sorting per node, gestures, context menu)
+- [ ] View modes Normal/Wide/Automatic, pane persistence, inline search
+- [ ] Every action and liferea shortcut (Ctrl → Cmd on macOS); browser tabs, link policy, context menus
+
+## Phase 10 — Dialogs
+- [ ] Preferences, simple subscribe, feed properties, rename, new folder, new news bin
+- [ ] Node source chooser, auth, mark-read confirm, force update
+- [ ] Advanced search, search folder properties, rule editor, about, shortcuts window
+
+## Phase 11 — Remote node sources (`Crea.Sources`)
+- [ ] OPML source, dummy source
+- [ ] JSON API mapper; Google Reader API family (Google Reader, Miniflux, TheOldReader, Reedah)
+- [ ] TT-RSS
+- [ ] WebDAV sync
+
+## Phase 12 — Platform integration (`Crea.Platform`)
+- [ ] D-Bus `org.gnome.feed.Reader` (Linux), single instance, command-line options from `main.c`
+- [ ] Tray icon with close-to-tray, notifications, credential store
+
+## Phase 13 — Bundled plugins
+- [ ] download-manager, keyring, notifications, add-bookmark-site, open-website, getfocus, tray icon
+- [ ] Python console: record divergence
+
+## Phase 14 — i18n, help, packaging
+- [ ] .resx localization, help pages, man page (`--clean --man`)
+- [ ] `./build.sh release` with every AGENT.md check; AppImage
+
+## Phase 15 — Later
+- [ ] Windows zip and macOS .app packaging; CI on Linux, Windows and macOS
+- [ ] macOS: CEF runtime packages copy only for a `net10.0-macos` target framework (see cefglue-avalonia skill)
