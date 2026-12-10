@@ -17,3 +17,18 @@ Crea matches liferea 2.0.4 in behaviour and shortcuts. Every place it deliberate
 | XHTML extraction | Copied the feed root's default namespace onto the `div`, producing two `xmlns` attributes for Atom | Only prefixed namespace declarations are copied | Logical bug: duplicate attribute |
 | RFC 822 numeric zones | Passed the whole remainder (e.g. `+0100 (CET)`) to the zone parser, which rejected it and fell back to UTC | Reads the leading `+hhmm` / `+hh:mm` token | Logical bug: correct offsets were discarded |
 | Node ids | Random letters `a`–`y` (exclusive upper bound) | `a`–`z` | Off-by-one; ids stay compatible |
+| HTML page formats | ld+json and HTML5 parsers also ran after a feed was parsed or a feed link discovered, adding page items | Run only when there is no feed and no feed link | Logical bug: duplicate or unrelated items |
+| Atom entry order | Entries with equal dates came out reversed (`g_list_insert_sorted`) | Stable newest-first sort keeps document order | Logical bug |
+| Atom feed date | Never initialised; undated entries got 0 or a stale value | Defaults to the parse time, as for RSS | Logical bug |
+| Atom `generator` | Without version or URI a null value was stored | The generator name is stored | Logical bug |
+| RSS channel `pubDate` | An unreadable date set the feed date to 0 (items dated 1970) | The parse time is kept | Logical bug |
+| Null metadata | `admin:*` without `rdf:resource`, `cc:License`, Media RSS ratings without count/max stored null values | Skipped | Logical bug |
+| Values put into HTML | RSS text input form, `cc:license` link and ld+json event image inserted raw | Escaped | Security |
+| `syn:updatePeriod` monthly | 30 weeks | 30 days | Logical bug |
+| Media RSS | Yahoo's URI (used by YouTube) recognised only via the `media` prefix; relative URLs glued as `homepage + "/" + url` | Both URIs registered; RFC 3986 resolution | Logical bug |
+| HTML5 article dates | `time@datetime` read through XHTML extraction as RFC 822: never parsed | Attribute read directly, ISO 8601 then RFC 822 | Logical bug |
+| Page description | `<meta name="description">` read from element text: always empty | Read from `content` | Logical bug |
+| ld+json WebPage name | Set the node title directly | Becomes the parse result title | Parsing has no side effects in Crea |
+| Gopher | Took 26 items (`> 25`) | 25 | Off-by-one |
+| iTunes keywords | Empty keywords (`a,,b,`) added as empty categories | Skipped | Logical bug |
+| Auto-discovery | Triggered the new download from inside the parser | Reported in the result; the update pipeline follows it | Parsing has no side effects in Crea |

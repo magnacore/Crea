@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Feed parsing: RSS, Atom, HTML5, ld+json and gopher formats, namespace extensions and feed
+       auto-discovery. Pure and thread-safe: parsing returns a result instead of changing state. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Parsing</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Crea.Core/Crea.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Parsing.Tests" />
+  </ItemGroup>
+</Project>

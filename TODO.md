@@ -24,12 +24,15 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - Deferred to the phase that writes them (check a writer exists when adding): `Node` item/unread counts (6), availability (5), expansion (3); `Item` hidden flag (6) and remote read/flag states (11); `Subscription` settings flags, filter command (3), parse validity and fetch errors (2/5); every `UpdateState` field must be written by storage (4) or updates (5).
 
 ## Phase 2 — Feed parsing (`Crea.Parsing`)
-- [ ] Parser pipeline: XML handlers, text handler, auto-discovery (≤5), HTML handlers
-- [ ] RSS 0.9x/1.0/1.1/2.0, Atom 1.0
-- [ ] Namespaces: dc, content, slash, syn, admin, cc, wfw, itunes, trackback, georss, source, media (register `http://search.yahoo.com/mrss/` explicitly)
-- [ ] YouTube: `media:group` thumbnail + description captured
-- [ ] HTML5 and ld+json feeds, gopher
-- [ ] Feed and blogroll auto-discovery — port `parse_html`, `parse_rss`, `parse_atom`, `parse_enclosure`
+- [x] Pure parser pipeline: XML formats, text formats, auto-discovery (≤5), HTML formats; `FeedParseResult` instead of side effects
+- [x] RSS 0.9x/1.0/1.1/2.0, Atom 1.0
+- [x] Namespaces: dc, content, slash, syn, admin, cc, wfw, itunes (RSS only), trackback, georss, source, media (both MRSS URIs)
+- [x] YouTube: `media:group` thumbnail + description captured (synthetic channel feed test)
+- [x] HTML5 and ld+json feeds, gopher menus
+- [x] Feed and blogroll auto-discovery — `parse_html`, `parse_rss`, `parse_atom`, enclosure-discovery cases ported
+- [x] Mutation controls for every rule (26)
+- Must be wired in phase 5 (update pipeline), or they feed nothing: apply `FeedParseResult` to the subscription — title, metadata, `FeedTime`, `Ttl`/`SynPeriod`/`SynFrequency` into `UpdateState`, follow `DiscoveredFeedUrl` (set source, update again), store `AutoDiscoveryTries`, `ForceHtml5Extract`, `IsValidXml` (blocks updates to existing items in the merge), `Error` → fetch error flags.
+- Later phases: liferea's expected item/node JSON for these test cases (phase 8); favicon discovery from `html.c` and the gopher network fetch (phase 5); comment feeds and HTML5 enrichment (phase 6).
 
 ## Phase 3 — OPML (`Crea.Opml`)
 - [ ] Import (trusted and untrusted rules, `|command` neutralizing, type inference)
