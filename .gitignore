@@ -1,0 +1,21 @@
+# Build output
+bin/
+obj/
+artifacts/
+publish/
+*.AppImage
+
+# IDE and OS
+.vs/
+.vscode/
+.idea/
+*.user
+*.swp
+.DS_Store
+
+# Test output
+TestResults/
+coverage/
+
+# Local-only inputs (personal feed lists must never be committed)
+*.local.opml
