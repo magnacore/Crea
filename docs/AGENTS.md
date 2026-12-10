@@ -1,0 +1,22 @@
+# docs
+
+## Purpose
+Durable reference for the port: what liferea does, and where Crea deliberately differs.
+
+## Ownership
+- `liferea/core-inventory.md` — liferea's non-UI systems: data model, schema, settings, OPML, update pipeline, parsers, rules, node sources, tests, gotchas.
+- `liferea/ui-inventory.md` — actions and shortcuts, window layout, dialogs, rendering contract, plugins, i18n, UI bugs.
+- `divergences.md` — every deliberate difference from liferea, with the reason.
+
+## Local Contracts
+- Inventories describe liferea 2.0.4 as found in `../liferea`; correct them when the source disagrees, never to describe Crea.
+- A phase that fixes a liferea bug or cannot match a feature adds a row to `divergences.md` in the same change.
+
+## Work Guidance
+- Re-read the relevant inventory section and the liferea source before starting a phase.
+
+## Verification
+None.
+
+## Child DOX Index
+None.

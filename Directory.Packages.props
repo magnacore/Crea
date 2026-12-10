@@ -1,0 +1,16 @@
+<Project>
+  <!-- Central Package Management: every NuGet version is pinned here and only here. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <!-- Avalonia stays on 11.3: CefGlue.Next.Avalonia is built against 11.3 and fails on 12
+       (TypeLoadException for Avalonia.Input.GotFocusEventArgs, verified in the phase 0 spike). -->
+  <ItemGroup Label="UI">
+    <PackageVersion Include="Avalonia" Version="11.3.23" />
+    <PackageVersion Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageVersion Include="CefGlue.Next.Avalonia" Version="156.8078.80" />
+  </ItemGroup>
+</Project>
