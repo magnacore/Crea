@@ -85,7 +85,7 @@ public static partial class Xhtml
             content = HtmlFragmentWriter.Write(element.Nodes());
         }
 
-        string? baseUrl = EffectiveXmlBase(element) ?? defaultBase;
+        string? baseUrl = GetBase(element) ?? defaultBase;
         if (baseUrl is not null)
         {
             div.Append(" xml:base=\"").Append(EscapeAttribute(baseUrl)).Append('"');
@@ -211,9 +211,15 @@ public static partial class Xhtml
         return escaped.ToString();
     }
 
-    /// <summary>The element's effective xml:base: every xml:base from the root down, each resolved against the previous.</summary>
-    private static string? EffectiveXmlBase(XElement element)
+    /// <summary>
+    /// The element's effective <c>xml:base</c>: every xml:base from the root down to the element,
+    /// each resolved against the previous (libxml2's xmlNodeGetBase without a document URL).
+    /// </summary>
+    /// <param name="element">The element.</param>
+    /// <returns>The base URL, or <see langword="null"/> if no ancestor declares one.</returns>
+    public static string? GetBase(XElement element)
     {
+        ArgumentNullException.ThrowIfNull(element);
         string? baseUrl = null;
         foreach (XElement current in element.AncestorsAndSelf().Reverse())
         {

@@ -6,7 +6,7 @@ The domain model and the utilities every other system uses. Depends only on the 
 ## Ownership
 - `Model/` — `Node` (Composite tree) and `NodeRegistry` (unique 7-letter ids), `INodeProvider` / `NodeProviders` (built-in kinds with liferea's capabilities), `Item`, `Enclosure`, `MetadataList` / `MetadataRegistry`, `Subscription` with `UpdateOptions`, `UpdateState`, `UpdateInterval`, `CacheLimit`.
 - `Text/` — `FeedDate` (RFC 822 / ISO 8601), `RelativeDateFormatter` (item list dates), `UriText` (escaping, RFC 3986 resolution).
-- `Markup/` — `XmlDocumentParser` (strict, safe XML), `HtmlDocumentParser` (lenient HTML as an `XDocument`), `Xhtml` (extract, well-formed check, DHTML strip, unhtmlize/unxmlize, escape).
+- `Markup/` — `XmlDocumentParser` (strict, safe XML), `HtmlDocumentParser` (lenient HTML as an `XDocument`), `Xhtml` (extract, effective `xml:base`, well-formed check, DHTML strip, unhtmlize/unxmlize, escape).
 - `Resources/CoreStrings.resx` — user-visible strings (translations add `CoreStrings.<culture>.resx`).
 
 ## Local Contracts

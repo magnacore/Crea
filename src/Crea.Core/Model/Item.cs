@@ -129,6 +129,13 @@ public sealed partial class Item
         }
     }
 
+    /// <summary>
+    /// Gives an item without a date the feed's date, without marking it valid (liferea assigns
+    /// the field directly for this). Does nothing if the item already has a date.
+    /// </summary>
+    /// <param name="time">The fallback date, usually the feed's date or the download time.</param>
+    public void SetFallbackTime(DateTimeOffset time) => Time ??= time;
+
     /// <summary>Adds an enclosure to the metadata.</summary>
     /// <param name="enclosure">The enclosure.</param>
     public void AddEnclosure(Enclosure enclosure)

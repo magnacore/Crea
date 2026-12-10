@@ -60,6 +60,25 @@ public sealed class ItemTests
     }
 
     [Fact]
+    public void SetFallbackTime_FillsAMissingDateWithoutMarkingItValid()
+    {
+        Item item = new();
+        item.SetFallbackTime(DateTimeOffset.FromUnixTimeSeconds(500));
+        Assert.Equal(500, item.Time?.ToUnixTimeSeconds());
+        Assert.False(item.HasValidTime);
+    }
+
+    [Fact]
+    public void SetFallbackTime_KeepsAnExistingDate()
+    {
+        Item item = new();
+        item.SetTime(DateTimeOffset.FromUnixTimeSeconds(100));
+        item.SetFallbackTime(DateTimeOffset.FromUnixTimeSeconds(500));
+        Assert.Equal(100, item.Time?.ToUnixTimeSeconds());
+        Assert.True(item.HasValidTime);
+    }
+
+    [Fact]
     public void AddEnclosure_StoresItInMetadata()
     {
         Item item = new();

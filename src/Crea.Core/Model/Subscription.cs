@@ -155,14 +155,23 @@ public sealed class Subscription
     /// <param name="homepage">The homepage URL, absolute or relative.</param>
     public void SetHomepage(string? homepage)
     {
-        if (homepage is null)
+        if (homepage is not null)
         {
-            return;
+            Metadata.Set("homepage", ResolveHomepage(homepage, Source));
         }
+    }
 
-        // A relative homepage resolves against the source. liferea first cut the source after its
-        // last '/'; RFC 3986 resolution drops the file name and query anyway, so the result is the same.
-        string resolved = UriText.IsAbsoluteUrl(homepage) ? homepage.TrimEnd() : UriText.BuildUrl(homepage, Source);
-        Metadata.Set("homepage", resolved);
+    /// <summary>
+    /// Resolves a homepage URL the way liferea does: absolute URLs are kept (trailing whitespace
+    /// removed), relative ones are resolved against the source. liferea first cut the source after its
+    /// last '/'; RFC 3986 resolution drops the file name and query anyway, so the result is the same.
+    /// </summary>
+    /// <param name="homepage">The homepage URL, absolute or relative.</param>
+    /// <param name="source">The subscription source, or null.</param>
+    /// <returns>The homepage to store.</returns>
+    public static string ResolveHomepage(string homepage, string? source)
+    {
+        ArgumentNullException.ThrowIfNull(homepage);
+        return UriText.IsAbsoluteUrl(homepage) ? homepage.TrimEnd() : UriText.BuildUrl(homepage, source);
     }
 }
