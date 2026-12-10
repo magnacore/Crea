@@ -135,6 +135,9 @@ public sealed class Subscription
     /// <summary>How many items to keep, or one of the <see cref="Model.CacheLimit"/> values.</summary>
     public int CacheLimit { get; set; } = Model.CacheLimit.Default;
 
+    /// <summary>Whether the server said the feed is gone for good (HTTP 410); it is not updated any more.</summary>
+    public bool IsDiscontinued { get; set; }
+
     /// <summary>The feed format that last parsed this subscription ("rss", "atom", ...), or null before the first download.</summary>
     public string? FeedFormat { get; set; }
 

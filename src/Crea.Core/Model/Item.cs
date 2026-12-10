@@ -63,8 +63,8 @@ public sealed partial class Item
     /// <summary>Whether the item is flagged.</summary>
     public bool IsFlagged { get; set; }
 
-    /// <summary>Whether the item has at least one enclosure.</summary>
-    public bool HasEnclosure { get; private set; }
+    /// <summary>Whether the item has at least one enclosure (stored in its metadata).</summary>
+    public bool HasEnclosure => Metadata.GetValues("enclosure").Count > 0;
 
     /// <summary>The id of the feed list node that holds the item.</summary>
     public string? NodeId { get; set; }
@@ -142,7 +142,6 @@ public sealed partial class Item
     {
         ArgumentNullException.ThrowIfNull(enclosure);
         Metadata.Append("enclosure", enclosure.Serialize());
-        HasEnclosure = true;
     }
 
     /// <summary>The item link made absolute against the feed's base URL.</summary>
@@ -176,7 +175,6 @@ public sealed partial class Item
             Description = Description,
             Time = Time,
             HasValidTime = HasValidTime,
-            HasEnclosure = HasEnclosure,
             SourceNr = Id,
             Metadata = Metadata.Copy(),
         };

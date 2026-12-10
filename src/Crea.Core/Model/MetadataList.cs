@@ -60,6 +60,29 @@ public sealed class MetadataList
         }
     }
 
+    /// <summary>
+    /// Appends a value that was checked when first added (restoring from the database). Values are
+    /// not checked again, which would parse every HTML value on every item load; duplicates are still
+    /// skipped.
+    /// </summary>
+    /// <param name="key">The metadata key.</param>
+    /// <param name="value">The stored value.</param>
+    internal void Restore(string key, string value)
+    {
+        List<string>? values = Find(key);
+        if (values is null)
+        {
+            _pairs.Add((key, [value]));
+        }
+        else if (!values.Contains(value, StringComparer.Ordinal))
+        {
+            values.Add(value);
+        }
+    }
+
+    /// <summary>Removes every key (before restoring a stored list).</summary>
+    internal void Clear() => _pairs.Clear();
+
     /// <summary>Replaces all values of <paramref name="key"/> with <paramref name="value"/>, unchecked.</summary>
     /// <param name="key">The metadata key.</param>
     /// <param name="value">The value.</param>

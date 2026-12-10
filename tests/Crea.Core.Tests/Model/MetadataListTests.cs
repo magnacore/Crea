@@ -86,6 +86,15 @@ public sealed class MetadataListTests
     }
 
     [Fact]
+    public void Restore_KeepsStoredValuesAsTheyAreButSkipsDuplicates()
+    {
+        MetadataList metadata = new();
+        metadata.Restore("author", "Tom & Jerry"); // Append would escape this
+        metadata.Restore("author", "Tom & Jerry");
+        Assert.Equal(new[] { "Tom & Jerry" }, metadata.GetValues("author"));
+    }
+
+    [Fact]
     public void Copy_IsIndependent()
     {
         MetadataList metadata = new();

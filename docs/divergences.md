@@ -36,3 +36,8 @@ Crea matches liferea 2.0.4 in behaviour and shortcuts. Every place it deliberate
 | OPML `xmlurl` / `xmlURL` | Recognised when guessing the type, then only `xmlUrl` was read, so the feed had no URL | All three spellings read | Logical bug |
 | OPML non-`opml` root | Reported an error but returned success | Import fails | Logical bug |
 | OPML node source without `sourceType` | A broken node was added anyway | Skipped with an error | Logical bug |
+| Database migrations | Migrated schema versions 5–10 (liferea 1.4–1.16) | Creates and opens version 11 only; older or newer files are refused | Crea never wrote older versions; liferea 1.16+ files open unchanged |
+| Stored metadata | Saved by `REPLACE` per row number, so values removed from an item or subscription stayed in the database and came back | Rewritten whole in one transaction | Logical bug |
+| Startup cleanup | Ran `DELETE FROM search_folder_items WHERE comment = 1` on a table without that column (silently failed) | Statement dropped | Dead code |
+| Files and folders | `~/.config/liferea`, `~/.local/share/liferea/liferea.db`, GSettings | Per-OS folders named `crea`/`Crea`, `crea.db`, `settings.json` (same keys) | Multi-platform; Crea does not touch liferea's files |
+| `active-plugins` default | `['gnome-keyring']` | Empty until Crea's bundled plugins exist (phase 13) | No plugin with that id yet |

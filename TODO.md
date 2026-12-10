@@ -21,7 +21,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] URI helpers (escape, sanitize, RFC 3986 resolution) — `parse_uri` cases ported
 - [x] XML/XHTML safety: strict parse (no resolver, capped expansion, HTML entities), lenient HTML parse, extract, well-formed check, strip DHTML, unhtmlize/unxmlize — `parse_xml` cases ported
 - [x] Mutation controls for every rule (`tools/mutate.sh`)
-- Deferred to the phase that writes them (check a writer exists when adding): `Node` item/unread counts (6), availability (5); `Item` hidden flag (6) and remote read/flag states (11); `Subscription` parse validity and fetch errors (5); every `UpdateState` field must be written by storage (4) or updates (5).
+- Deferred to the phase that writes them (check a writer exists when adding): `Node` item/unread counts (6); `Item` hidden flag (6) and remote read/flag states (11); `Subscription` parse validity and fetch errors (5).
 
 ## Phase 2 — Feed parsing (`Crea.Parsing`)
 - [x] Pure parser pipeline: XML formats, text formats, auto-discovery (≤5), HTML formats; `FeedParseResult` instead of side effects
@@ -43,11 +43,15 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - Owed by phase 6 (feed list service): load `feedlist.opml` at startup (trusted), write `feedlist.opml.backup` after a successful load, fall back to liferea's bundled `opml/feedlist_<lang>.opml` when missing, debounced save via `OpmlExporter.ExportFile`, "Import Feed List" into a new folder titled "Imported feed list", and update `OpmlImportResult.NodesToUpdate` right away.
 - Owed by phase 11 (node sources): each source's subtree in `feedlist_<id>.opml`.
 
-## Phase 4 — Persistence (`Crea.Storage`)
-- [ ] SQLite schema v11 (tables, indexes, triggers), migrations, startup cleanup
-- [ ] Item, metadata, node, subscription, update-state, search-folder repositories; single writer
-- [ ] Settings store with every liferea key and default
-- [ ] Per-OS data/config/cache paths (`Crea.Platform`)
+## Phase 4 — Persistence (`Crea.Storage`, `Crea.Platform`)
+- [x] SQLite schema v11 identical to liferea (tables, indexes, triggers), version checks, vacuum, startup cleanup
+- [x] Item, metadata, node, subscription, update-state, search-folder repositories; one connection under a lock
+- [x] Settings store with every liferea key and default, migration, atomic private saves, corrupt files moved aside
+- [x] Per-OS data/config/cache folders (`AppDirectories`)
+- [x] Mutation controls (23)
+- Owed by phase 6 (feed list service): open `CreaDatabase` at `AppDirectories.DatabaseFile` on startup; after loading the feed list call `FeedListRepository.LoadSubscription` for each subscription, `SaveNode` for each node (liferea's db_node_update after import) and `RemoveNodesNotIn(root)`; compute search folder membership for `ItemRepository.Save`/`SaveState`; recount with `Count`/`CountUnread`; load and save `CreaSettings` via `SettingsStore` at `AppDirectories.SettingsFile`.
+- Owed by phase 5: write `UpdateState` fields, `Subscription.IsDiscontinued` (HTTP 410) and `Node.IsAvailable`, then `SaveSubscription`.
+- Owed by phase 13: default `active-plugins` to Crea's keyring plugin id.
 
 ## Phase 5 — Update pipeline (`Crea.Net`)
 - [ ] Request/result/job model, flow jobs, priority, cancel by owner

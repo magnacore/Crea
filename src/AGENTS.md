@@ -9,7 +9,7 @@ Production code of Crea: one project per system, matching the solution layout in
 
 ## Local Contracts
 - Planned projects, added only when their phase starts (see `TODO.md`): `Crea.Sdk` (plugin contracts, minimal dependencies), `Crea.Core` (domain model, rules, feed list), `Crea.Parsing`, `Crea.Opml`, `Crea.Storage`, `Crea.Net`, `Crea.Sources`, `Crea.Rendering`, `Crea.Platform`, `Crea.App`.
-- Dependencies point inward: `Crea.Core` and `Crea.Sdk` reference no UI, network or storage project; `Crea.Parsing` and `Crea.Opml` reference only `Crea.Core`. Only `Crea.App` references Avalonia or CefGlue.
+- Dependencies point inward: `Crea.Core` and `Crea.Sdk` reference no UI, network or storage project; `Crea.Parsing`, `Crea.Opml` and `Crea.Storage` reference only `Crea.Core`; `Crea.Platform` references nothing. Only `Crea.App` references Avalonia or CefGlue.
 - CefGlue types never leak out of `Crea.App`: other code talks to Crea's own web-view abstraction.
 - Public types and members carry XML documentation (`GenerateDocumentationFile` plus warnings-as-errors enforce it).
 
@@ -27,4 +27,6 @@ Production code of Crea: one project per system, matching the solution layout in
 - `Crea.Core/AGENTS.md` — domain model and the text, URI, date and markup utilities.
 - `Crea.Parsing/AGENTS.md` — feed formats, namespace extensions and auto-discovery.
 - `Crea.Opml/AGENTS.md` — OPML import and export in liferea's exact format.
+- `Crea.Storage/AGENTS.md` — the SQLite item database (liferea schema 11) and the settings store.
+- `Crea.Platform/AGENTS.md` — per-OS folders (and later notifications, credentials, tray, D-Bus).
 - `Crea.App/AGENTS.md` — the Avalonia application and the `crea` executable.
