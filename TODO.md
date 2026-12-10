@@ -9,7 +9,8 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Spike: Avalonia + CefGlue.Next renders HTML on linux-x64 (result: Avalonia 11.3 required; see AGENT.md)
 - [x] `build.sh build|test|publish` (`release` refuses until phase 14)
 - [x] AGENT.md stack, platform rules and Child DOX Index; child `AGENTS.md` files
-- [ ] Ask the user whether `./build.sh publish` should also install a `crea` launcher on the PATH (outside the repo)
+- [x] `./build.sh publish`: self-contained ReadyToRun, separate intermediates, staged, licence included, refuses unless `crea --version` reports `Crea <Version>` (no launcher install: the user installs builds)
+- [x] `crea -v` / `--version` prints `Crea <Version>` (liferea prints `Liferea <version>`)
 
 ## Phase 1 — Core model and utilities (`Crea.Core`)
 - [ ] Node tree (Composite) with ids, parent/children, counts, expanded, sort column/reversed
@@ -66,6 +67,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [ ] Templates, CSS (light/dark), user CSS/JS hooks, CSP, `liferea://`-style scheme
 - [ ] YouTube: thumbnail **and** description text shown
 - [ ] Enclosure players, comments, image fallback, sanitizing, zoom, Update Monitor page
+- [ ] Pages follow Crea's resolved theme (`prefers-color-scheme` set from it, not from Chromium's own guess)
 
 ## Phase 9 — UI shell (`Crea.App`)
 - [ ] Main window, header bar, menus, toast overlay, update status
@@ -73,6 +75,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [ ] Item list view (Normal/Wide rows, sorting per node, gestures, context menu)
 - [ ] View modes Normal/Wide/Automatic, pane persistence, inline search
 - [ ] Every action and liferea shortcut (Ctrl → Cmd on macOS); browser tabs, link policy, context menus
+- [ ] Theme: follow the OS light/dark setting live; dark when the OS has no preference (AGENT.md)
 
 ## Phase 10 — Dialogs
 - [ ] Preferences, simple subscribe, feed properties, rename, new folder, new news bin
@@ -88,6 +91,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 ## Phase 12 — Platform integration (`Crea.Platform`)
 - [ ] D-Bus `org.gnome.feed.Reader` (Linux), single instance, command-line options from `main.c`
 - [ ] Tray icon with close-to-tray, notifications, credential store
+- [ ] OS theme readers behind `Crea.Platform`: freedesktop portal `color-scheme` (0 none, 1 dark, 2 light) on Linux, Windows and macOS equivalents; "none" or unreadable → dark
 
 ## Phase 13 — Bundled plugins
 - [ ] download-manager, keyring, notifications, add-bookmark-site, open-website, getfocus, tray icon
@@ -96,6 +100,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 ## Phase 14 — i18n, help, packaging
 - [ ] .resx localization, help pages, man page (`--clean --man`)
 - [ ] `./build.sh release` with every AGENT.md check; AppImage
+- [ ] Learn from `/home/manuj/Projects/Canger/Canger/build.sh` (read-only reference, never modify): `release` refusals (dirty tree, untagged HEAD, tag ≠ `<Version>`, already released, binary/package version mismatch, packaged manual ≠ `--clean --man` output, AppImage must start), `--dry-run`; AppImage via `appimagetool` (`AppRun` resolving itself with `readlink -f`, `.desktop` validated with `desktop-file-validate`, icon, image needs `fuse3`/`fusermount3`, not `libfuse2`); manual generated from the packaged binary, never copied
 
 ## Phase 15 — Later
 - [ ] Windows zip and macOS .app packaging; CI on Linux, Windows and macOS

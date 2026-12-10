@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia;
 using Xilium.CefGlue;
 using Xilium.CefGlue.BrowserProcess;
@@ -26,6 +27,14 @@ public static class Program
             return 0;
         }
 
+        // liferea's -v/--version: print "<name> <version>" and exit before any UI or Chromium work.
+        // build.sh publish relies on this to check that the published binary starts at all.
+        if (args.Any(static arg => arg is "-v" or "--version"))
+        {
+            Console.WriteLine($"Crea {ProductVersion}");
+            return 0;
+        }
+
         string cachePath = Path.Combine(Path.GetTempPath(), "crea-cef", Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
         CefSettings settings = new()
         {
@@ -43,6 +52,21 @@ public static class Program
         CefRuntime.Shutdown();
         DeleteOwnCache(cachePath);
         return exitCode;
+    }
+
+    /// <summary>
+    /// The product version from <c>&lt;Version&gt;</c> in Directory.Build.props, without the
+    /// source-revision suffix ("+commit") that the SDK appends to the informational version.
+    /// </summary>
+    public static string ProductVersion
+    {
+        get
+        {
+            string informational = typeof(Program).Assembly
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
+            int plus = informational.IndexOf('+', StringComparison.Ordinal);
+            return plus < 0 ? informational : informational[..plus];
+        }
     }
 
     /// <summary>
