@@ -13,13 +13,15 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] `crea -v` / `--version` prints `Crea <Version>` (liferea prints `Liferea <version>`)
 
 ## Phase 1 — Core model and utilities (`Crea.Core`)
-- [ ] Node tree (Composite) with ids, parent/children, counts, expanded, sort column/reversed
-- [ ] Node provider strategy: feed, folder, root, search folder, news bin, node source
-- [ ] Item, Enclosure (JSON plus legacy `enc:` and bare URL forms), Metadata registry with key types and sanitizing
-- [ ] Subscription, UpdateOptions, UpdateState, error flags, cache limit and interval semantics
-- [ ] Date parsing and formatting (RFC 822, ISO 8601) — port `parse_date` cases
-- [ ] URI helpers (`common_build_url`, sanitize) — port `parse_uri` cases
-- [ ] XML/XHTML safety: strict parse, lenient HTML parse, `xhtml_extract`, well-formed check, strip DHTML, unhtmlize — port `parse_xml` cases
+- [x] Node tree (Composite) with unique ids (`NodeRegistry`), parent/children, cycle guard, title rules, sort column/reversed, base URL
+- [x] Node provider strategy: feed, folder, root, search folder, news bin, node source (ids and capabilities; behaviour joins in later phases)
+- [x] Item, Enclosure (JSON plus legacy `enc:` and bare URL forms), Metadata registry with key types and sanitizing
+- [x] Subscription (source normalisation, original source, homepage), UpdateOptions, UpdateState, interval and cache-limit values
+- [x] Date parsing and formatting (RFC 822, ISO 8601, relative item-list dates) — `parse_date` cases ported
+- [x] URI helpers (escape, sanitize, RFC 3986 resolution) — `parse_uri` cases ported
+- [x] XML/XHTML safety: strict parse (no resolver, capped expansion, HTML entities), lenient HTML parse, extract, well-formed check, strip DHTML, unhtmlize/unxmlize — `parse_xml` cases ported
+- [x] Mutation controls for every rule (`tools/mutate.sh`)
+- Deferred to the phase that writes them (check a writer exists when adding): `Node` item/unread counts (6), availability (5), expansion (3); `Item` hidden flag (6) and remote read/flag states (11); `Subscription` settings flags, filter command (3), parse validity and fetch errors (2/5); every `UpdateState` field must be written by storage (4) or updates (5).
 
 ## Phase 2 — Feed parsing (`Crea.Parsing`)
 - [ ] Parser pipeline: XML handlers, text handler, auto-discovery (≤5), HTML handlers

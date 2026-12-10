@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-visible strings of Crea.Core. Translations go in CoreStrings.<culture>.resx. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="DateToday" xml:space="preserve">
+    <value>Today {0}</value>
+    <comment>Item date from today; {0} is the time. Reorder as needed.</comment>
+  </data>
+  <data name="DateYesterday" xml:space="preserve">
+    <value>Yesterday {0}</value>
+    <comment>Item date from yesterday; {0} is the time. Reorder as needed.</comment>
+  </data>
+</root>

@@ -1,0 +1,26 @@
+# Crea.Core
+
+## Purpose
+The domain model and the utilities every other system uses. Depends only on the BCL and AngleSharp.
+
+## Ownership
+- `Model/` — `Node` (Composite tree) and `NodeRegistry` (unique 7-letter ids), `INodeProvider` / `NodeProviders` (built-in kinds with liferea's capabilities), `Item`, `Enclosure`, `MetadataList` / `MetadataRegistry`, `Subscription` with `UpdateOptions`, `UpdateState`, `UpdateInterval`, `CacheLimit`.
+- `Text/` — `FeedDate` (RFC 822 / ISO 8601), `RelativeDateFormatter` (item list dates), `UriText` (escaping, RFC 3986 resolution).
+- `Markup/` — `XmlDocumentParser` (strict, safe XML), `HtmlDocumentParser` (lenient HTML as an `XDocument`), `Xhtml` (extract, well-formed check, DHTML strip, unhtmlize/unxmlize, escape).
+- `Resources/CoreStrings.resx` — user-visible strings (translations add `CoreStrings.<culture>.resx`).
+
+## Local Contracts
+- Every remote XML document goes through `XmlDocumentParser.Parse`; never construct an `XmlReader` with a resolver or unlimited entity expansion.
+- HTML is queried as an `XDocument` without namespaces, so liferea's XPath expressions port unchanged.
+- Model types carry liferea's normalisation rules in their setters (titles, links, longest description wins, metadata typing). Do not bypass them with reflection or raw stores.
+- `MetadataRegistry.Default` is process-wide; node sources and plugins register extra keys there.
+- Fields arrive with the phase that writes them: node counts, availability and expansion, subscription settings, parse validity and fetch errors are still to come (see `TODO.md`).
+
+## Work Guidance
+- Port liferea's test cases first (`liferea/src/tests/*.c`), then the code; record every deliberate difference in `docs/divergences.md`.
+
+## Verification
+- `./build.sh test` (tests in `tests/Crea.Core.Tests`), plus a `tools/mutate.sh` control per rule changed.
+
+## Child DOX Index
+None.

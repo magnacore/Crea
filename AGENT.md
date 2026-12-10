@@ -25,11 +25,11 @@ Decided with the user; change only with their agreement.
 - UI: Avalonia **11.3** + CommunityToolkit.Mvvm. Avalonia 12 is blocked: CefGlue.Next.Avalonia is built against 11.3 and throws `TypeLoadException` (`Avalonia.Input.GotFocusEventArgs`) on 12.
 - Web content: bundled Chromium via `CefGlue.Next.Avalonia`, used only behind Crea's own web-view abstraction so the engine can be swapped.
 - Storage: Microsoft.Data.Sqlite with hand-written SQL mirroring liferea's schema; settings as JSON with liferea's GSettings keys.
-- Parsing: `XmlReader`/LINQ to XML with DTDs ignored and no resolver; AngleSharp for HTML; HtmlSanitizer for item content; System.Text.Json.
+- Parsing: `XmlReader`/LINQ to XML with no resolver (nothing is ever fetched or read from disk) and entity expansion capped; internal DTD subsets are processed as libxml2 does. AngleSharp for HTML; HtmlSanitizer for item content; System.Text.Json.
 - Network: `IHttpClientFactory`, `System.Threading.Channels` update queue with bounded parallelism.
 - Composition: Microsoft.Extensions.DependencyInjection, Logging, Options.
 - Plugins: `Crea.Sdk` contracts loaded through collectible `AssemblyLoadContext`s.
-- Tests: xUnit v3, NSubstitute, Avalonia.Headless.XUnit.
+- Tests: xUnit v3 on the Microsoft Testing Platform (opted in via `global.json`), NSubstitute, Avalonia.Headless.XUnit.
 - Releases: Linux AppImage first; Windows and macOS packages later (TODO.md phase 15).
 - License: GPL-2.0-or-later (`COPYING`), as a port of liferea's GPL source.
 
@@ -162,6 +162,8 @@ This file (`AGENT.md`, imported by `../CLAUDE.md`) is the root DOX doc; child do
 - `build.sh` — build, test, publish and release driver (repo root, owned here). `publish` is self-contained ReadyToRun with its own intermediates under `artifacts/`, staged and swapped in only after the binary reports `Crea <Version>` for `--version`.
 - `src/AGENTS.md` — production projects: layout, project boundaries, coding rules.
 - `docs/AGENTS.md` — liferea reference inventories and the divergence log.
+- `tests/AGENTS.md` — test projects, fixtures and the mutation-control workflow.
+- `tools/mutate.sh` — the mutation control every fix ends with (usage in `tests/AGENTS.md`).
 - `.claude/skills/` — project skills distilled from hard-won lessons (`cefglue-avalonia`: hosting Chromium).
 
 Root-owned files: `Crea.slnx`, `global.json`, `Directory.Build.props`, `Directory.Packages.props` (all package versions), `.editorconfig` (style rules, including the `var` ban), `.gitignore`, `COPYING`.

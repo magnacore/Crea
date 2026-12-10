@@ -1,0 +1,168 @@
+using Crea.Core.Text;
+
+namespace Crea.Core.Model;
+
+/// <summary>Special values of <see cref="Subscription.UpdateInterval"/> (minutes otherwise).</summary>
+public static class UpdateInterval
+{
+    /// <summary>Use the global default update interval.</summary>
+    public const int UseDefault = -1;
+
+    /// <summary>Never update automatically; only on request.</summary>
+    public const int Never = -2;
+}
+
+/// <summary>Special values of <see cref="Subscription.CacheLimit"/> (an item count otherwise).</summary>
+public static class CacheLimit
+{
+    /// <summary>Keep no items beyond the current feed contents.</summary>
+    public const int Disabled = 0;
+
+    /// <summary>Use the global default item limit.</summary>
+    public const int Default = -1;
+
+    /// <summary>Keep every item.</summary>
+    public const int Unlimited = -2;
+}
+
+/// <summary>How a subscription is downloaded (liferea's updateOptions).</summary>
+public sealed class UpdateOptions
+{
+    /// <summary>The HTTP authentication user name.</summary>
+    public string? Username { get; set; }
+
+    /// <summary>The HTTP authentication password.</summary>
+    public string? Password { get; set; }
+
+    /// <summary>Whether to bypass the proxy.</summary>
+    public bool DontUseProxy { get; set; }
+}
+
+/// <summary>What the last downloads left behind for the next one (liferea's updateState).</summary>
+public sealed class UpdateState
+{
+    /// <summary>The Last-Modified value the server sent.</summary>
+    public string? LastModified { get; set; }
+
+    /// <summary>The ETag the server sent.</summary>
+    public string? ETag { get; set; }
+
+    /// <summary>Cookies to send with the next request.</summary>
+    public string? Cookies { get; set; }
+
+    /// <summary>When the subscription was last downloaded.</summary>
+    public DateTimeOffset? LastPoll { get; set; }
+
+    /// <summary>When the favicon was last downloaded.</summary>
+    public DateTimeOffset? LastFaviconPoll { get; set; }
+
+    /// <summary>The minimum update interval the server asked for (Cache-Control max-age), in minutes.</summary>
+    public int MaxAgeMinutes { get; set; }
+
+    /// <summary>The feed's syn:updateFrequency.</summary>
+    public int SynFrequency { get; set; }
+
+    /// <summary>The feed's syn:updatePeriod, in minutes.</summary>
+    public int SynPeriod { get; set; }
+
+    /// <summary>The feed's RSS ttl, in minutes.</summary>
+    public int Ttl { get; set; }
+}
+
+/// <summary>
+/// Where a feed or node source comes from and how it is updated (liferea's subscription). A source
+/// is a URL, a local file path, or a command prefixed with '|'.
+/// </summary>
+public sealed class Subscription
+{
+    private const string FeedProtocolPrefix = "feed://";
+    private const string FeedProtocolPrefix2 = "feed:";
+
+    /// <summary>
+    /// Creates a subscription. The source is trimmed, and a <c>feed://</c> or <c>feed:</c> prefix
+    /// is removed (adding <c>http://</c> when what remains has no scheme).
+    /// </summary>
+    /// <param name="source">The source, or <see langword="null"/> (news bins have none).</param>
+    /// <param name="options">The download options; new defaults when null.</param>
+    public Subscription(string? source, UpdateOptions? options = null)
+    {
+        UpdateOptions = options ?? new UpdateOptions();
+        if (source is null)
+        {
+            return;
+        }
+
+        string uri = source.Trim();
+        bool feedPrefix = false;
+        foreach (string prefix in (string[])[FeedProtocolPrefix, FeedProtocolPrefix2])
+        {
+            if (uri.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                uri = uri[prefix.Length..];
+                feedPrefix = true;
+            }
+        }
+
+        if (feedPrefix && !UriText.IsAbsoluteUrl(uri))
+        {
+            uri = "http://" + uri;
+        }
+
+        SetSource(uri);
+    }
+
+    /// <summary>The node this subscription belongs to; set by <see cref="Model.Node.AttachSubscription"/>.</summary>
+    public Node? Node { get; internal set; }
+
+    /// <summary>The current source; redirects can change it.</summary>
+    public string? Source { get; private set; }
+
+    /// <summary>The source the subscription was created with.</summary>
+    public string? OriginalSource { get; private set; }
+
+    /// <summary>Download options.</summary>
+    public UpdateOptions UpdateOptions { get; }
+
+    /// <summary>State carried between downloads.</summary>
+    public UpdateState UpdateState { get; } = new();
+
+    /// <summary>Feed-level metadata (homepage, description, image, ...).</summary>
+    public MetadataList Metadata { get; } = new();
+
+    /// <summary>Update interval in minutes, or <see cref="Model.UpdateInterval.UseDefault"/> / <see cref="Model.UpdateInterval.Never"/>.</summary>
+    public int UpdateInterval { get; set; } = Model.UpdateInterval.UseDefault;
+
+    /// <summary>How many items to keep, or one of the <see cref="Model.CacheLimit"/> values.</summary>
+    public int CacheLimit { get; set; } = Model.CacheLimit.Default;
+
+    /// <summary>The feed's homepage (metadata key <c>homepage</c>).</summary>
+    public string? Homepage => Metadata.Get("homepage");
+
+    /// <summary>
+    /// Changes the source (trailing whitespace removed). The first source ever set is kept as
+    /// <see cref="OriginalSource"/>; cookies belong to the old source and are forgotten.
+    /// </summary>
+    /// <param name="source">The new source.</param>
+    public void SetSource(string source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        Source = source.TrimEnd();
+        UpdateState.Cookies = null;
+        OriginalSource ??= Source;
+    }
+
+    /// <summary>Sets the homepage; a relative URL is resolved against the source. Null is ignored.</summary>
+    /// <param name="homepage">The homepage URL, absolute or relative.</param>
+    public void SetHomepage(string? homepage)
+    {
+        if (homepage is null)
+        {
+            return;
+        }
+
+        // A relative homepage resolves against the source. liferea first cut the source after its
+        // last '/'; RFC 3986 resolution drops the file name and query anyway, so the result is the same.
+        string resolved = UriText.IsAbsoluteUrl(homepage) ? homepage.TrimEnd() : UriText.BuildUrl(homepage, Source);
+        Metadata.Set("homepage", resolved);
+    }
+}
