@@ -59,6 +59,6 @@ dotnet_naming_symbols.constants.required_modifiers = const
 dotnet_naming_style.pascal.capitalization = pascal_case
 
 # Tests: method names describe behaviour with underscores; no XML docs required.
-[tests/**.cs]
+[tests/**/*.cs]
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CS1591.severity = none

@@ -1,5 +1,9 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Crea.App/Crea.App.csproj" />
+    <Project Path="src/Crea.Core/Crea.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Crea.Core.Tests/Crea.Core.Tests.csproj" />
   </Folder>
 </Solution>

@@ -4,7 +4,7 @@
 Production code of Crea: one project per system, matching the solution layout in the root `AGENT.md` tech stack.
 
 ## Ownership
-- Owns every project under `src/`. Tests live in `tests/` (created with the first test project); plugins in `plugins/`.
+- Owns every project under `src/`. Tests live in `tests/`; plugins will live in `plugins/`.
 - Package versions are owned by the root `Directory.Packages.props`; projects reference packages without versions.
 
 ## Local Contracts
@@ -15,12 +15,14 @@ Production code of Crea: one project per system, matching the solution layout in
 
 ## Work Guidance
 - Explicit types only (no `var`), file-scoped namespaces, braces always: enforced by `.editorconfig` at build time.
-- Parse untrusted input defensively: no DTD processing, no XML resolver, sanitize HTML before rendering, never pass feed data to a shell.
+- Parse untrusted input defensively: use `Crea.Core.Markup` (no XML resolver, capped entity expansion), sanitize HTML before rendering, never pass feed data to a shell.
+- Add a property, setter or hook only together with the code that writes or calls it (AGENT.md: suspect any mechanism nothing feeds).
 - Prefer immutable records for data passed between systems; keep mutable state inside one owning service.
 
 ## Verification
 - `./build.sh build` must pass with zero warnings.
-- `./build.sh test` once test projects exist.
+- `./build.sh test` passes; every fix ends with a `tools/mutate.sh` control (see `tests/AGENTS.md`).
 
 ## Child DOX Index
+- `Crea.Core/AGENTS.md` — domain model and the text, URI, date and markup utilities.
 - `Crea.App/AGENTS.md` — the Avalonia application and the `crea` executable.
