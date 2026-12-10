@@ -32,3 +32,7 @@ Crea matches liferea 2.0.4 in behaviour and shortcuts. Every place it deliberate
 | Gopher | Took 26 items (`> 25`) | 25 | Off-by-one |
 | iTunes keywords | Empty keywords (`a,,b,`) added as empty categories | Skipped | Logical bug |
 | Auto-discovery | Triggered the new download from inside the parser | Reported in the result; the update pipeline follows it | Parsing has no side effects in Crea |
+| OPML unknown `type` | No node kind for e.g. `type="link"`: the node had no provider | A feed if the outline has a URL, otherwise a folder | Logical bug: other readers' OPML files broke the import |
+| OPML `xmlurl` / `xmlURL` | Recognised when guessing the type, then only `xmlUrl` was read, so the feed had no URL | All three spellings read | Logical bug |
+| OPML non-`opml` root | Reported an error but returned success | Import fails | Logical bug |
+| OPML node source without `sourceType` | A broken node was added anyway | Skipped with an error | Logical bug |

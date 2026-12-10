@@ -135,6 +135,30 @@ public sealed class Subscription
     /// <summary>How many items to keep, or one of the <see cref="Model.CacheLimit"/> values.</summary>
     public int CacheLimit { get; set; } = Model.CacheLimit.Default;
 
+    /// <summary>The feed format that last parsed this subscription ("rss", "atom", ...), or null before the first download.</summary>
+    public string? FeedFormat { get; set; }
+
+    /// <summary>A command the downloaded data is piped through before parsing, or null.</summary>
+    public string? FilterCommand { get; set; }
+
+    /// <summary>Whether enclosures are downloaded automatically.</summary>
+    public bool AutoDownloadEnclosures { get; set; }
+
+    /// <summary>Whether comment feeds are ignored.</summary>
+    public bool IgnoreComments { get; set; }
+
+    /// <summary>Whether downloaded items are marked read.</summary>
+    public bool MarkAsRead { get; set; }
+
+    /// <summary>Whether full content is extracted from item pages (HTML5/AMP).</summary>
+    public bool Html5Extract { get; set; }
+
+    /// <summary>Whether selecting an item loads its link instead of its content.</summary>
+    public bool LoadItemLink { get; set; }
+
+    /// <summary>Whether the node is shown in the reduced feed list (kept for liferea feed list round trips).</summary>
+    public bool AlwaysShowInReducedMode { get; set; }
+
     /// <summary>The feed's homepage (metadata key <c>homepage</c>).</summary>
     public string? Homepage => Metadata.Get("homepage");
 

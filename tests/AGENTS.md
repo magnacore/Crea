@@ -6,6 +6,7 @@ Unit tests, one project per production project (`tests/<Project>.Tests`), xUnit 
 ## Ownership
 - `Crea.Core.Tests/` — tests for `src/Crea.Core`, folders mirroring the source (`Text/`, `Markup/`, `Model/`).
 - `Crea.Parsing.Tests/` — tests for `src/Crea.Parsing`; `ParserHarness` parses with a fixed clock. Includes a synthetic YouTube channel feed.
+- `Crea.Opml.Tests/` — tests for `src/Crea.Opml`; `Fixtures/` holds liferea-format OPML (synthetic). `RealOpml_RoundTripsByteForByte` runs only with `CREA_REAL_OPML=/path/to/export.opml` and is skipped otherwise.
 
 ## Local Contracts
 - Port liferea's own cases from `liferea/src/tests/*.c` verbatim where they exist; say so in the test class summary.
