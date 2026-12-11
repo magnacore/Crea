@@ -60,4 +60,39 @@ public sealed class FeedDiscoveryTests
     {
         Assert.Equal(expected, FeedDiscovery.FindBlogroll(html, "http://example.com"));
     }
+
+    [Fact]
+    public void FindFavicons_PrefersLargeIconsAndEndsWithThePlainFavicon()
+    {
+        string html = "<html><head>"
+            + "<link rel=\"icon\" href=\"/favicon.ico\">"
+            + "<link rel=\"icon\" sizes=\"32x32\" href=\"/icon-32.png\">"
+            + "<link rel=\"apple-touch-icon\" href=\"/apple.png\">"
+            + "<link rel=\"mask-icon\" href=\"/mask.svg\">"
+            + "<meta name=\"msapplication-TileImage\" content=\"/tile.png\">"
+            + "<link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/apple-180.png\">"
+            + "<link rel=\"icon\" sizes=\"192x192\" href=\"/icon-192.png\">"
+            + "</head></html>";
+
+        Assert.Equal(
+            [
+                "https://example.com/icon-192.png", "https://example.com/apple-180.png", "https://example.com/tile.png",
+                "https://example.com/mask.svg", "https://example.com/apple.png", "https://example.com/icon-32.png",
+                "https://example.com/favicon.ico",
+            ],
+            FeedDiscovery.FindFavicons(html, "https://example.com/blog/"));
+    }
+
+    [Fact]
+    public void FindFavicons_UsesTheBaseElementAndDropsDuplicates()
+    {
+        string html = "<html><head><base href=\"https://cdn.example.org/\"><link rel=\"shortcut icon\" href=\"i.ico\"><link rel=\"SHORTCUT ICON\" href=\"i.ico\"></head></html>";
+        Assert.Equal(["https://cdn.example.org/i.ico"], FeedDiscovery.FindFavicons(html, "https://example.com/"));
+    }
+
+    [Fact]
+    public void FindFavicons_FindsNothingOnAPageWithoutIcons()
+    {
+        Assert.Empty(FeedDiscovery.FindFavicons("<html><head><title>x</title></head></html>", "https://example.com/"));
+    }
 }

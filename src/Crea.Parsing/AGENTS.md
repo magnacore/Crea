@@ -9,7 +9,8 @@ Turns downloaded feed data into items and feed metadata: RSS 0.9x/1.0/1.1/2.0, A
 - `IFeedFormat`, `INamespaceHandler` — strategy contracts (public, so plugins can add formats and namespaces).
 - `Formats/` — `RssFormat`, `AtomFormat`, `LdJsonFormat`, `Html5Format`, `GopherFormat`, `HtmlPageFeed` (shared page details).
 - `Namespaces/` — `NamespaceHandlerRegistry` (lookup by URI, then prefix) and the twelve handlers (Dublin Core, content, slash, syn, admin, Creative Commons, wfw, Media RSS, iTunes, trackback, GeoRSS, source).
-- `FeedDiscovery` — feed links and blogroll in HTML pages.
+- `FeedDiscovery` — feed links, blogroll and favicon links in HTML pages.
+- `FeedText` — downloaded bytes to text: BOM, then the XML declaration's encoding, else UTF-8 (liferea left this to libxml2).
 - `FeedXml` — libxml2-style accessors (text children only, attribute in any namespace, atol).
 - `Resources/ParsingStrings.resx` — user-visible strings stored in metadata or shown as errors.
 

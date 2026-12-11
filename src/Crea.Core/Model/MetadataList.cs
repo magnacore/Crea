@@ -83,6 +83,26 @@ public sealed class MetadataList
     /// <summary>Removes every key (before restoring a stored list).</summary>
     internal void Clear() => _pairs.Clear();
 
+    /// <summary>
+    /// Replaces every key and value with those of <paramref name="source"/> (a subscription takes
+    /// the metadata its last parse produced). Values were checked when they entered the source.
+    /// </summary>
+    /// <param name="source">The list to copy; may be this list.</param>
+    public void ReplaceAll(MetadataList source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        if (ReferenceEquals(source, this))
+        {
+            return;
+        }
+
+        _pairs.Clear();
+        foreach ((string key, List<string> values) in source._pairs)
+        {
+            _pairs.Add((key, [.. values]));
+        }
+    }
+
     /// <summary>Replaces all values of <paramref name="key"/> with <paramref name="value"/>, unchecked.</summary>
     /// <param name="key">The metadata key.</param>
     /// <param name="value">The value.</param>

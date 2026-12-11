@@ -41,3 +41,24 @@ Crea matches liferea 2.0.4 in behaviour and shortcuts. Every place it deliberate
 | Startup cleanup | Ran `DELETE FROM search_folder_items WHERE comment = 1` on a table without that column (silently failed) | Statement dropped | Dead code |
 | Files and folders | `~/.config/liferea`, `~/.local/share/liferea/liferea.db`, GSettings | Per-OS folders named `crea`/`Crea`, `crea.db`, `settings.json` (same keys) | Multi-platform; Crea does not touch liferea's files |
 | `active-plugins` default | `['gnome-keyring']` | Empty until Crea's bundled plugins exist (phase 13) | No plugin with that id yet |
+| Update jobs | GLib flow jobs with callbacks | `UpdateQueue.SubmitAsync` returns `Task<UpdateResult>`; same two priority lanes, `max-update-threads`, cancel by owner and "Updating (n / m)" counter | Modern async; a result that arrives after its owner was cancelled is dropped, as liferea's cancelled callbacks were |
+| HTTP Digest authentication | libsoup answered Basic and Digest challenges | Basic only | Crea answers challenges itself so credentials never follow a redirect to another host; Digest is rare for feeds |
+| Privacy header | "Do Not Sell" setting sent `DNT: 1`, the same as "Do Not Track" | `do-not-sell` sends `Sec-GPC: 1` | Logical bug: the setting had no distinct effect |
+| 429 back-off | Hosts compared by their first 4 bytes, so `news.example` blocked `news.other` | Whole host, case-insensitive | Logical bug |
+| Cache-Control rounding | `(max-age − age) / 60` divided as integers before rounding up: 90 s became 1 minute | Rounded up from seconds: 2 minutes | Logical bug |
+| Gopher | Sent `//selector`, left status 0 ("request was cancelled"), never finished on a failed connection | Sends `selector`, status 200, errors end the update; 120 s limit for the whole exchange | Logical bugs |
+| Download size | Unlimited | 50 MB for HTTP, 5 MB for gopher | A hostile feed could exhaust memory |
+| XSLT filters | A failing stylesheet left empty data without an error | The error is reported as a filter error | Logical bug: the feed broke silently |
+| Environment variables | `LIFEREA_UA`, `LIFEREA_UA_ANONYMOUS`, `LIFEREA_FEED_CMD_TIMEOUT` | `CREA_UA`, `CREA_UA_ANONYMOUS`, `CREA_FEED_CMD_TIMEOUT` | Crea's own name |
+| File sources | Absolute Unix paths and `file://` | Also fully qualified Windows paths | Multi-platform |
+| Session cookies | A read-only libsoup jar on `session_cookies.txt`, which could also hold cookies servers set during the session | The file is read once; `Set-Cookie` from feed servers is ignored | The file carries login cookies; cookies servers set are mostly tracking |
+| Syndication interval | `updateFrequency × updatePeriod` (twice an hour → 120 minutes) | `updatePeriod ÷ updateFrequency` (→ 30 minutes) | Logical bug: frequency counts updates per period; liferea's `min-interval` cases adapted |
+| Feed update hints | `ttl` and `syn:*` read during parsing, then overwritten with 0 from the HTTP result | Kept from the parse; a 304 keeps the previous values | Logical bug: the hints never took effect |
+| Per-feed cookies | Overwritten with nothing after every update | Kept until the source changes | Logical bug |
+| Discovered feed links | The HTML page's ETag and Last-Modified were stored and sent to the discovered feed | Not stored | Logical bug: a conditional request with another resource's validators |
+| Network state | NetworkManager over D-Bus; `intranet-connectivity` chose between site and global connectivity | .NET network availability (any usable interface) | Portable; a Linux NetworkManager reader is planned for phase 12 |
+| Favicon URLs | Tried 11 (`> 10`); a list of tried URLs was kept but never consulted, so pages could repeat them | At most 10, never one twice; only http(s), never files or commands a page names | Off-by-one, loop, and a page could make liferea read local files |
+| Favicon types | `image/svg+xml` regex unescaped (never matched); SVG decoded by librsvg | Regex fixed; SVG is not decoded (no SVG rasteriser), the next candidate is tried | Logical bug; no SVG library in the stack |
+| Favicon scaling | Width and height clamped to 256 separately, distorting wide icons | Scaled to fit 256×256 keeping the aspect ratio; images over 4096×4096 pixels refused | Logical bug; decompression-bomb guard |
+| Blogroll download | Counted as a feed in "Updating (n / m)" | Not counted | It is not a feed |
+| Notification text | "Liferea won't updated it anymore!" | "Crea won't update it anymore!" | Typo; Crea's name |

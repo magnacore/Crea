@@ -8,11 +8,12 @@ Unit tests, one project per production project (`tests/<Project>.Tests`), xUnit 
 - `Crea.Parsing.Tests/` — tests for `src/Crea.Parsing`; `ParserHarness` parses with a fixed clock. Includes a synthetic YouTube channel feed.
 - `Crea.Opml.Tests/` — tests for `src/Crea.Opml`; `Fixtures/` holds liferea-format OPML (synthetic). `RealOpml_RoundTripsByteForByte` runs only with `CREA_REAL_OPML=/path/to/export.opml` and is skipped otherwise.
 - `Crea.Storage.Tests/` — database tests on temporary files or `CreaDatabase.OpenInMemory()`, settings tests on temporary folders.
-- `Crea.Platform.Tests/` — folder resolution with injected OS, home and environment.
+- `Crea.Platform.Tests/` — folder resolution with injected OS, home and environment; shell commands (POSIX cases skip on Windows).
+- `Crea.Net.Tests/` — fetchers against `ScriptedHandler` (HTTP), temporary files and scripts, and loopback `TcpListener` servers (gopher); queue, policy, updater and favicons against scripted `IUpdateFetcher`s, manual clocks and a marking `IModelDispatcher`.
 
 ## Local Contracts
 - Port liferea's own cases from `liferea/src/tests/*.c` verbatim where they exist; say so in the test class summary.
-- Tests never touch the network or the user's files. Temporary files go under `Path.GetTempPath()` and are deleted by the test.
+- Tests never touch the internet or the user's files; loopback servers on port 0 are fine. Temporary files go under `Path.GetTempPath()` and are deleted by the test.
 - Never commit personal data (the user's OPML exports); use synthetic fixtures.
 - Test projects: `OutputType` `Exe`, reference `xunit.v3` and the project under test; versions come from `Directory.Packages.props`.
 
@@ -21,6 +22,8 @@ Unit tests, one project per production project (`tests/<Project>.Tests`), xUnit 
 - **Mutation control** after every fix: `tools/mutate.sh tests/<Project>.Tests <file> '<old>' '<new>'`. It must report failing tests; "failed: 0" means the tests pin nothing.
 - A mutation that "DID NOT COMPILE" measured nothing. Warnings are errors here, so avoid mutations that leave a `using` unused (IDE0005) or make code unreachable (CS0162, e.g. `if (false)`); swap in a different call or condition instead.
 - When a test cannot be made to fail, either the code is redundant (remove it) or the test is not discriminating (change its input), not "fine".
+- A mutation can turn a passing test into a hang, which stalls `tools/mutate.sh` with the mutation still applied. Give every await on product code a timeout (`WaitAsync`), run synchronous fakes through `Task.Run` when a mutated loop might never yield, and release gates in `finally` (a disposed `SemaphoreSlim` never completes its waiters, so the queue cannot shut down).
+- Batch drivers wait on a process id, never `pgrep -f <pattern>`: the waiting shell's own command line contains the pattern.
 
 ## Verification
 - `./build.sh test` passes.
