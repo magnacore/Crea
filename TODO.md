@@ -143,4 +143,5 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 
 ## Phase 15 — Later
 - [ ] Windows zip and macOS .app packaging; CI on Linux, Windows and macOS
+- [ ] Add every published runtime to `<RuntimeIdentifiers>` in `Directory.Build.props` (now `linux-x64` only), or each publish for another runtime rewrites the lock files
 - [ ] macOS: CEF runtime packages copy only for a `net10.0-macos` target framework (see cefglue-avalonia skill)
