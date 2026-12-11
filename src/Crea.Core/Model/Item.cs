@@ -136,6 +136,25 @@ public sealed partial class Item
     /// <param name="time">The fallback date, usually the feed's date or the download time.</param>
     public void SetFallbackTime(DateTimeOffset time) => Time ??= time;
 
+    /// <summary>
+    /// Takes the content of a newer version of this item (liferea's merge update): title,
+    /// description (even when shorter or missing), date when the newer one has a valid date, and
+    /// metadata. Ids, node and state stay.
+    /// </summary>
+    /// <param name="newer">The newer version.</param>
+    public void ReplaceContent(Item newer)
+    {
+        ArgumentNullException.ThrowIfNull(newer);
+        Title = newer.Title;
+        Description = newer.Description;
+        if (newer.HasValidTime && newer.Time is DateTimeOffset time)
+        {
+            SetTime(time);
+        }
+
+        Metadata.ReplaceAll(newer.Metadata);
+    }
+
     /// <summary>Adds an enclosure to the metadata.</summary>
     /// <param name="enclosure">The enclosure.</param>
     public void AddEnclosure(Enclosure enclosure)

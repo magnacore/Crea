@@ -62,3 +62,15 @@ Crea matches liferea 2.0.4 in behaviour and shortcuts. Every place it deliberate
 | Favicon scaling | Width and height clamped to 256 separately, distorting wide icons | Scaled to fit 256×256 keeping the aspect ratio; images over 4096×4096 pixels refused | Logical bug; decompression-bomb guard |
 | Blogroll download | Counted as a feed in "Updating (n / m)" | Not counted | It is not a feed |
 | Notification text | "Liferea won't updated it anymore!" | "Crea won't update it anymore!" | Typo; Crea's name |
+| Search folder "any" rules | A negated rule was judged by its unnegated check, so "does not contain" could never add an item and a holding negated rule could keep one out | Each rule holds or not after negation; "any" needs one, "all" needs every one | Logical bug (`itemset_check_item`) |
+| Cache "disabled" | Treated as unlimited | Keeps only what the feed currently contains (flagged items stay) | Logical bug: the setting had no effect of its own |
+| Items known from another feed | Marked read after being stored, and never stored again, so they stayed unread | Arrive read | Logical bug |
+| "Unread only" in search folder views | Read from the node instead of the search folder (garbage) | The search folder's own setting | Logical bug |
+| Item history | Meant to keep 250 entries; the removal looked for the list itself and never dropped any | Oldest entries dropped beyond 250 | Logical bug |
+| Previous/next read item | Selected the item's parent node, so a news bin copy opened the original feed, where the copy is not listed | Selects the node the item is in | Logical bug |
+| Gopher item text | `strstr ("gopher://", link)` the wrong way round: gopher items never got their text | Fetched, and the text escaped inside `<pre>` (liferea inserted it raw) | Logical bug; markup injection |
+| Comment feed errors | Error message pasted into the JSON unescaped | Proper JSON | A quote in the message broke the comments view |
+| Item articles and comment feeds | Any URL the feed named, `file://` included | Only http(s) and gopher | A feed could make liferea read local files |
+| Default feed list | Language cut to two letters, so `feedlist_pt_BR.opml` was never used | Full culture name first, then the language, then English | Logical bug |
+| New item count | Counted items the cache limit dropped in the same merge | Counts only items kept | Logical bug, invisible in practice |
+| Unreadable feed list | Aborted the process (`g_error`) | Startup stops with an error naming the backup copy; the app shows it | Same outcome without a crash dump |
