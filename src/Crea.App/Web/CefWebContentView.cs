@@ -1,0 +1,531 @@
+using System.Globalization;
+using Avalonia.Controls;
+using Avalonia.Threading;
+using Crea.App.Resources;
+using Crea.Presentation;
+using Crea.Rendering;
+using Xilium.CefGlue;
+using Xilium.CefGlue.Avalonia;
+using Xilium.CefGlue.Common.Handlers;
+
+namespace Crea.App.Web;
+
+/// <summary>
+/// <see cref="IWebContentView"/> over bundled Chromium (CefGlue). Navigation is decided on
+/// Chromium's thread from immutable state; everything the window must do is posted to the UI thread.
+/// </summary>
+public sealed class CefWebContentView : IWebContentView
+{
+    private static readonly object LiveGate = new();
+    private static int s_live;
+
+    private readonly AvaloniaCefBrowser _browser = new();
+    private double _zoom = 1.0;
+    private PageTheme _theme = PageTheme.Dark;
+    private volatile string? _allowed;
+    private volatile bool _showingOwnPage;
+    private double? _restoreScroll;
+    private CefBrowser? _cef;
+
+    /// <summary>Creates the view.</summary>
+    /// <param name="allowJavaScript">Whether pages may run scripts (Crea's own pages always need them; web pages follow <c>disable-javascript</c>). Chromium fixes this when the browser is created.</param>
+    public CefWebContentView(bool allowJavaScript = true)
+    {
+        _browser.Settings.JavaScript = allowJavaScript ? CefState.Enabled : CefState.Disabled;
+
+        // An empty browser paints white; it stays hidden until it has something to show.
+        _browser.IsVisible = false;
+        _browser.RequestHandler = new NavigationHandler(this);
+        _browser.LifeSpanHandler = new PopupHandler(this);
+        _browser.ContextMenuHandler = new MenuHandler(this);
+        _browser.KeyboardHandler = new KeyHandler(this);
+        _browser.BrowserInitialized += () => Dispatcher.UIThread.Post(ApplyZoom);
+        _browser.TitleChanged += (_, title) => Dispatcher.UIThread.Post(() => TitleChanged?.Invoke(this, title));
+        _browser.AddressChanged += (_, address) => Dispatcher.UIThread.Post(() => AddressChanged?.Invoke(this, address));
+        _browser.LoadingStateChange += (_, state) => Dispatcher.UIThread.Post(() => LoadingChanged?.Invoke(this, (state.IsLoading, state.CanGoBack, state.CanGoForward)));
+        _browser.LoadEnd += (_, state) =>
+        {
+            if (state.Frame.IsMain)
+            {
+                Dispatcher.UIThread.Post(RestoreScroll);
+            }
+        };
+    }
+
+    /// <inheritdoc />
+    public event EventHandler<WebLinkRequest>? LinkRequested;
+
+    /// <inheritdoc />
+    public event EventHandler<string>? SubscribeRequested;
+
+    /// <inheritdoc />
+    public event EventHandler<WebMenuRequest>? MenuCommand;
+
+    /// <inheritdoc />
+    public event EventHandler<(string Key, ChordModifiers Modifiers)>? KeyPressed;
+
+    /// <inheritdoc />
+    public event EventHandler? CloseRequested;
+
+    /// <inheritdoc />
+    public event EventHandler<string>? TitleChanged;
+
+    /// <inheritdoc />
+    public event EventHandler<string>? AddressChanged;
+
+    /// <inheritdoc />
+    public event EventHandler<(bool IsLoading, bool CanGoBack, bool CanGoForward)>? LoadingChanged;
+
+    /// <inheritdoc />
+    public Control Control => _browser;
+
+    /// <inheritdoc />
+    public bool LoadsLinksItself { get; init; }
+
+    /// <inheritdoc />
+    public Func<string, ChordModifiers, bool>? KeyFilter { get; set; }
+
+    /// <inheritdoc />
+    public double Zoom
+    {
+        get => _zoom;
+        set
+        {
+            _zoom = value;
+            ApplyZoom();
+        }
+    }
+
+    /// <inheritdoc />
+    public PageTheme Theme
+    {
+        get => _theme;
+        set
+        {
+            _theme = value;
+            ApplyTheme();
+        }
+    }
+
+    /// <inheritdoc />
+    public void ShowPage(string url, bool keepScroll)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        if (keepScroll && _browser.IsBrowserInitialized)
+        {
+            _ = ShowKeepingScrollAsync(url);
+            return;
+        }
+
+        Load(url);
+    }
+
+    /// <inheritdoc />
+    public void Navigate(string url)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        Load(url);
+    }
+
+    /// <inheritdoc />
+    public void RunScript(string code)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+        if (_browser.IsBrowserInitialized)
+        {
+            _browser.ExecuteJavaScript(code, "about:blank", 1);
+        }
+    }
+
+    /// <inheritdoc />
+    public void GoBack() => _browser.GoBack();
+
+    /// <inheritdoc />
+    public void GoForward() => _browser.GoForward();
+
+    /// <inheritdoc />
+    public void Reload() => _browser.Reload(ignoreCache: false);
+
+    /// <inheritdoc />
+    public async Task<bool> ScrollPageAsync()
+    {
+        if (!_browser.IsJavascriptEngineInitialized)
+        {
+            return false;
+        }
+
+        try
+        {
+            // liferea_browser_scroll: at the end of the page, report it so the next unread item follows.
+            return await _browser.EvaluateJavaScript<bool>(
+                "(function(){var d=document.scrollingElement||document.documentElement;if(window.scrollY+window.innerHeight>=d.scrollHeight-1)return false;window.scrollBy(0,window.innerHeight*0.9);return true;})()",
+                timeout: TimeSpan.FromSeconds(2)).ConfigureAwait(true);
+        }
+        catch (Exception exception) when (exception is TaskCanceledException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    /// <inheritdoc />
+    public void Dispose() => _browser.Dispose();
+
+    /// <summary>
+    /// Waits until Chromium has closed every browser. Closing is asynchronous, and shutting
+    /// Chromium down while a browser is still closing crashes the process (and leaves its cache).
+    /// </summary>
+    /// <param name="timeout">How long to wait.</param>
+    /// <returns>Whether every browser closed in time.</returns>
+    public static bool WaitForAllClosed(TimeSpan timeout)
+    {
+        DateTime end = DateTime.UtcNow + timeout;
+        lock (LiveGate)
+        {
+            while (s_live > 0)
+            {
+                TimeSpan left = end - DateTime.UtcNow;
+                if (left <= TimeSpan.Zero || !Monitor.Wait(LiveGate, left))
+                {
+                    return s_live == 0;
+                }
+            }
+
+            return true;
+        }
+    }
+
+    private static void BrowserCreated()
+    {
+        lock (LiveGate)
+        {
+            s_live++;
+        }
+    }
+
+    private static void BrowserClosed()
+    {
+        lock (LiveGate)
+        {
+            s_live--;
+            Monitor.PulseAll(LiveGate);
+        }
+    }
+
+    private static bool IsOwnPage(string url) => url.StartsWith(WebContentServer.PageBaseUrl, StringComparison.OrdinalIgnoreCase);
+
+    private void Load(string url)
+    {
+        _browser.IsVisible = true;
+        _allowed = url;
+        _showingOwnPage = IsOwnPage(url);
+        _browser.Address = url;
+    }
+
+    private async Task ShowKeepingScrollAsync(string url)
+    {
+        try
+        {
+            _restoreScroll = await _browser.EvaluateJavaScript<double>("window.scrollY", timeout: TimeSpan.FromSeconds(1)).ConfigureAwait(true);
+        }
+        catch (Exception exception) when (exception is TaskCanceledException or InvalidOperationException)
+        {
+            _restoreScroll = null;
+        }
+
+        Load(url);
+    }
+
+    private void RestoreScroll()
+    {
+        if (_restoreScroll is double y)
+        {
+            _restoreScroll = null;
+            _browser.ExecuteJavaScript("window.scrollTo(0," + y.ToString(CultureInfo.InvariantCulture) + ");", "about:blank", 1);
+        }
+    }
+
+    private void ApplyZoom()
+    {
+        if (_browser.IsBrowserInitialized)
+        {
+            // Chromium's zoom level is a power of 1.2.
+            _browser.ZoomLevel = Math.Log(_zoom) / Math.Log(1.2);
+        }
+    }
+
+    /// <summary>Makes web pages see Crea's theme as <c>prefers-color-scheme</c> (Crea's own pages use <c>data-theme</c>); runs on Chromium's UI thread.</summary>
+    private void ApplyTheme()
+    {
+        if (Volatile.Read(ref _cef) is CefBrowser browser)
+        {
+            PageTheme theme = _theme;
+            CefRuntime.PostTask(CefThreadId.UI, new ActionTask(() => EmulateColorScheme(browser, theme)));
+        }
+    }
+
+    /// <summary>Chromium's first navigation hands over the browser; the theme is applied before the page renders.</summary>
+    private void Capture(CefBrowser browser)
+    {
+        if (Volatile.Read(ref _cef) is null)
+        {
+            Volatile.Write(ref _cef, browser);
+            EmulateColorScheme(browser, _theme);
+        }
+    }
+
+    private static void EmulateColorScheme(CefBrowser browser, PageTheme theme)
+    {
+        using CefDictionaryValue feature = CefDictionaryValue.Create();
+        feature.SetString("name", "prefers-color-scheme");
+        feature.SetString("value", theme == PageTheme.Dark ? "dark" : "light");
+        using CefListValue features = CefListValue.Create();
+        features.SetDictionary(0, feature);
+        using CefDictionaryValue parameters = CefDictionaryValue.Create();
+        parameters.SetList("features", features);
+        browser.GetHost().ExecuteDevToolsMethod(0, "Emulation.setEmulatedMedia", parameters);
+    }
+
+    /// <summary>
+    /// Decides a navigation on Chromium's thread. Crea's own loads pass; <c>feed:</c> subscribes;
+    /// browser tabs load everything else; the item view hands links the user followed (and every
+    /// link out of Crea's own pages) to the window, which applies liferea's link policy.
+    /// </summary>
+    private bool Intercept(string url, bool userGesture)
+    {
+        if (url == _allowed || IsOwnPage(url) || url.StartsWith("about:", StringComparison.OrdinalIgnoreCase) || url.StartsWith("devtools:", StringComparison.OrdinalIgnoreCase))
+        {
+            _allowed = null;
+            _showingOwnPage = IsOwnPage(url);
+            return false;
+        }
+
+        if (url.StartsWith("feed:", StringComparison.OrdinalIgnoreCase))
+        {
+            Dispatcher.UIThread.Post(() => SubscribeRequested?.Invoke(this, url));
+            return true;
+        }
+
+        if (LoadsLinksItself || !(userGesture || _showingOwnPage))
+        {
+            _showingOwnPage = false;
+            return false;
+        }
+
+        Dispatcher.UIThread.Post(() => LinkRequested?.Invoke(this, new WebLinkRequest(url, NewTab: false)));
+        return true;
+    }
+
+    private void RequestNewTab(string url) =>
+        Dispatcher.UIThread.Post(() => LinkRequested?.Invoke(this, new WebLinkRequest(url, NewTab: true)));
+
+    private void PostMenu(WebMenuCommand command, string? link) =>
+        Dispatcher.UIThread.Post(() => MenuCommand?.Invoke(this, new WebMenuRequest(command, link)));
+
+    private sealed class NavigationHandler(CefWebContentView owner) : RequestHandler
+    {
+        protected override bool OnBeforeBrowse(CefBrowser browser, CefFrame frame, CefRequest request, bool userGesture, bool isRedirect)
+        {
+            owner.Capture(browser);
+            return frame.IsMain && !isRedirect && owner.Intercept(request.Url, userGesture);
+        }
+
+        protected override bool OnOpenUrlFromTab(CefBrowser browser, CefFrame frame, string targetUrl, CefWindowOpenDisposition targetDisposition, bool userGesture)
+        {
+            if (targetDisposition is CefWindowOpenDisposition.NewBackgroundTab or CefWindowOpenDisposition.NewForegroundTab or CefWindowOpenDisposition.NewWindow or CefWindowOpenDisposition.NewPopup)
+            {
+                owner.RequestNewTab(targetUrl);
+                return true;
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Chromium runs in its own native windows, so keys pressed in a page never pass through
+    /// Avalonia: Crea's keys are taken here, before the page sees them, and handed to the window.
+    /// </summary>
+    private sealed class KeyHandler(CefWebContentView owner) : KeyboardHandler
+    {
+        protected override bool OnPreKeyEvent(CefBrowser browser, CefKeyEvent keyEvent, IntPtr os_event, out bool isKeyboardShortcut)
+        {
+            isKeyboardShortcut = false;
+            if (keyEvent.EventType != CefKeyEventType.RawKeyDown || VirtualKeys.NameOf(keyEvent.WindowsKeyCode) is not string key)
+            {
+                return false;
+            }
+
+            // Chromium closes its own native window on Alt+F4, which crashes Avalonia's window around it.
+            if (key == "F4" && (keyEvent.Modifiers & (CefEventFlags.AltDown | CefEventFlags.ControlDown | CefEventFlags.ShiftDown | CefEventFlags.CommandDown)) == CefEventFlags.AltDown)
+            {
+                Dispatcher.UIThread.Post(() => owner.CloseRequested?.Invoke(owner, EventArgs.Empty));
+                return true;
+            }
+
+            if (owner.KeyFilter is not Func<string, ChordModifiers, bool> filter)
+            {
+                return false;
+            }
+
+            ChordModifiers modifiers = (keyEvent.Modifiers.HasFlag(CefEventFlags.ControlDown) ? ChordModifiers.Control : ChordModifiers.None)
+                | (keyEvent.Modifiers.HasFlag(CefEventFlags.ShiftDown) ? ChordModifiers.Shift : ChordModifiers.None)
+                | (keyEvent.Modifiers.HasFlag(CefEventFlags.AltDown) ? ChordModifiers.Alt : ChordModifiers.None)
+                | (keyEvent.Modifiers.HasFlag(CefEventFlags.CommandDown) ? ChordModifiers.Meta : ChordModifiers.None);
+            if (keyEvent.FocusOnEditableField || !filter(key, modifiers))
+            {
+                return false;
+            }
+
+            Dispatcher.UIThread.Post(() => owner.KeyPressed?.Invoke(owner, (key, modifiers)));
+            return true;
+        }
+    }
+
+    /// <summary>Runs an action on a Chromium thread.</summary>
+    private sealed class ActionTask(Action action) : CefTask
+    {
+        protected override void Execute() => action();
+    }
+
+    /// <summary>New windows (target="_blank", window.open) open as tabs, as in liferea; counts live browsers for shutdown.</summary>
+    private sealed class PopupHandler(CefWebContentView owner) : LifeSpanHandler
+    {
+        protected override void OnAfterCreated(CefBrowser browser)
+        {
+            BrowserCreated();
+            base.OnAfterCreated(browser);
+        }
+
+        protected override void OnBeforeClose(CefBrowser browser)
+        {
+            base.OnBeforeClose(browser);
+            BrowserClosed();
+        }
+
+        protected override bool OnBeforePopup(CefBrowser browser, CefFrame frame, int popupId, string targetUrl, string targetFrameName, CefWindowOpenDisposition targetDisposition, bool userGesture, CefPopupFeatures popupFeatures, CefWindowInfo windowInfo, ref CefClient client, CefBrowserSettings settings, ref CefDictionaryValue extraInfo, ref bool noJavascriptAccess)
+        {
+            if (!string.IsNullOrEmpty(targetUrl))
+            {
+                owner.RequestNewTab(targetUrl);
+            }
+
+            return true;
+        }
+    }
+
+    /// <summary>liferea's web view popup menu: link entries, image entries, or copy and zoom.</summary>
+    private sealed class MenuHandler(CefWebContentView owner) : ContextMenuHandler
+    {
+        private const int OpenLinkInTab = 26501;
+        private const int OpenLinkInBrowser = 26502;
+        private const int OpenLinkInExternalBrowser = 26503;
+        private const int CopyLink = 26504;
+        private const int ViewImage = 26505;
+        private const int CopyImage = 26506;
+        private const int SaveLink = 26507;
+        private const int SaveImage = 26508;
+        private const int Subscribe = 26509;
+        private const int Copy = 26510;
+        private const int ZoomIn = 26511;
+        private const int ZoomOut = 26512;
+
+        protected override void OnBeforeContextMenu(CefBrowser browser, CefFrame frame, CefContextMenuParams state, CefMenuModel model)
+        {
+            string? link = Link(state);
+            string? image = state.MediaType == CefContextMenuMediaType.Image && !string.IsNullOrEmpty(state.SourceUrl) ? state.SourceUrl : null;
+            model.Clear();
+            if (link is not null)
+            {
+                model.AddItem(OpenLinkInTab, AppText.Plain("OpenLinkInTab"));
+                model.AddItem(OpenLinkInBrowser, AppText.Plain("OpenLinkInBrowser"));
+                model.AddItem(OpenLinkInExternalBrowser, AppText.Plain("OpenLinkInExternalBrowser"));
+                model.AddSeparator();
+                model.AddItem(CopyLink, AppText.Plain("CopyLinkLocation"));
+            }
+
+            if (image is not null)
+            {
+                model.AddItem(ViewImage, AppText.Plain("ViewImage"));
+                model.AddItem(CopyImage, AppText.Plain("CopyImageLocation"));
+            }
+
+            if (link is not null)
+            {
+                model.AddItem(SaveLink, AppText.Plain("SaveLinkAs"));
+            }
+
+            if (image is not null)
+            {
+                model.AddItem(SaveImage, AppText.Plain("SaveImageAs"));
+            }
+
+            if (link is not null)
+            {
+                model.AddSeparator();
+                model.AddItem(Subscribe, AppText.Plain("SubscribeLink"));
+            }
+
+            if (link is null && image is null)
+            {
+                model.AddItem(Copy, AppText.Plain("Copy"));
+                model.AddSeparator();
+                model.AddItem(ZoomIn, AppText.Plain("IncreaseTextSize"));
+                model.AddItem(ZoomOut, AppText.Plain("DecreaseTextSize"));
+            }
+        }
+
+        protected override bool OnContextMenuCommand(CefBrowser browser, CefFrame frame, CefContextMenuParams state, int commandId, CefEventFlags eventFlags)
+        {
+            string? link = Link(state);
+            string? image = string.IsNullOrEmpty(state.SourceUrl) ? null : state.SourceUrl;
+            switch (commandId)
+            {
+                case OpenLinkInTab:
+                    owner.PostMenu(WebMenuCommand.OpenLinkInTab, link);
+                    return true;
+                case OpenLinkInBrowser:
+                    owner.PostMenu(WebMenuCommand.OpenLinkInBrowser, link);
+                    return true;
+                case OpenLinkInExternalBrowser:
+                    owner.PostMenu(WebMenuCommand.OpenLinkInExternalBrowser, link);
+                    return true;
+                case CopyLink:
+                    owner.PostMenu(WebMenuCommand.CopyLink, link);
+                    return true;
+                case ViewImage:
+                    owner.PostMenu(WebMenuCommand.OpenLinkInTab, image);
+                    return true;
+                case CopyImage:
+                    owner.PostMenu(WebMenuCommand.CopyLink, image);
+                    return true;
+                case SaveLink:
+                    owner.PostMenu(WebMenuCommand.SaveLink, link);
+                    return true;
+                case SaveImage:
+                    owner.PostMenu(WebMenuCommand.SaveLink, image);
+                    return true;
+                case Subscribe:
+                    owner.PostMenu(WebMenuCommand.SubscribeLink, link);
+                    return true;
+                case Copy:
+                    frame.Copy();
+                    return true;
+                case ZoomIn:
+                    owner.PostMenu(WebMenuCommand.ZoomIn, null);
+                    return true;
+                case ZoomOut:
+                    owner.PostMenu(WebMenuCommand.ZoomOut, null);
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>The link under the pointer; javascript: and data: links are not offered (liferea: "do not expose internal links").</summary>
+        private static string? Link(CefContextMenuParams state)
+        {
+            string url = string.IsNullOrEmpty(state.LinkUrl) ? state.MediaType is CefContextMenuMediaType.Video or CefContextMenuMediaType.Audio ? state.SourceUrl : string.Empty : state.LinkUrl;
+            return url.Length == 0 || url.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase) || url.StartsWith("data:", StringComparison.OrdinalIgnoreCase) ? null : url;
+        }
+    }
+}

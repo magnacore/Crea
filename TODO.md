@@ -62,7 +62,6 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Network online/offline monitor (`NetworkMonitor`)
 - [x] Mutation controls (102)
 - Done in phase 6 (`CreaRuntime`, `FeedUpdates`, `ItemMerging`).
-- Owed by phase 9 (UI shell): an `IModelDispatcher` on Avalonia's dispatcher; `UpdateQueue.ProgressChanged` → "Updating (n / m)"; `SubscriptionUpdater.Notification` → toasts; `FaviconUpdater.IconChanged` → reload the icon; "Work Offline" → `NetworkMonitor.SetOnline`; liferea's offline message for a manual update (`node_actions.c`).
 - Owed by phase 10: `SubscriptionUpdater.AuthRequired` → authentication dialog, then update with the new credentials.
 - Owed by phase 11: node-source login gating in `UpdatePolicy.CheckCanBeUpdated` and the retry-login path of `subscription_update` (liferea's `node-source-update-*` cases).
 - Owed by phase 12: D-Bus `SetOnline`; NetworkManager state and `intranet-connectivity` behind `Crea.Platform` on Linux.
@@ -78,7 +77,6 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] News bins, comment feeds and article enrichment (`NewsBins`, `ItemEnrichment`)
 - [x] "Import Feed List" (untrusted, into a new folder titled by the file or "Imported feed list", subscriptions updated at once) and "Export Feed List" (untrusted)
 - [x] Mutation controls (112)
-- Owed by phase 9 (UI shell): bind `FeedList`, `ItemList`, `ItemHistory` events to the views; `IModelDispatcher` on Avalonia's dispatcher; show `FeedListLoadException` and `CreaRuntime.LoadProblems`; `ItemEnrichment.RefreshCommentsAsync` when an item with a comment feed is shown; "Mark all read", "Next unread" (`FeedList.FindUnreadFeed`), "Update all" (`FeedUpdates.Update(root, PriorityHigh)`), "Import/Export Feed List" file choosers (`CreaRuntime.ImportFeedList`, `FeedList.ExportFeedList`).
 - Owed by phase 10 (dialogs): subscribe (with `FeedList.FindByUrl` duplicate check), search folder editor then `SearchFolders.RebuildAsync`, news bin properties, settings → `CreaRuntime.ApplySettings`.
 - Owed by phase 11 (node sources): item state through the node source (remote sync), `MergeOptions.AllowStateChanges` for sources that sync item state, per-source subtrees.
 - Owed by phase 13 (plugins): a consumer for `ItemMerging.EnclosureDownloadWanted` (download manager).
@@ -89,7 +87,6 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Brokers wired in `CreaRuntime`: credentials from auth plugins before the first download (`StartPluginsAsync`), enclosure downloads to the download plugin, plugins stopped on quit, `DisablePlugins` option
 - [x] Sample plugin (`plugins/Crea.Plugins.Sample`), test plugin (`tests/Crea.TestPlugin`) and authoring guide (`docs/plugins.md`)
 - [x] Mutation controls (30)
-- Owed by phase 9 (UI shell): implement `Crea.Sdk.IShell` on the main window and call `CreaRuntime.ShellReady`; call `StartPluginsAsync` before `StartUpdating`; show `PluginManager.Actions` in the Tools menu (`Invoke`) and follow `ActionsChanged`; show `PluginManager.Problems`; "Downloads" → `ShowDownloads`; links the web view cannot show → `PluginManager.Download`.
 - Owed by phase 10 (dialogs): Preferences → Plugins (`Available` without hidden ones, `IsLoaded`, `SetEnabled`, configure button from `IsConfigurable`/`CreateConfigureView`, its sensitivity following the switch: liferea's UI bug 13); the auth dialog stores credentials with `PluginManager.StoreCredentialsAsync`.
 - Owed by phase 12 (command line): `-p/--disable-plugins` → `CreaRuntimeOptions.DisablePlugins`.
 - Owed by phase 13 (bundled plugins): build them into `publish/<rid>/plugins/<id>/` (`build.sh publish`), default `active-plugins` to the keyring plugin's id.
@@ -101,15 +98,23 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Sanitizing (HtmlSanitizer, forms removed, header fields too), CSP (only `crea:` scripts), `crea.css` ported with `data-theme`, `crea.js`, user CSS/JS seeded in the config folder
 - [x] `ContentView` (Services): item, node or link to show; background rendering; stale pages dropped; comments fetched unless ignored; liferea's UI bug 5 fixed
 - [x] Mutation controls (83)
-- Owed by phase 9 (UI shell): register the `crea` scheme in CEF serving `RenderingAssets.Get` (and the CORS-free same-origin rules the CSP needs); `gopher:` scheme through the update queue (`GopherPage.IsPage`/`IsMedia`, `Render`); `feed:` scheme subscribes; set `CreaRuntime.PageOptions` (resolved theme, view width) and make Chromium's `prefers-color-scheme` follow the theme for web pages; show `ContentView.PageReady` pages, apply `PageUpdated` keeping the scroll position, open `UrlRequested` links; Update Monitor tab refreshed every second (`UpdateMonitor()` → `UpdateMonitorPage.RenderBody`); zoom (`last-zoomlevel`).
 
-## Phase 9 — UI shell (`Crea.App`)
-- [ ] Main window, header bar, menus, toast overlay, update status
-- [ ] Feed list view (badges, icons, context menu, DnD rules)
-- [ ] Item list view (Normal/Wide rows, sorting per node, gestures, context menu)
-- [ ] View modes Normal/Wide/Automatic, pane persistence, inline search
-- [ ] Every action and liferea shortcut (Ctrl → Cmd on macOS); browser tabs, link policy, context menus
-- [ ] Theme: follow the OS light/dark setting live; dark when the OS has no preference (AGENT.md)
+## Phase 9 — UI shell (`Crea.Presentation`, `Crea.App`)
+- [x] `Crea.Presentation` (UI logic without a toolkit, unit-tested): main window model, feed list and item list view models, tabs and link policy, liferea's shortcuts (Cmd on macOS), window/feed list/item list key handlers, theme rule, view modes, what Crea's schemes serve
+- [x] Main window, header bar, menus (plugin actions in Tools), toast overlay, "Updating (n / m)" subtitle
+- [x] Feed list view (badges, icons, context menu, middle click marks read, drag and drop rules)
+- [x] Item list view (Normal/Wide rows, sorting per node, gestures, context menu, Copy to News Bin, Email The Author)
+- [x] View modes Normal/Wide/Automatic, window and pane persistence, `last-node-selected` restored, inline search
+- [x] Browser tabs (location bar, back/forward/reload), link policy, web view context menu, `feed:` subscribes (duplicate check), `gopher:` pages, update monitor refreshed every second, zoom (`last-zoomlevel`)
+- [x] Theme follows the OS live (Linux portal reader; Windows/macOS platform settings), dark without a preference, web pages see it as `prefers-color-scheme`
+- [x] Keys pressed in Chromium reach Crea's shortcuts; clean shutdown (exit 0, no cache left) by Ctrl+Q, Alt+F4 and the close button
+- [x] Mutation controls (57)
+- Owed by phase 10 (dialogs): `IUiServices.ShowDialog` answers "not available yet" for New Subscription/Folder/Search Folder/Source/News Bin, Properties, Preferences, Export Items, Advanced Search; the mark-read confirmation is the generic dialog with "Do not ask again"; a changed `disable-javascript` needs the web views recreated; `default-view-mode` is chosen in Preferences; the external browser's manual command (`browser-id` = manual, `browser` with `%s`) must run as an argument list without a shell (today the OS default browser opens).
+- Owed by phase 10: header buttons Previous/Next Item enabled only when the history allows (liferea's `shell_actions_update_history`).
+- Owed by phase 11 (node sources): "Sort Feeds" and "Convert To Local Subscriptions..." in the feed list menu.
+- Owed by phase 12 (platform): single instance (two instances on one profile share the database).
+- Owed by phase 13 (bundled plugins): Chromium downloads (a link the web view cannot show) → `PluginManager.Download`; "Bookmark at <site>" entries.
+- Owed by phase 14 (help): `crea://app/help/topics.html` (F1 opens it in a tab).
 
 ## Phase 10 — Dialogs
 - [ ] Preferences, simple subscribe, feed properties, rename, new folder, new news bin

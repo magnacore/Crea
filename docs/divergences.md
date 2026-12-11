@@ -101,3 +101,14 @@ Crea matches liferea 2.0.4 in behaviour and shortcuts. Every place it deliberate
 | Discontinued notice | "Liferea won't updated it anymore." | "Crea won't update it anymore." | Typo; Crea's name |
 | Re-showing an item | A → feed → A did not render A again | Rendered | UI bug 5 |
 | `user.css` | `~/.config/liferea/liferea.css`, seeded from a template with `//` comments (not valid CSS) | `<config>/user.css` with valid comments, read for every page | Crea's name; valid CSS |
+| Space in the item list | The window's handler always took plain Space first, so the item list's "Space toggles read" never ran; Space also skimmed while typing in the search box | Space skims when it is the `browse-key-setting` key; otherwise Space in the item list toggles the read state; text entries keep their keys | UI bug 1 |
+| Delete in the feed list | Forwarded by the window's handler and handled by the feed list as well, so it could fire twice | Handled once | UI bug 2 |
+| Closing a tab | The close button closed the last tab, not the clicked one | Closes the clicked tab | UI bug 4 |
+| Shortcuts window | Listed 14 shortcuts | Lists every accelerator and the window's single keys | Completeness |
+| Skim key on macOS | n/a | Ctrl+Space stays Ctrl+Space (only accelerators change to Cmd) | Cmd+Space is the system's (Spotlight) |
+| Save Link As | Did nothing without a download plugin | Says that no download plugin is active | Silent failure |
+| Copying links | To the CLIPBOARD and PRIMARY selections | To the clipboard only | Avalonia has no PRIMARY selection API |
+| Web pages' colour scheme | WebKit followed the GTK theme | `prefers-color-scheme` follows Crea's resolved theme (dark unless the OS asks for light) | AGENT.md theme rule |
+| `liferea:` scheme | CORS-enabled so ES modules load | `crea:` is local, not fetch- or CORS-enabled, and answers carry no CORS headers | A web page in a tab could otherwise read Crea's rendered pages (the user's items) |
+| `disable-javascript` | One WebKit view switched scripting per load | The item view holds two Chromium browsers: Crea's pages with scripts, web pages per the setting | Chromium fixes scripting when a browser is created; same behaviour |
+| Alt+F4 in a page | Handled by the window manager | Taken by Crea and closes the window | Chromium would destroy its own native window and crash the process |

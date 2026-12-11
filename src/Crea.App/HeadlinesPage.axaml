@@ -1,0 +1,57 @@
+<!-- The Headlines page of the content notebook: the item list and the item view, above each other (Normal) or side by side (Wide). -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Crea.Presentation"
+             xmlns:app="using:Crea.App"
+             x:Class="Crea.App.HeadlinesPage"
+             x:DataType="vm:ItemListViewModel">
+  <UserControl.Resources>
+    <app:FileBitmapConverter x:Key="Bitmap" />
+
+    <!-- Normal rows: state icon, favicon (not for a plain feed), headline (bold when unread), date. -->
+    <DataTemplate x:Key="NormalRow" x:DataType="vm:ItemRowViewModel">
+      <Grid ColumnDefinitions="20,Auto,*,Auto" Background="Transparent" ToolTip.Tip="{Binding Tooltip}">
+        <Panel Name="StateIcon" Width="16" Height="16" Background="Transparent" VerticalAlignment="Center">
+          <Ellipse Width="7" Height="7" Fill="{DynamicResource SystemControlHighlightAccentBrush}" IsVisible="{Binding IsUnread}" />
+          <PathIcon Data="{StaticResource IconFlag}" Width="14" Height="14" Foreground="#E04040" IsVisible="{Binding IsFlagged}" />
+        </Panel>
+        <Image Name="Favicon" Grid.Column="1" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center"
+               Source="{Binding FaviconPath, Converter={StaticResource Bitmap}}" IsVisible="{Binding FaviconPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock Grid.Column="2" Text="{Binding Headline}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                   FlowDirection="{Binding Direction, Converter={x:Static app:DirectionConverter.Instance}}" Classes.unread="{Binding IsUnread}" />
+        <TextBlock Grid.Column="3" Text="{Binding DateLabel}" Margin="12,0,4,0" Opacity="0.7" VerticalAlignment="Center" />
+      </Grid>
+    </DataTemplate>
+
+    <!-- Wide rows: bigger favicon, wrapped headline, preview line with "important" and the date. -->
+    <DataTemplate x:Key="WideRow" x:DataType="vm:ItemRowViewModel">
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" Background="Transparent" Margin="0,4" ToolTip.Tip="{Binding Tooltip}">
+        <Panel Name="StateIcon" Grid.RowSpan="2" Width="32" Height="32" Margin="0,0,8,0" Background="Transparent" VerticalAlignment="Top">
+          <Image Name="Favicon" Source="{Binding FaviconPath, Converter={StaticResource Bitmap}}" IsVisible="{Binding FaviconPath, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <Ellipse Width="9" Height="9" HorizontalAlignment="Right" VerticalAlignment="Top" Fill="{DynamicResource SystemControlHighlightAccentBrush}" IsVisible="{Binding IsUnread}" />
+        </Panel>
+        <TextBlock Grid.Column="1" Text="{Binding Headline}" TextWrapping="Wrap" FontSize="15"
+                   FlowDirection="{Binding Direction, Converter={x:Static app:DirectionConverter.Instance}}" Classes.unread="{Binding IsUnread}" />
+        <Grid Grid.Column="1" Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Opacity="0.75">
+          <TextBlock Text="{Binding Preview}" TextTrimming="CharacterEllipsis" />
+          <Border Grid.Column="1" Background="#C03030" CornerRadius="3" Padding="4,0" Margin="6,0,0,0" VerticalAlignment="Center" IsVisible="{Binding IsFlagged}">
+            <TextBlock Text="{x:Static app:AppLabels.Important}" Foreground="White" FontSize="11" />
+          </Border>
+          <TextBlock Grid.Column="2" Text="{Binding DateLabel, StringFormat='— {0}'}" Margin="6,0,4,0" />
+        </Grid>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.unread">
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Name="LayoutGrid">
+    <ListBox Name="ItemList" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}" ItemTemplate="{StaticResource NormalRow}" />
+    <GridSplitter Name="Splitter" />
+    <Border Name="ItemViewHost" />
+  </Grid>
+</UserControl>

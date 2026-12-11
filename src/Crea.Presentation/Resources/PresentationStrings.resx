@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-visible strings of the main window logic. Translations go in PresentationStrings.<culture>.resx. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Crea</value>
+    <comment>Window title.</comment>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>Updating ({0} / {1}) ...</value>
+    <comment>Header subtitle while feeds update (done / total).</comment>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>Crea is in offline mode. No update possible.</value>
+    <comment>Toast for Update All while offline.</comment>
+  </data>
+  <data name="Headlines" xml:space="preserve">
+    <value>Headlines</value>
+    <comment>First tab: the item list and item view.</comment>
+  </data>
+  <data name="Untitled" xml:space="preserve">
+    <value>Untitled</value>
+    <comment>Tab without a title.</comment>
+  </data>
+  <data name="UpdateMonitor" xml:space="preserve">
+    <value>Update Monitor</value>
+    <comment>Update monitor tab.</comment>
+  </data>
+  <data name="ConfirmMarkAllReadTitle" xml:space="preserve">
+    <value>Mark All As Read</value>
+    <comment>Confirmation title.</comment>
+  </data>
+  <data name="ConfirmMarkAllRead" xml:space="preserve">
+    <value>Are you sure you want to mark all items in {0} as read ?</value>
+    <comment>Confirmation of mark all read.</comment>
+  </data>
+  <data name="ConfirmDeleteTitle" xml:space="preserve">
+    <value>Deletion Confirmation</value>
+    <comment>Confirmation title.</comment>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>Are you sure that you want to delete "{0}" and its contents?</value>
+    <comment>Confirmation of deleting a folder.</comment>
+  </data>
+  <data name="ConfirmDeleteFeed" xml:space="preserve">
+    <value>Are you sure that you want to delete "{0}"?</value>
+    <comment>Confirmation of deleting a feed.</comment>
+  </data>
+  <data name="DuplicateSubscriptionTitle" xml:space="preserve">
+    <value>Duplicate Subscription</value>
+    <comment>Confirmation title.</comment>
+  </data>
+  <data name="DuplicateSubscription" xml:space="preserve">
+    <value>Are you sure that you want to add a new subscription with URL "{0}"? Another subscription with the same URL already exists ("{1}").</value>
+    <comment>Confirmation of a duplicate subscription. {0} address, {1} existing title.</comment>
+  </data>
+  <data name="AllFeeds" xml:space="preserve">
+    <value>all feeds</value>
+    <comment>Stands for the whole feed list in the mark all read confirmation.</comment>
+  </data>
+  <data name="AcceptOk" xml:space="preserve">
+    <value>_OK</value>
+    <comment>Confirmation button.</comment>
+  </data>
+  <data name="AcceptDelete" xml:space="preserve">
+    <value>_Delete</value>
+    <comment>Confirmation button.</comment>
+  </data>
+  <data name="AcceptAdd" xml:space="preserve">
+    <value>_Add</value>
+    <comment>Confirmation button.</comment>
+  </data>
+  <data name="NoDownloadPlugin" xml:space="preserve">
+    <value>No download plugin is active. Enable one in Preferences → Plugins.</value>
+    <comment>Toast for Save Link As without a download plugin.</comment>
+  </data>
+  <data name="HelpTopics" xml:space="preserve">
+    <value>Help Topics</value>
+    <comment>Title of the help tab.</comment>
+  </data>
+  <data name="NoItemSelected" xml:space="preserve">
+    <value>No item has been selected</value>
+    <comment>Toast when an item action finds no selected item.</comment>
+  </data>
+  <data name="NoItemLink" xml:space="preserve">
+    <value>This item has no link.</value>
+    <comment>Toast when an item without link is opened.</comment>
+  </data>
+  <data name="SearchResult" xml:space="preserve">
+    <value>Search Result: {0}</value>
+    <comment>Title of the search results.</comment>
+  </data>
+</root>

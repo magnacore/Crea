@@ -1,0 +1,387 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Crea.Core.Model;
+using Crea.Net.Favicons;
+using Crea.Services;
+
+namespace Crea.Presentation;
+
+/// <summary>Where a dragged node is dropped relative to the target.</summary>
+public enum DropPosition
+{
+    /// <summary>Before the target, in its parent.</summary>
+    Before,
+
+    /// <summary>Into the target (a folder), at the end.</summary>
+    Into,
+
+    /// <summary>After the target, in its parent.</summary>
+    After,
+}
+
+/// <summary>What the feed list's context menu offers for a node (liferea's capability-driven menu).</summary>
+/// <param name="Update">"Update" (feeds) or "Update Folder" (folders).</param>
+/// <param name="UpdateIsFolder">Whether the update entry reads "Update Folder".</param>
+/// <param name="New">The "New" submenu (subscription, folder, search folder, source, news bin).</param>
+/// <param name="MarkAllRead">"Mark All As Read".</param>
+/// <param name="ExportItems">"Export Items To File".</param>
+/// <param name="Rebuild">"Rebuild" (search folders).</param>
+/// <param name="Delete">"Delete".</param>
+/// <param name="Properties">"Properties".</param>
+public sealed record FeedListMenu(bool Update, bool UpdateIsFolder, bool New, bool MarkAllRead, bool ExportItems, bool Rebuild, bool Delete, bool Properties);
+
+/// <summary>One row of the feed list (liferea's feed list rows): icon, title, count badge.</summary>
+public sealed partial class FeedNodeViewModel : ObservableObject
+{
+    private readonly FeedListViewModel _owner;
+
+    internal FeedNodeViewModel(Node node, FeedListViewModel owner)
+    {
+        Node = node;
+        _owner = owner;
+        Refresh();
+    }
+
+    /// <summary>The node.</summary>
+    public Node Node { get; }
+
+    /// <summary>The child rows.</summary>
+    public ObservableCollection<FeedNodeViewModel> Children { get; } = [];
+
+    /// <summary>The title.</summary>
+    [ObservableProperty]
+    private string _title = string.Empty;
+
+    /// <summary>The count badge text, or empty for none.</summary>
+    [ObservableProperty]
+    private string _badge = string.Empty;
+
+    /// <summary>The node's favicon file, or null for the type's icon.</summary>
+    [ObservableProperty]
+    private string? _iconPath;
+
+    /// <summary>Whether the node could not be fetched (shown with the error icon).</summary>
+    [ObservableProperty]
+    private bool _isUnavailable;
+
+    /// <summary>Whether the search folder is being rebuilt (shown in italics).</summary>
+    [ObservableProperty]
+    private bool _isRebuilding;
+
+    /// <summary>Whether the row's children are shown.</summary>
+    public bool IsExpanded
+    {
+        get => Node.IsExpanded;
+        set
+        {
+            if (Node.IsExpanded != value)
+            {
+                Node.IsExpanded = value;
+                OnPropertyChanged();
+                _owner.ExpansionChanged(this);
+            }
+        }
+    }
+
+    /// <summary>Whether the row is a folder (shows children and takes drops).</summary>
+    public bool IsFolder => FeedList.IsFolderLike(Node);
+
+    /// <summary>The kind of icon when there is no favicon: "folder", "vfolder", "newsbin" or "feed".</summary>
+    public string Kind => Node.Provider.Id;
+
+    /// <summary>Reads the node's display state again.</summary>
+    public void Refresh()
+    {
+        Title = Node.Title;
+        Badge = BadgeFor(Node);
+        string? icon = _owner.IconOf(Node);
+        if (icon == IconPath)
+        {
+            // The same file may hold a new icon (FaviconUpdater.IconChanged): views load it again.
+            OnPropertyChanged(nameof(IconPath));
+        }
+
+        IconPath = icon;
+        IsUnavailable = !Node.IsAvailable;
+        IsRebuilding = _owner.IsRebuilding(Node);
+    }
+
+    /// <summary>
+    /// The badge (liferea's feed_list_view count label): a search folder set to "total count" shows
+    /// its item count; otherwise the unread count, else the item count, as the node's capabilities
+    /// allow; nothing when the count is 0.
+    /// </summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The badge text.</returns>
+    public static string BadgeFor(Node node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        if (node.SearchFolder?.TotalCount == true)
+        {
+            return node.ItemCount.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        }
+
+        if (node.Capabilities.HasFlag(NodeCapabilities.ShowUnreadCount) && node.UnreadCount > 0)
+        {
+            return node.UnreadCount.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        }
+
+        if (node.Capabilities.HasFlag(NodeCapabilities.ShowItemCount) && node.ItemCount > 0)
+        {
+            return node.ItemCount.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        }
+
+        return string.Empty;
+    }
+}
+
+/// <summary>
+/// The feed list pane (liferea's feed_list_view.c): a tree of rows that follows the feed list,
+/// selection both ways, the context menu's entries, drag and drop rules, and moving the cursor
+/// with u and d. Model thread.
+/// </summary>
+public sealed partial class FeedListViewModel : ObservableObject
+{
+    private readonly FeedList _feedList;
+    private readonly FaviconStore _favicons;
+    private readonly SearchFolders _searchFolders;
+    private readonly Dictionary<string, FeedNodeViewModel> _rows = new(StringComparer.Ordinal);
+    private bool _syncing;
+
+    /// <summary>Creates the pane model.</summary>
+    /// <param name="feedList">The feed list.</param>
+    /// <param name="favicons">The favicon cache.</param>
+    /// <param name="searchFolders">Search folders (rebuild state).</param>
+    public FeedListViewModel(FeedList feedList, FaviconStore favicons, SearchFolders searchFolders)
+    {
+        _feedList = feedList ?? throw new ArgumentNullException(nameof(feedList));
+        _favicons = favicons ?? throw new ArgumentNullException(nameof(favicons));
+        _searchFolders = searchFolders ?? throw new ArgumentNullException(nameof(searchFolders));
+        foreach (Node node in feedList.Root.Children)
+        {
+            Roots.Add(Build(node));
+        }
+
+        feedList.NodeUpdated += (_, node) => Row(node)?.Refresh();
+        feedList.NodeAdded += (_, node) => Insert(node);
+        feedList.NodeRemoved += (_, node) => Remove(node);
+        feedList.NodeMoved += (_, node) =>
+        {
+            Remove(node);
+            Insert(node);
+        };
+        feedList.NodeSelected += (_, node) =>
+        {
+            _syncing = true;
+            Selected = node is null ? null : Row(node);
+            _syncing = false;
+        };
+    }
+
+    /// <summary>Raised when a node's expansion changed (the feed list file keeps it).</summary>
+    public event EventHandler<Node>? ExpansionToggled;
+
+    /// <summary>The top-level rows.</summary>
+    public ObservableCollection<FeedNodeViewModel> Roots { get; } = [];
+
+    /// <summary>The selected row; setting it selects the node in the feed list.</summary>
+    [ObservableProperty]
+    private FeedNodeViewModel? _selected;
+
+    /// <summary>The row of a node.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The row, or null.</returns>
+    public FeedNodeViewModel? Row(Node node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        return _rows.GetValueOrDefault(node.Id);
+    }
+
+    /// <summary>What the context menu offers for a node.</summary>
+    /// <param name="node">The node.</param>
+    /// <returns>The entries.</returns>
+    public static FeedListMenu MenuFor(Node node)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        NodeCapabilities capabilities = node.Capabilities;
+        bool folder = FeedList.IsFolderLike(node);
+        return new FeedListMenu(
+            Update: capabilities.HasFlag(NodeCapabilities.Update) || capabilities.HasFlag(NodeCapabilities.UpdateChildren),
+            UpdateIsFolder: folder,
+            New: folder && capabilities.HasFlag(NodeCapabilities.AddChildren),
+            MarkAllRead: true,
+            ExportItems: capabilities.HasFlag(NodeCapabilities.ExportItems),
+            Rebuild: node.SearchFolder is not null,
+            Delete: true,
+            Properties: true);
+    }
+
+    /// <summary>
+    /// Whether a node may be dropped there (liferea's feed list DnD rules): never onto itself or
+    /// into its own subtree, "into" only for folders.
+    /// </summary>
+    /// <param name="dragged">The dragged node.</param>
+    /// <param name="target">The row it is over.</param>
+    /// <param name="position">Before, into or after the target.</param>
+    /// <returns>Whether the drop is allowed.</returns>
+    public static bool CanDrop(Node dragged, Node target, DropPosition position)
+    {
+        ArgumentNullException.ThrowIfNull(dragged);
+        ArgumentNullException.ThrowIfNull(target);
+        if (dragged == target || dragged.IsAncestorOf(target))
+        {
+            return false;
+        }
+
+        return position != DropPosition.Into || FeedList.IsFolderLike(target);
+    }
+
+    /// <summary>Drops a node (liferea's feedlist_node_was_moved).</summary>
+    /// <param name="dragged">The dragged node.</param>
+    /// <param name="target">The row it was dropped on.</param>
+    /// <param name="position">Before, into or after the target.</param>
+    /// <returns>Whether it moved.</returns>
+    public bool Drop(Node dragged, Node target, DropPosition position)
+    {
+        if (!CanDrop(dragged, target, position))
+        {
+            return false;
+        }
+
+        if (position == DropPosition.Into)
+        {
+            _feedList.Move(dragged, target, -1);
+            return true;
+        }
+
+        Node parent = target.Parent ?? _feedList.Root;
+        int index = IndexOf(parent, target);
+        _feedList.Move(dragged, parent, position == DropPosition.Before ? index : index + 1);
+        return true;
+    }
+
+    /// <summary>
+    /// Moves the selection to the previous or next visible row (liferea's feed_list_view_move_cursor,
+    /// the u and d keys); from no selection, to the first row.
+    /// </summary>
+    /// <param name="step">-1 for previous, +1 for next.</param>
+    /// <returns>Whether the selection moved.</returns>
+    public bool MoveCursor(int step)
+    {
+        List<FeedNodeViewModel> visible = [.. Visible(Roots)];
+        if (visible.Count == 0)
+        {
+            return false;
+        }
+
+        int index = Selected is null ? -1 : visible.IndexOf(Selected);
+        int next = index < 0 ? 0 : index + step;
+        if (next < 0 || next >= visible.Count || next == index)
+        {
+            return false;
+        }
+
+        Selected = visible[next];
+        return true;
+    }
+
+    internal string? IconOf(Node node) => _favicons.Find(node.Id);
+
+    internal bool IsRebuilding(Node node) => node.SearchFolder is not null && _searchFolders.IsRebuilding(node);
+
+    internal void ExpansionChanged(FeedNodeViewModel row) => ExpansionToggled?.Invoke(this, row.Node);
+
+    partial void OnSelectedChanged(FeedNodeViewModel? value)
+    {
+        if (!_syncing)
+        {
+            _feedList.Selected = value?.Node;
+        }
+    }
+
+    private static IEnumerable<FeedNodeViewModel> Visible(IEnumerable<FeedNodeViewModel> rows)
+    {
+        foreach (FeedNodeViewModel row in rows)
+        {
+            yield return row;
+            if (row.IsExpanded)
+            {
+                foreach (FeedNodeViewModel child in Visible(row.Children))
+                {
+                    yield return child;
+                }
+            }
+        }
+    }
+
+    private FeedNodeViewModel Build(Node node)
+    {
+        FeedNodeViewModel row = new(node, this);
+        _rows[node.Id] = row;
+        foreach (Node child in node.Children)
+        {
+            row.Children.Add(Build(child));
+        }
+
+        return row;
+    }
+
+    private void Insert(Node node)
+    {
+        if (_rows.ContainsKey(node.Id) || node.Parent is not Node parent)
+        {
+            return;
+        }
+
+        ObservableCollection<FeedNodeViewModel>? siblings = parent == _feedList.Root ? Roots : Row(parent)?.Children;
+        if (siblings is null)
+        {
+            return;
+        }
+
+        siblings.Insert(Math.Min(IndexOf(parent, node), siblings.Count), Build(node));
+    }
+
+    private void Remove(Node node)
+    {
+        if (!_rows.TryGetValue(node.Id, out FeedNodeViewModel? row))
+        {
+            return;
+        }
+
+        foreach (Node child in node.Children)
+        {
+            Remove(child);
+        }
+
+        _rows.Remove(node.Id);
+        if (Selected == row)
+        {
+            Selected = null;
+        }
+
+        if (!Roots.Remove(row))
+        {
+            foreach (FeedNodeViewModel candidate in _rows.Values)
+            {
+                if (candidate.Children.Remove(row))
+                {
+                    break;
+                }
+            }
+        }
+    }
+
+    private static int IndexOf(Node parent, Node child)
+    {
+        for (int index = 0; index < parent.Children.Count; index++)
+        {
+            if (parent.Children[index] == child)
+            {
+                return index;
+            }
+        }
+
+        return parent.Children.Count;
+    }
+}

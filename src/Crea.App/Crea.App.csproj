@@ -10,6 +10,9 @@
     <AssemblyName>crea</AssemblyName>
     <RootNamespace>Crea.App</RootNamespace>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- AVLN3001: windows take their view model in the constructor, so the runtime XAML loader
+         (designer previews) cannot create them; Crea always creates them in code. -->
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
   </PropertyGroup>
 
   <!-- The cef.runtime packages copy Chromium into $(TargetDir) only. When publishing, point their
@@ -27,6 +30,10 @@
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="CefGlue.Next.Avalonia" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Crea.Presentation/Crea.Presentation.csproj" />
   </ItemGroup>
 
   <!-- Chromium on Linux and Windows reads icudtl.dat, the .pak files and locales/ from the

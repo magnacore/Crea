@@ -154,6 +154,42 @@ public sealed class SearchFolders
         }
     }
 
+    /// <summary>
+    /// Finds every item matching a definition that is not a stored search folder (liferea's inline
+    /// search: a temporary search folder filled by the vfolder loader), in batches in the background.
+    /// Starts on the model thread.
+    /// </summary>
+    /// <param name="definition">The rules.</param>
+    /// <param name="cancellationToken">Stops the search.</param>
+    /// <returns>The matching item ids.</returns>
+    public async Task<IReadOnlyList<long>> SearchAsync(SearchFolderDefinition definition, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        SearchFolderSnapshot snapshot = Snapshot();
+        SearchFolderDefinition rules = Copy(definition);
+        return await Task.Run(() =>
+        {
+            List<long> matching = [];
+            for (long offset = 0; ; offset += RebuildBatchSize)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                IReadOnlyList<long> ids = _items.LoadIdsPage(offset, RebuildBatchSize);
+                foreach (long id in ids)
+                {
+                    if (_items.Load(id) is Item item && snapshot.Matches(rules, item))
+                    {
+                        matching.Add(id);
+                    }
+                }
+
+                if (ids.Count < RebuildBatchSize)
+                {
+                    return (IReadOnlyList<long>)matching;
+                }
+            }
+        }, cancellationToken).ConfigureAwait(true);
+    }
+
     /// <summary>A copy of a definition, so background work never sees later edits.</summary>
     /// <param name="definition">The definition.</param>
     /// <returns>The copy.</returns>

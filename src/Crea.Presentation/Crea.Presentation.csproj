@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- View models and UI logic of the main window, without Avalonia: actions and liferea's
+       shortcuts, feed list, item list, browser tabs, view modes, theme, keyboard routing. The
+       Avalonia views in Crea.App bind to these; tests drive them directly. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Presentation</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Crea.Services/Crea.Services.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Presentation.Tests" />
+  </ItemGroup>
+</Project>

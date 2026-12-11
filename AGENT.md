@@ -28,6 +28,8 @@ Decided with the user; change only with their agreement.
 - Parsing: `XmlReader`/LINQ to XML with no resolver (nothing is ever fetched or read from disk) and entity expansion capped; internal DTD subsets are processed as libxml2 does. AngleSharp for HTML; HtmlSanitizer for item content; System.Text.Json.
 - Network: `IHttpClientFactory`, `System.Threading.Channels` update queue with bounded parallelism.
 - Images: SkiaSharp at the version Avalonia ships (favicon decoding and scaling in `Crea.Net`).
+- Linux D-Bus: Tmds.DBus.Protocol at the version Avalonia ships (`Crea.Platform`: the theme portal now, notifications and the feed reader interface later).
+- UI logic: `Crea.Presentation` holds the window's view models without any toolkit type, so they are unit-tested; `Crea.App` draws them with Avalonia.
 - Rendering: item, feed, update monitor and gopher pages are built in C# (`Crea.Rendering`, AngleSharp, HtmlSanitizer); article extraction with SmartReader (a C# port of Readability). The web view only shows them.
 - Composition: Microsoft.Extensions.DependencyInjection, Logging, Options.
 - Plugins: `Crea.Sdk` contracts loaded through collectible `AssemblyLoadContext`s.
@@ -167,6 +169,6 @@ This file (`AGENT.md`, imported by `../CLAUDE.md`) is the root DOX doc; child do
 - `plugins/AGENTS.md` — plugins built in this repository (the sample now, the bundled plugins in phase 13).
 - `tests/AGENTS.md` — test projects, fixtures and the mutation-control workflow.
 - `tools/mutate.sh` — the mutation control every fix ends with (usage in `tests/AGENTS.md`).
-- `.claude/skills/` — project skills distilled from hard-won lessons (`cefglue-avalonia`: hosting Chromium).
+- `.claude/skills/` — project skills distilled from hard-won lessons (`cefglue-avalonia`: hosting Chromium, keys in pages, schemes, shutdown, running the app against a throwaway profile).
 
 Root-owned files: `Crea.slnx`, `global.json`, `Directory.Build.props`, `Directory.Packages.props` (all package versions), `.editorconfig` (style rules, including the `var` ban), `.gitignore`, `COPYING`.

@@ -410,3 +410,77 @@ p.commentsStatus {
 div.gopher-item {
   white-space: pre;
 }
+
+/* Update monitor (liferea's update_monitor.xml styles): one box per subscription, coloured by state */
+body[data-kind="update_monitor"] .update_monitor_feed {
+  float: left;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid gray;
+  margin-right: 0.1rem;
+  margin-bottom: 0.1rem;
+  display: block;
+  padding: 0;
+}
+
+body[data-kind="update_monitor"] h2,
+body[data-kind="update_monitor"] h3,
+body[data-kind="update_monitor"] div {
+  clear: both;
+}
+
+body[data-kind="update_monitor"] div {
+  margin-bottom: 0.2rem;
+  margin-top: 0.2rem;
+}
+
+body[data-kind="update_monitor"] .update_monitor_status {
+  border: 1px solid gray;
+  padding-left: 0.1rem;
+  padding-right: 0.1rem;
+  display: inline-block;
+}
+
+body[data-kind="update_monitor"] .ok {
+  background: #ccf;
+  border-color: #66f;
+  color: black;
+}
+
+body[data-kind="update_monitor"] .ok.refrain_from_update {
+  background: #77f;
+  border-color: #44f;
+  color: black;
+}
+
+body[data-kind="update_monitor"] .warn {
+  background: yellow;
+  border-color: #cc5;
+  color: black;
+}
+
+body[data-kind="update_monitor"] .bad {
+  background: red;
+  border-color: #a00;
+  color: white;
+}
+
+body[data-kind="update_monitor"] .updating {
+  background: purple;
+  border-color: #a0a;
+  color: white;
+}
+
+body[data-kind="update_monitor"] table {
+  border-collapse: collapse;
+}
+
+body[data-kind="update_monitor"] td,
+body[data-kind="update_monitor"] th {
+  border: 1px solid gray;
+  padding: 0.4rem;
+}
+
+body[data-kind="update_monitor"] #update_monitor_legend {
+  font-size: 80%;
+}

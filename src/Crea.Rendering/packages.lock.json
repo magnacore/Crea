@@ -68,7 +68,10 @@
         }
       },
       "crea.platform": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Tmds.DBus.Protocol": "[0.21.3, )"
+        }
       },
       "SkiaSharp": {
         "type": "CentralTransitive",
@@ -88,6 +91,12 @@
         "dependencies": {
           "SkiaSharp": "2.88.9"
         }
+      },
+      "Tmds.DBus.Protocol": {
+        "type": "CentralTransitive",
+        "requested": "[0.21.3, )",
+        "resolved": "0.21.3",
+        "contentHash": "hDwB8WsQoyALQKqIbwzS68UKdlnafDm4T/DkO/JrA/YIneP/rKv96SxYPVXeh3FP4i/SXfShrYftKLtciJAIlw=="
       }
     }
   }
