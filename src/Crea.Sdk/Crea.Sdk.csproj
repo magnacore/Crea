@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The contracts Crea plugins are written against (liferea's LifereaActivatable and its
+       extension interfaces). Plugins reference this assembly and Crea.Core only; both are shared
+       with the host at run time, never shipped with a plugin. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Sdk</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Crea.Core/Crea.Core.csproj" />
+  </ItemGroup>
+</Project>

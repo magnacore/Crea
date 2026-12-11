@@ -74,3 +74,9 @@ Crea matches liferea 2.0.4 in behaviour and shortcuts. Every place it deliberate
 | Default feed list | Language cut to two letters, so `feedlist_pt_BR.opml` was never used | Full culture name first, then the language, then English | Logical bug |
 | New item count | Counted items the cache limit dropped in the same merge | Counts only items kept | Logical bug, invisible in practice |
 | Unreadable feed list | Aborted the process (`g_error`) | Startup stops with an error naming the backup copy; the app shows it | Same outcome without a crash dump |
+| Plugin description | `.plugin` key files (`Module`, `Loader`, `Name[de]`, ...) | `plugin.json` with `id`, `assembly`, `localized` names (see docs/plugins.md) | C# plugins; JSON is what .NET reads natively |
+| Plugin menu items | Plugins edited the GTK menus themselves | `IActionRegistry.AddToolsMenuItem`, removed with the plugin | Plugins cannot reach Avalonia menus safely; liferea plugins appended to Tools anyway |
+| Plugin settings | Each plugin brought its own GSettings schema or ini files | `IPluginSettings`: one JSON file per plugin in the config folder | GSettings is Linux-only |
+| Credential lookup | Queried per subscription while the feed list was imported | Queried for all subscriptions after the feed list loaded, before the first download | Same result: credentials are in before anything is fetched |
+| Node source plugins | `LifereaNodeSourceActivatable`, an empty interface | Not provided | Nothing used it |
+| Plugin failures | A Python exception was printed and the signal handler carried on | Activation errors disable the plugin for the session; handler and action errors are reported; Crea is never affected | Robustness |

@@ -7,6 +7,8 @@ using Crea.Net.Fetching;
 using Crea.Opml;
 using Crea.Parsing;
 using Crea.Platform;
+using Crea.Sdk;
+using Crea.Services.Plugins;
 using Crea.Storage;
 using Crea.Storage.Settings;
 
@@ -26,6 +28,12 @@ public sealed class CreaRuntimeOptions
 
     /// <summary>Reads environment variables (user agent, command timeout); the process environment when null.</summary>
     public Func<string, string?>? Environment { get; init; }
+
+    /// <summary>Folders holding plugin folders, first first; Crea's own <c>plugins</c> folder, then the user's, when null.</summary>
+    public IReadOnlyList<string>? PluginDirectories { get; init; }
+
+    /// <summary>Whether no plugin is loaded (the <c>--disable-plugins</c> option).</summary>
+    public bool DisablePlugins { get; init; }
 }
 
 /// <summary>
@@ -39,6 +47,7 @@ public sealed class CreaRuntime : IAsyncDisposable
     private readonly SettingsStore _settingsStore;
     private readonly FeedListLoadResult _load;
     private readonly bool _ownsNetwork;
+    private readonly bool _disablePlugins;
     private readonly List<Task> _work = [];
     private bool _disposed;
 
@@ -87,6 +96,15 @@ public sealed class CreaRuntime : IAsyncDisposable
                 History.Add(item.Id);
             }
         };
+
+        _disablePlugins = options.DisablePlugins;
+        Plugins = new PluginManager(
+            options.PluginDirectories ?? [Path.Combine(AppContext.BaseDirectory, "plugins"), Path.Combine(directories.Data, "plugins")],
+            Settings,
+            () => _settingsStore.Save(Settings),
+            new PluginHostServices(FeedList, Updates, ItemState, ItemList, dispatcher, Path.Combine(directories.Config, "plugins"), Path.Combine(directories.Data, "plugin-data")),
+            culture);
+        Merging.EnclosureDownloadWanted += (_, url) => Plugins.Download(url);
 
         Updater.Updated += (_, update) => Track(Merging.OnUpdatedAsync(update));
         Merging.EnrichmentWanted += (_, outcome) =>
@@ -186,6 +204,9 @@ public sealed class CreaRuntime : IAsyncDisposable
     /// <summary>The item list behind the item view.</summary>
     public ItemList ItemList { get; }
 
+    /// <summary>The plugins.</summary>
+    public PluginManager Plugins { get; }
+
     /// <summary>The items the user read, for previous/next read item.</summary>
     public ItemHistory History { get; } = new();
 
@@ -206,6 +227,26 @@ public sealed class CreaRuntime : IAsyncDisposable
         ArgumentNullException.ThrowIfNull(culture);
         return new CreaRuntime(directories, dispatcher, culture, options ?? new CreaRuntimeOptions());
     }
+
+    /// <summary>
+    /// Loads and activates the plugins (unless disabled), then fills in subscription credentials from
+    /// auth plugins. Call before <see cref="StartUpdating"/>, so the first downloads have them.
+    /// </summary>
+    /// <returns>Completes when the credentials are in.</returns>
+    public async Task StartPluginsAsync()
+    {
+        if (_disablePlugins)
+        {
+            return;
+        }
+
+        Plugins.Start();
+        await Plugins.LoadCredentialsAsync(FeedList.Nodes()).ConfigureAwait(true);
+    }
+
+    /// <summary>The main window exists: shell plugins start.</summary>
+    /// <param name="shell">The main window.</param>
+    public void ShellReady(IShell shell) => Plugins.ShellReady(shell);
 
     /// <summary>Starts downloading: new subscriptions, everything if configured, then automatic updates.</summary>
     public void StartUpdating() => Updates.Start(Settings.StartupFeedAction, _load.NodesToUpdate);
@@ -284,6 +325,7 @@ public sealed class CreaRuntime : IAsyncDisposable
         }
 
         _disposed = true;
+        Plugins.Dispose();
         Updates.Dispose();
         await Queue.DisposeAsync().ConfigureAwait(false);
         FeedList.SaveNow();

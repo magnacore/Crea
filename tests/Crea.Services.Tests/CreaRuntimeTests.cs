@@ -20,7 +20,7 @@ public sealed class CreaRuntimeTests : IDisposable
     {
         _fetcher.Serve(Xkcd, """
             <feed xmlns="http://www.w3.org/2005/Atom"><title>xkcd.com</title><link href="https://xkcd.com/"/>
-              <entry><title>Comic 2</title><id>https://xkcd.com/2/</id><link href="https://xkcd.com/2/"/><updated>2026-12-10T00:00:00Z</updated><summary>Two</summary></entry>
+              <entry><title>Comic 2</title><id>https://xkcd.com/2/</id><link href="https://xkcd.com/2/"/><link rel="enclosure" href="https://xkcd.com/2.png" type="image/png" length="1"/><updated>2026-12-10T00:00:00Z</updated><summary>Two</summary></entry>
               <entry><title>Comic 1</title><id>https://xkcd.com/1/</id><link href="https://xkcd.com/1/"/><updated>2026-12-09T00:00:00Z</updated><summary>One</summary></entry>
             </feed>
             """, "application/atom+xml");
@@ -30,13 +30,27 @@ public sealed class CreaRuntimeTests : IDisposable
 
     public void Dispose() => Directory.Delete(_home, recursive: true);
 
-    private CreaRuntime Start() => CreaRuntime.Start(Directories, new SerialDispatcher(), CultureInfo.GetCultureInfo("en-US"), new CreaRuntimeOptions
+    private string PluginDirectory => Path.Combine(_home, "plugins");
+
+    private CreaRuntime Start(bool disablePlugins = false) => CreaRuntime.Start(Directories, new SerialDispatcher(), CultureInfo.GetCultureInfo("en-US"), new CreaRuntimeOptions
     {
         Time = _clock,
         Fetcher = _fetcher,
         Network = new NetworkMonitor(watchSystem: false),
         Environment = static _ => null,
+        PluginDirectories = [PluginDirectory],
+        DisablePlugins = disablePlugins,
     });
+
+    private void InstallTestPlugin()
+    {
+        string target = Path.Combine(PluginDirectory, "test-plugin");
+        Directory.CreateDirectory(target);
+        foreach (string file in Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "TestPlugins", "test-plugin")))
+        {
+            File.Copy(file, Path.Combine(target, Path.GetFileName(file)));
+        }
+    }
 
     [Fact]
     public async Task FirstStartUpdatesTheDefaultFeedsAndASecondStartKeepsEverything()
@@ -166,6 +180,83 @@ public sealed class CreaRuntimeTests : IDisposable
         await runtime.WhenIdleAsync();
 
         Assert.Contains("https://imported.example/feed", _fetcher.Requested);
+    }
+
+    [Fact]
+    public async Task PluginCredentialsArriveBeforeTheFirstDownload()
+    {
+        InstallTestPlugin();
+        string xkcdId;
+        await using (CreaRuntime first = Start())
+        {
+            xkcdId = first.FeedList.FindByUrl(Xkcd)!.Id;
+            first.Settings.ActivePlugins = ["test-plugin"];
+        }
+
+        Directory.CreateDirectory(Path.Combine(Directories.Config, "plugins"));
+        File.WriteAllText(Path.Combine(Directories.Config, "plugins", "test-plugin.json"), $"{{\"user:{xkcdId}\":\"jane\",\"password:{xkcdId}\":\"pw\"}}");
+        await using CreaRuntime runtime = Start();
+
+        await runtime.StartPluginsAsync();
+        runtime.StartUpdating();
+        await runtime.WhenIdleAsync();
+
+        Assert.True(runtime.Plugins.IsLoaded("test-plugin"));
+        UpdateRequest request = _fetcher.Requests.Last(static request => request.Source == Xkcd);
+        Assert.Equal(("jane", "pw"), (request.Username, request.Password));
+        await runtime.DisposeAsync();
+        Assert.Contains("deactivate plain", File.ReadAllLines(Path.Combine(Directories.Data, "plugin-data", "test-plugin", "journal.txt"))); // plugins stop when Crea quits
+    }
+
+    [Fact]
+    public async Task DisabledPluginsAreNotLoaded()
+    {
+        InstallTestPlugin();
+        await using CreaRuntime runtime = Start(disablePlugins: true);
+        runtime.Settings.ActivePlugins = ["test-plugin"];
+
+        await runtime.StartPluginsAsync();
+
+        Assert.False(runtime.Plugins.IsLoaded("test-plugin"));
+    }
+
+    [Fact]
+    public async Task EnclosuresOfAutoDownloadFeedsGoToTheDownloadPlugin()
+    {
+        InstallTestPlugin();
+        await using CreaRuntime runtime = Start();
+        runtime.Settings.ActivePlugins = ["test-plugin"];
+        await runtime.StartPluginsAsync();
+        runtime.ShellReady(new NoShell());
+        runtime.FeedList.FindByUrl(Xkcd)!.Subscription!.AutoDownloadEnclosures = true;
+
+        runtime.StartUpdating();
+        await runtime.WhenIdleAsync();
+
+        Assert.Contains("download https://xkcd.com/2.png", File.ReadAllLines(Path.Combine(Directories.Data, "plugin-data", "test-plugin", "journal.txt")));
+    }
+
+    private sealed class NoShell : Crea.Sdk.IShell
+    {
+        public bool IsVisible => true;
+
+        public event EventHandler<System.ComponentModel.CancelEventArgs>? Closing
+        {
+            add { }
+            remove { }
+        }
+
+        public void Present()
+        {
+        }
+
+        public void Hide()
+        {
+        }
+
+        public void Quit()
+        {
+        }
     }
 
     [Fact]

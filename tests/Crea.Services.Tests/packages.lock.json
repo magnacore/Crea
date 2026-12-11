@@ -213,6 +213,12 @@
       "crea.platform": {
         "type": "Project"
       },
+      "crea.sdk": {
+        "type": "Project",
+        "dependencies": {
+          "Crea.Core": "[0.1.0, )"
+        }
+      },
       "crea.services": {
         "type": "Project",
         "dependencies": {
@@ -221,6 +227,7 @@
           "Crea.Opml": "[0.1.0, )",
           "Crea.Parsing": "[0.1.0, )",
           "Crea.Platform": "[0.1.0, )",
+          "Crea.Sdk": "[0.1.0, )",
           "Crea.Storage": "[0.1.0, )"
         }
       },

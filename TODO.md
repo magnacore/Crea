@@ -83,10 +83,16 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - Owed by phase 11 (node sources): item state through the node source (remote sync), `MergeOptions.AllowStateChanges` for sources that sync item state, per-source subtrees.
 - Owed by phase 13 (plugins): a consumer for `ItemMerging.EnclosureDownloadWanted` (download manager).
 
-## Phase 7 — Plugin host and SDK (`Crea.Sdk`)
-- [ ] Contracts: app, shell, node source, auth, download extension points; feed list / item list events; menu and action registration
-- [ ] Collectible AssemblyLoadContext loader, discovery dirs, enable/disable persisted (`active-plugins`)
-- [ ] Sample plugin and authoring guide
+## Phase 7 — Plugin host and SDK (`Crea.Sdk`, `Crea.Services/Plugins`)
+- [x] Contracts (`Crea.Sdk`): `IPlugin`, `IAuthPlugin`, `IDownloadPlugin`, `IShellPlugin`, `IConfigurablePlugin`; feed list, item list, Tools menu actions, plugin settings, shell; liferea's node source activatable is empty and not provided
+- [x] Engine (`PluginManager`): bundled and user plugin folders, `plugin.json`, collectible `AssemblyLoadContext` per plugin sharing the host's assemblies, `active-plugins` persisted at once, incompatible ids dropped, mandatory `download-manager`, activation stages (feed list loaded / main window), failures contained, unloading
+- [x] Brokers wired in `CreaRuntime`: credentials from auth plugins before the first download (`StartPluginsAsync`), enclosure downloads to the download plugin, plugins stopped on quit, `DisablePlugins` option
+- [x] Sample plugin (`plugins/Crea.Plugins.Sample`), test plugin (`tests/Crea.TestPlugin`) and authoring guide (`docs/plugins.md`)
+- [x] Mutation controls (30)
+- Owed by phase 9 (UI shell): implement `Crea.Sdk.IShell` on the main window and call `CreaRuntime.ShellReady`; call `StartPluginsAsync` before `StartUpdating`; show `PluginManager.Actions` in the Tools menu (`Invoke`) and follow `ActionsChanged`; show `PluginManager.Problems`; "Downloads" → `ShowDownloads`; links the web view cannot show → `PluginManager.Download`.
+- Owed by phase 10 (dialogs): Preferences → Plugins (`Available` without hidden ones, `IsLoaded`, `SetEnabled`, configure button from `IsConfigurable`/`CreateConfigureView`, its sensitivity following the switch: liferea's UI bug 13); the auth dialog stores credentials with `PluginManager.StoreCredentialsAsync`.
+- Owed by phase 12 (command line): `-p/--disable-plugins` → `CreaRuntimeOptions.DisablePlugins`.
+- Owed by phase 13 (bundled plugins): build them into `publish/<rid>/plugins/<id>/` (`build.sh publish`), default `active-plugins` to the keyring plugin's id.
 
 ## Phase 8 — Rendering (`Crea.Rendering`)
 - [ ] Item and node JSON contracts (liferea field names)

@@ -10,6 +10,7 @@ Unit tests, one project per production project (`tests/<Project>.Tests`), xUnit 
 - `Crea.Storage.Tests/` — database tests on temporary files or `CreaDatabase.OpenInMemory()`, settings tests on temporary folders.
 - `Crea.Platform.Tests/` — folder resolution with injected OS, home and environment; shell commands (POSIX cases skip on Windows).
 - `Crea.Services.Tests/` — services on `CreaDatabase.OpenInMemory()` through `Harness`, timers through `TestClock`, scripted downloads through `RoutedFetcher`, and `CreaRuntime` end to end on temporary folders with `SerialDispatcher`.
+- `Crea.TestPlugin/` — a plugin built for the plugin engine tests (one type per extension point, failing on request through its settings); `Crea.Services.Tests` copies it and `plugins/Crea.Plugins.Sample` into `bin/.../TestPlugins/` after each build.
 - `Crea.Net.Tests/` — fetchers against `ScriptedHandler` (HTTP), temporary files and scripts, and loopback `TcpListener` servers (gopher); queue, policy, updater and favicons against scripted `IUpdateFetcher`s, manual clocks and a marking `IModelDispatcher`.
 
 ## Local Contracts
