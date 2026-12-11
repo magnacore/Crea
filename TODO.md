@@ -95,11 +95,13 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - Owed by phase 13 (bundled plugins): build them into `publish/<rid>/plugins/<id>/` (`build.sh publish`), default `active-plugins` to the keyring plugin's id.
 
 ## Phase 8 — Rendering (`Crea.Rendering`)
-- [ ] Item and node JSON contracts (liferea field names)
-- [ ] Templates, CSS (light/dark), user CSS/JS hooks, CSP, `liferea://`-style scheme
-- [ ] YouTube: thumbnail **and** description text shown
-- [ ] Enclosure players, comments, image fallback, sanitizing, zoom, Update Monitor page
-- [ ] Pages follow Crea's resolved theme (`prefers-color-scheme` set from it, not from Chromium's own guess)
+- [x] Item and node JSON contracts with liferea's field names, embedded as page data for user scripts
+- [x] Pages built in C# (user decision): item (article extraction with SmartReader, header, enclosures, comments with states, duplicate title removal, image fallback, gopher), node (errors checklist, node source boxes, blogroll), update monitor (with `UpdateQueue.Snapshot`), gopher menus and texts
+- [x] YouTube: thumbnail **and** description text shown
+- [x] Sanitizing (HtmlSanitizer, forms removed, header fields too), CSP (only `crea:` scripts), `crea.css` ported with `data-theme`, `crea.js`, user CSS/JS seeded in the config folder
+- [x] `ContentView` (Services): item, node or link to show; background rendering; stale pages dropped; comments fetched unless ignored; liferea's UI bug 5 fixed
+- [x] Mutation controls (83)
+- Owed by phase 9 (UI shell): register the `crea` scheme in CEF serving `RenderingAssets.Get` (and the CORS-free same-origin rules the CSP needs); `gopher:` scheme through the update queue (`GopherPage.IsPage`/`IsMedia`, `Render`); `feed:` scheme subscribes; set `CreaRuntime.PageOptions` (resolved theme, view width) and make Chromium's `prefers-color-scheme` follow the theme for web pages; show `ContentView.PageReady` pages, apply `PageUpdated` keeping the scroll position, open `UrlRequested` links; Update Monitor tab refreshed every second (`UpdateMonitor()` → `UpdateMonitorPage.RenderBody`); zoom (`last-zoomlevel`).
 
 ## Phase 9 — UI shell (`Crea.App`)
 - [ ] Main window, header bar, menus, toast overlay, update status

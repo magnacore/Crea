@@ -7,6 +7,7 @@ using Crea.Net.Fetching;
 using Crea.Opml;
 using Crea.Parsing;
 using Crea.Platform;
+using Crea.Rendering;
 using Crea.Sdk;
 using Crea.Services.Plugins;
 using Crea.Storage;
@@ -48,6 +49,7 @@ public sealed class CreaRuntime : IAsyncDisposable
     private readonly FeedListLoadResult _load;
     private readonly bool _ownsNetwork;
     private readonly bool _disablePlugins;
+    private readonly TimeProvider _time;
     private readonly List<Task> _work = [];
     private bool _disposed;
 
@@ -56,6 +58,7 @@ public sealed class CreaRuntime : IAsyncDisposable
         Directories = directories;
         Dispatcher = dispatcher;
         TimeProvider time = options.Time ?? TimeProvider.System;
+        _time = time;
         Func<string, string?> environment = options.Environment ?? System.Environment.GetEnvironmentVariable;
         directories.EnsureCreated();
 
@@ -89,6 +92,9 @@ public sealed class CreaRuntime : IAsyncDisposable
         NewsBins = new NewsBins(FeedList, ItemState);
         Updates = new FeedUpdates(FeedList, Updater, Network, dispatcher, time);
         ItemList = new ItemList(FeedList, ItemState, Merging, Settings, SearchFolders);
+        Assets = new RenderingAssets(directories.Config);
+        Assets.EnsureUserFiles();
+        ContentView = new ContentView(FeedList, ItemList, ItemState, Items, Enrichment, dispatcher, () => PageOptions);
         ItemList.ItemSelected += (_, item) =>
         {
             if (item is not null)
@@ -204,6 +210,15 @@ public sealed class CreaRuntime : IAsyncDisposable
     /// <summary>The item list behind the item view.</summary>
     public ItemList ItemList { get; }
 
+    /// <summary>The files pages load from <c>crea://app/</c> (Crea's and the user's stylesheet and script).</summary>
+    public RenderingAssets Assets { get; }
+
+    /// <summary>What the content pane shows.</summary>
+    public ContentView ContentView { get; }
+
+    /// <summary>How pages are rendered: the app sets the resolved theme and the view's width.</summary>
+    public PageOptions PageOptions { get; set; } = new(PageTheme.Dark);
+
     /// <summary>The plugins.</summary>
     public PluginManager Plugins { get; }
 
@@ -281,6 +296,11 @@ public sealed class CreaRuntime : IAsyncDisposable
         Updates.UpdateNew(result.NodesToUpdate);
         return result;
     }
+
+    /// <summary>What the update monitor shows now (liferea's feedlist_to_json, refreshed every second).</summary>
+    /// <returns>The data.</returns>
+    public UpdateMonitorData UpdateMonitor() =>
+        UpdateMonitorData.Collect(FeedList.Nodes(), Updater.IsUpdating, Queue.Snapshot(), Settings.DefaultUpdateInterval, _time.GetUtcNow());
 
     /// <summary>Hands changed settings to the parts that read them on every request.</summary>
     public void ApplySettings()

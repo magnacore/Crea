@@ -28,6 +28,7 @@ Decided with the user; change only with their agreement.
 - Parsing: `XmlReader`/LINQ to XML with no resolver (nothing is ever fetched or read from disk) and entity expansion capped; internal DTD subsets are processed as libxml2 does. AngleSharp for HTML; HtmlSanitizer for item content; System.Text.Json.
 - Network: `IHttpClientFactory`, `System.Threading.Channels` update queue with bounded parallelism.
 - Images: SkiaSharp at the version Avalonia ships (favicon decoding and scaling in `Crea.Net`).
+- Rendering: item, feed, update monitor and gopher pages are built in C# (`Crea.Rendering`, AngleSharp, HtmlSanitizer); article extraction with SmartReader (a C# port of Readability). The web view only shows them.
 - Composition: Microsoft.Extensions.DependencyInjection, Logging, Options.
 - Plugins: `Crea.Sdk` contracts loaded through collectible `AssemblyLoadContext`s.
 - Tests: xUnit v3 on the Microsoft Testing Platform (opted in via `global.json`), NSubstitute, Avalonia.Headless.XUnit.
