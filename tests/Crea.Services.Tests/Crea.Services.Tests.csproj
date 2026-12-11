@@ -15,6 +15,21 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Plugins built for the plugin host tests; copied, never referenced, so they load like real plugins. -->
+    <ProjectReference Include="../../plugins/Crea.Plugins.Sample/Crea.Plugins.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../Crea.TestPlugin/Crea.TestPlugin.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+
+  <Target Name="CopyTestPlugins" AfterTargets="Build">
+    <ItemGroup>
+      <SamplePluginFiles Include="$(MSBuildThisFileDirectory)../../plugins/Crea.Plugins.Sample/bin/$(Configuration)/$(TargetFramework)/*" />
+      <TestPluginFiles Include="$(MSBuildThisFileDirectory)../Crea.TestPlugin/bin/$(Configuration)/$(TargetFramework)/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SamplePluginFiles)" DestinationFolder="$(OutDir)TestPlugins/sample" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(TestPluginFiles)" DestinationFolder="$(OutDir)TestPlugins/test-plugin" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

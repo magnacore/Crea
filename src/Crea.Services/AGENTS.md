@@ -13,12 +13,14 @@ Application services above the systems, below the UI: the feed list, startup, up
 - `ItemList`, `ItemHistory` — what the item view lists and the previous/next read item.
 - `NewsBins`, `ItemEnrichment` (+ `CommentsJson`) — copies, articles (`richContent`), comment feeds (`commentFeedJson`).
 - `CreaRuntime` (+ `CreaRuntimeOptions`) — builds and wires everything from `AppDirectories`; `StartUpdating`, `ApplySettings`, `SelectFromHistory`, `WhenIdleAsync`; disposing saves feed list and settings.
+- `Plugins/` — `PluginManager` (discovery, collectible load contexts, activation stages, `active-plugins`, auth and download brokers, Tools menu actions), `PluginContext` (one plugin's shielded, detachable view of Crea; `PluginSettings`), `PluginManifest`, `PluginLoadContext`.
 - `Resources/ServicesStrings.resx` + `ServicesText`.
 
 ## Local Contracts
 - Everything is called on the model thread (`IModelDispatcher`); background work (merges, rebuilds, downloads) hands results back through it. Rules evaluated off the model thread use a `SearchFolderSnapshot`.
 - Every stored item change carries its search folder membership (`SearchFolders.MembershipOf` or a snapshot) and is followed by `FeedList.MarkRecount` of its node and `MarkSearchFoldersForRecount`.
 - Items, articles and comment feeds are fetched only from http(s) or gopher addresses; never files or commands a feed names.
+- Plugins only ever see `Crea.Sdk` interfaces implemented by `PluginContext`; host events reach them through relays that catch their exceptions, and `Detach` removes every handler and action so a disabled plugin can be unloaded.
 - `FeedList.NodeRemoved` is where removal side effects hang (update cancellation, favicon removal); `CreaRuntime` wires them.
 - The default feed lists are liferea's data (GPL); refresh them from `../liferea/opml` when liferea changes them.
 

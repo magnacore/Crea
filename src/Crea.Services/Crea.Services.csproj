@@ -13,6 +13,7 @@
     <ProjectReference Include="../Crea.Opml/Crea.Opml.csproj" />
     <ProjectReference Include="../Crea.Parsing/Crea.Parsing.csproj" />
     <ProjectReference Include="../Crea.Platform/Crea.Platform.csproj" />
+    <ProjectReference Include="../Crea.Sdk/Crea.Sdk.csproj" />
     <ProjectReference Include="../Crea.Storage/Crea.Storage.csproj" />
   </ItemGroup>
 

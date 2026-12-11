@@ -163,6 +163,7 @@ This file (`AGENT.md`, imported by `../CLAUDE.md`) is the root DOX doc; child do
 - `build.sh` — build, test, publish and release driver (repo root, owned here). `publish` is self-contained ReadyToRun with its own intermediates under `artifacts/`, staged and swapped in only after the binary reports `Crea <Version>` for `--version`.
 - `src/AGENTS.md` — production projects: layout, project boundaries, coding rules.
 - `docs/AGENTS.md` — liferea reference inventories and the divergence log.
+- `plugins/AGENTS.md` — plugins built in this repository (the sample now, the bundled plugins in phase 13).
 - `tests/AGENTS.md` — test projects, fixtures and the mutation-control workflow.
 - `tools/mutate.sh` — the mutation control every fix ends with (usage in `tests/AGENTS.md`).
 - `.claude/skills/` — project skills distilled from hard-won lessons (`cefglue-avalonia`: hosting Chromium).

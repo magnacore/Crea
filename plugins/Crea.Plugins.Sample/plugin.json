@@ -1,0 +1,12 @@
+{
+  "id": "sample-new-items-log",
+  "assembly": "Crea.Plugins.Sample.dll",
+  "name": "New Items Log",
+  "description": "Writes how many new items arrived to a log file.",
+  "localized": {
+    "de": { "name": "Protokoll neuer Artikel", "description": "Schreibt die Anzahl neuer Artikel in eine Protokolldatei." }
+  },
+  "authors": [ "Crea contributors" ],
+  "copyright": "Crea contributors",
+  "website": "https://github.com/magnacore/Crea"
+}

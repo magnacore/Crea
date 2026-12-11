@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A plugin for the plugin host tests: one of each extension point, misbehaving on request
+       (settings "throw-on-activate", "throw-on-event"). -->
+  <PropertyGroup>
+    <RootNamespace>Crea.TestPlugin</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Crea.Sdk/Crea.Sdk.csproj" Private="false" />
+    <ProjectReference Include="../../src/Crea.Core/Crea.Core.csproj" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -4,12 +4,12 @@
 Production code of Crea: one project per system, matching the solution layout in the root `AGENT.md` tech stack.
 
 ## Ownership
-- Owns every project under `src/`. Tests live in `tests/`; plugins will live in `plugins/`.
+- Owns every project under `src/`. Tests live in `tests/`; plugins live in `plugins/`.
 - Package versions are owned by the root `Directory.Packages.props`; projects reference packages without versions.
 
 ## Local Contracts
 - Planned projects, added only when their phase starts (see `TODO.md`): `Crea.Sdk` (plugin contracts, minimal dependencies), `Crea.Core` (domain model, rules, merge algorithm), `Crea.Parsing`, `Crea.Opml`, `Crea.Storage`, `Crea.Net`, `Crea.Services`, `Crea.Sources`, `Crea.Rendering`, `Crea.Platform`, `Crea.App`.
-- Dependencies point inward: `Crea.Core` and `Crea.Sdk` reference no UI, network or storage project; `Crea.Parsing`, `Crea.Opml` and `Crea.Storage` reference only `Crea.Core`; `Crea.Platform` references nothing; `Crea.Net` references `Crea.Core`, `Crea.Parsing` and `Crea.Platform`, never `Crea.Storage` (it raises events the feed list persists); `Crea.Services` references every system project and is the only one that does, besides `Crea.App`. Only `Crea.App` references Avalonia or CefGlue.
+- Dependencies point inward: `Crea.Core` and `Crea.Sdk` reference no UI, network or storage project (`Crea.Sdk` references only `Crea.Core`); `Crea.Parsing`, `Crea.Opml` and `Crea.Storage` reference only `Crea.Core`; `Crea.Platform` references nothing; `Crea.Net` references `Crea.Core`, `Crea.Parsing` and `Crea.Platform`, never `Crea.Storage` (it raises events the feed list persists); `Crea.Services` references every system project and is the only one that does, besides `Crea.App`. Only `Crea.App` references Avalonia or CefGlue.
 - CefGlue types never leak out of `Crea.App`: other code talks to Crea's own web-view abstraction.
 - Public types and members carry XML documentation (`GenerateDocumentationFile` plus warnings-as-errors enforce it).
 
@@ -30,5 +30,6 @@ Production code of Crea: one project per system, matching the solution layout in
 - `Crea.Storage/AGENTS.md` — the SQLite item database (liferea schema 11) and the settings store.
 - `Crea.Net/AGENTS.md` — the update pipeline: fetchers, update queue, update policy, subscription updater, favicons, network monitor.
 - `Crea.Services/AGENTS.md` — the feed list, startup, update scheduling, merging, item state, search folders, item list, and the composition root `CreaRuntime`.
+- `Crea.Sdk/AGENTS.md` — the plugin contracts.
 - `Crea.Platform/AGENTS.md` — per-OS folders and shell commands (later notifications, credentials, tray, D-Bus).
 - `Crea.App/AGENTS.md` — the Avalonia application and the `crea` executable.
