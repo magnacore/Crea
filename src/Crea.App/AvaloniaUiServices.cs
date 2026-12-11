@@ -7,6 +7,7 @@ using Crea.Core.Model;
 using Crea.Opml;
 using Crea.Platform;
 using Crea.Presentation;
+using Crea.Presentation.Dialogs;
 using Crea.Services;
 
 namespace Crea.App;
@@ -20,6 +21,7 @@ public sealed class AvaloniaUiServices : IUiServices
     private readonly CreaRuntime _runtime;
     private readonly OperatingSystemKind _os;
     private Window? _window;
+    private PreferencesWindow? _preferences;
 
     /// <summary>Creates the services.</summary>
     /// <param name="runtime">The runtime (import, export, settings).</param>
@@ -52,7 +54,7 @@ public sealed class AvaloniaUiServices : IUiServices
                 new ShortcutsWindow(_os, _runtime.Settings.BrowseKeySetting).Show(Window);
                 break;
             case DialogKind.About:
-                _ = MessageDialog.ShowAsync(Window, AppText.Get("AboutTitle"), AppText.Get("AboutText", Program.ProductVersion));
+                new AboutWindow(url => OpenInBrowser?.Invoke(url)).Show(Window);
                 break;
             case DialogKind.ImportFeedList:
                 _ = ImportAsync();
@@ -64,6 +66,49 @@ public sealed class AvaloniaUiServices : IUiServices
                 Message?.Invoke(this, AppText.Get("NotYetAvailable"));
                 break;
         }
+    }
+
+    /// <summary>Opens an address in the external browser as the settings say (set by the app: <c>MainViewModel.OpenInExternalBrowser</c>).</summary>
+    public Action<string>? OpenInBrowser { get; set; }
+
+    /// <inheritdoc />
+    public Task<bool> ShowDialogAsync(DialogViewModel dialog) => new DialogWindow(dialog).ShowAsync(Window);
+
+    /// <inheritdoc />
+    public void ShowPreferences(PreferencesViewModel preferences)
+    {
+        // One preferences window at a time, as liferea's.
+        if (_preferences is { IsVisible: true })
+        {
+            _preferences.Activate();
+            return;
+        }
+
+        _preferences = new PreferencesWindow(preferences);
+        _preferences.Show(Window);
+    }
+
+    /// <inheritdoc />
+    public async Task<string?> PickSaveFileAsync(string title, string suggestedName, string fileTypeName, IReadOnlyList<string> patterns)
+    {
+        IStorageFile? file = await Window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = title,
+            SuggestedFileName = suggestedName,
+            FileTypeChoices = [new FilePickerFileType(fileTypeName) { Patterns = [.. patterns] }, FilePickerFileTypes.All],
+            ShowOverwritePrompt = true,
+        }).ConfigureAwait(true);
+        return file?.TryGetLocalPath();
+    }
+
+    /// <inheritdoc />
+    public Task ShowErrorAsync(string message) => MessageDialog.ShowAsync(Window, AppText.Get("AppTitle"), message);
+
+    /// <inheritdoc />
+    public void StartProcess(System.Diagnostics.ProcessStartInfo start)
+    {
+        ArgumentNullException.ThrowIfNull(start);
+        System.Diagnostics.Process.Start(start)?.Dispose();
     }
 
     /// <inheritdoc />

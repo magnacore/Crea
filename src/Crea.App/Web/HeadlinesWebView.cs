@@ -11,7 +11,7 @@ namespace Crea.App.Web;
 public sealed class HeadlinesWebView : IWebContentView
 {
     private readonly IWebContentView _pages;
-    private readonly IWebContentView _web;
+    private IWebContentView _web;
     private readonly Panel _host = new();
     private IWebContentView _shown;
 
@@ -26,18 +26,8 @@ public sealed class HeadlinesWebView : IWebContentView
         _host.Children.Add(pages.Control);
         _host.Children.Add(web.Control);
         web.Control.IsVisible = false;
-        foreach (IWebContentView view in (IWebContentView[])[pages, web])
-        {
-            view.LinkRequested += (_, request) => LinkRequested?.Invoke(this, request);
-            view.SubscribeRequested += (_, url) => SubscribeRequested?.Invoke(this, url);
-            view.MenuCommand += (_, request) => MenuCommand?.Invoke(this, request);
-            view.KeyPressed += (_, key) => KeyPressed?.Invoke(this, key);
-            view.CloseRequested += (_, _) => CloseRequested?.Invoke(this, EventArgs.Empty);
-            IWebContentView source = view;
-            view.TitleChanged += (_, title) => Forward(source, () => TitleChanged?.Invoke(this, title));
-            view.AddressChanged += (_, address) => Forward(source, () => AddressChanged?.Invoke(this, address));
-            view.LoadingChanged += (_, state) => Forward(source, () => LoadingChanged?.Invoke(this, state));
-        }
+        Wire(pages);
+        Wire(web);
     }
 
     /// <inheritdoc />
@@ -103,6 +93,31 @@ public sealed class HeadlinesWebView : IWebContentView
         }
     }
 
+    /// <summary>
+    /// Replaces the web page browser (a changed <c>disable-javascript</c>: Chromium fixes scripting
+    /// when a browser is created). The caller loads the shown address again.
+    /// </summary>
+    /// <param name="web">The new browser.</param>
+    public void ReplaceWeb(IWebContentView web)
+    {
+        ArgumentNullException.ThrowIfNull(web);
+        bool shown = _shown == _web;
+        IWebContentView old = _web;
+        _host.Children.Remove(old.Control);
+        old.Dispose();
+        _web = web;
+        web.Zoom = _pages.Zoom;
+        web.Theme = _pages.Theme;
+        web.KeyFilter = _pages.KeyFilter;
+        Wire(web);
+        _host.Children.Add(web.Control);
+        web.Control.IsVisible = false;
+        if (shown)
+        {
+            Show(_pages);
+        }
+    }
+
     /// <inheritdoc />
     public void ShowPage(string url, bool keepScroll)
     {
@@ -144,6 +159,18 @@ public sealed class HeadlinesWebView : IWebContentView
         _shown = view;
         _pages.Control.IsVisible = view == _pages;
         _web.Control.IsVisible = view == _web;
+    }
+
+    private void Wire(IWebContentView view)
+    {
+        view.LinkRequested += (_, request) => LinkRequested?.Invoke(this, request);
+        view.SubscribeRequested += (_, url) => SubscribeRequested?.Invoke(this, url);
+        view.MenuCommand += (_, request) => MenuCommand?.Invoke(this, request);
+        view.KeyPressed += (_, key) => KeyPressed?.Invoke(this, key);
+        view.CloseRequested += (_, _) => CloseRequested?.Invoke(this, EventArgs.Empty);
+        view.TitleChanged += (_, title) => Forward(view, () => TitleChanged?.Invoke(this, title));
+        view.AddressChanged += (_, address) => Forward(view, () => AddressChanged?.Invoke(this, address));
+        view.LoadingChanged += (_, state) => Forward(view, () => LoadingChanged?.Invoke(this, state));
     }
 
     private void Forward(IWebContentView source, Action raise)

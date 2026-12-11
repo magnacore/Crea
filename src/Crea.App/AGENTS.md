@@ -9,7 +9,7 @@ The desktop application: the Avalonia window that draws `Crea.Presentation`, Cre
 - `MainWindow.axaml(.cs)` — header bar, menus, feed list (context menu, middle click, drag and drop), content notebook (tabs, location bar, update monitor refresh), layout and pane persistence, key routing.
 - `HeadlinesPage.axaml(.cs)` — item list (Normal/Wide row templates, gestures, item menu) and the item view.
 - `Web/` — `IWebContentView` (Crea's web view abstraction), `CefWebContentView`, `HeadlinesWebView` (two browsers: Crea's pages with scripts, web pages per `disable-javascript`), `CreaSchemes` (`crea:`, `gopher:`, `feed:`).
-- `Dialogs/` — `MessageDialog` (confirmations, messages), `ShortcutsWindow`.
+- `Dialogs/` — `DialogWindow` (every modal dialog: the view model's template from `SimpleDialogViews.axaml`, `SearchDialogViews.axaml`, `PropertiesDialogView.axaml`, merged in `App.axaml`; Cancel and accept), `PreferencesWindow`, `AboutWindow`, `MessageDialog` (confirmations, messages), `ShortcutsWindow`.
 - `AvaloniaUiServices`, `WindowShell` (plugins' `IShell`), `AvaloniaModelDispatcher`, `AvaloniaColorSchemeMonitor` (Windows, macOS), `Converters.cs`, `Resources/AppStrings.resx`.
 
 ## Local Contracts
@@ -30,10 +30,13 @@ The desktop application: the Avalonia window that draws `Crea.Presentation`, Cre
 
 ## Work Guidance
 - Logic belongs in `Crea.Presentation` with tests; this project only draws and glues.
+- Labels come from `Resources/AppStrings.resx` through `{app:Text Key}`; text that is not a label's or button's content uses `{app:Text Key, Plain=True}` so access key underscores never show.
+- Never drive the app with real mouse clicks on the user's desktop: other windows may lie on top. Look at windows headlessly (`tests/Crea.App.Tests`, `CREA_UI_SNAPSHOTS`); keyboard input only when the app's window is the active one.
 - Run the app against a throwaway profile (`XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` in the scratchpad), never the user's.
 
 ## Verification
 - `dotnet build src/Crea.App` with no warnings.
+- `dotnet test --project tests/Crea.App.Tests` (headless: every dialog window builds, binds without errors and shows no raw access keys).
 - The run check in `.claude/skills/cefglue-avalonia/SKILL.md`: built and published `crea` start, show pages, quit with exit code 0 by Ctrl+Q, Alt+F4 in a page and the window's close button, and leave no cache folder.
 
 ## Child DOX Index

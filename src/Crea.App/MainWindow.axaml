@@ -46,10 +46,10 @@
       <!-- Header bar: history, next unread, mark read | title, subtitle | search, menu. -->
       <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="6,4">
         <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button Classes="header" Name="PreviousItemButton" Click="OnHeaderButton" Tag="PrevReadItem">
+          <Button Classes="header" Name="PreviousItemButton" Click="OnHeaderButton" Tag="PrevReadItem" IsEnabled="{Binding CanGoPrevious}">
             <PathIcon Data="{StaticResource IconBack}" />
           </Button>
-          <Button Classes="header" Name="NextItemButton" Click="OnHeaderButton" Tag="NextReadItem">
+          <Button Classes="header" Name="NextItemButton" Click="OnHeaderButton" Tag="NextReadItem" IsEnabled="{Binding CanGoNext}">
             <PathIcon Data="{StaticResource IconForward}" />
           </Button>
           <Button Classes="header" Name="NextUnreadButton" Click="OnHeaderButton" Tag="NextUnreadItem">
@@ -108,7 +108,10 @@
 
       <!-- Inline search (Ctrl+F). -->
       <Border DockPanel.Dock="Top" Padding="6,0,6,6" IsVisible="{Binding IsSearchVisible}">
-        <TextBox Name="SearchBox" Text="{Binding SearchText, Mode=TwoWay}" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+          <TextBox Name="SearchBox" Text="{Binding SearchText, Mode=TwoWay}" />
+          <Button Grid.Column="1" Name="SearchAdvancedButton" Click="OnSearchAdvanced" />
+        </Grid>
       </Border>
 
       <!-- Feed list | content notebook. -->

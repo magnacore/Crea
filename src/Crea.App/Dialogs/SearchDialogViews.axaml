@@ -1,0 +1,28 @@
+<!-- Search folder properties and advanced search bodies. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="using:Crea.Presentation.Dialogs"
+                    xmlns:app="using:Crea.App">
+  <DataTemplate x:Key="SearchFolder" x:DataType="d:SearchFolderViewModel">
+    <StackPanel Spacing="8" MinWidth="620">
+      <Label Content="{app:Text SearchName}" Target="NameBox" />
+      <TextBox Text="{Binding Name}" Name="NameBox" />
+      <TextBlock Text="{app:Text SearchRules}" FontWeight="SemiBold" />
+      <ContentControl Content="{Binding Rules}" ContentTemplate="{DynamicResource RuleEditor}" />
+      <TextBlock Text="{app:Text RuleMatching}" FontWeight="SemiBold" />
+      <RadioButton GroupName="Match" Content="{app:Text AnyRuleMatches}" IsChecked="{Binding AnyMatch, Converter={x:Static app:BoolMatchConverter.Instance}, ConverterParameter=True}" />
+      <RadioButton GroupName="Match" Content="{app:Text AllRulesMustMatch}" IsChecked="{Binding AnyMatch, Converter={x:Static app:BoolMatchConverter.Instance}, ConverterParameter=False}" />
+      <CheckBox Content="{app:Text HideReadItems}" IsChecked="{Binding HideRead}" />
+      <CheckBox Content="{app:Text ShowTotalCount}" IsChecked="{Binding TotalCount}" ToolTip.Tip="{app:Text ShowTotalCountTip}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="AdvancedSearch" x:DataType="d:AdvancedSearchViewModel">
+    <StackPanel Spacing="8" MinWidth="620">
+      <TextBlock Text="{app:Text FindCriteria}" FontWeight="SemiBold" />
+      <ContentControl Content="{Binding Rules}" ContentTemplate="{DynamicResource RuleEditor}" />
+      <RadioButton GroupName="AdvancedMatch" Content="{app:Text AnyRuleMatches}" IsChecked="{Binding AnyMatch, Converter={x:Static app:BoolMatchConverter.Instance}, ConverterParameter=True}" />
+      <RadioButton GroupName="AdvancedMatch" Content="{app:Text AllRulesMustMatch}" IsChecked="{Binding AnyMatch, Converter={x:Static app:BoolMatchConverter.Instance}, ConverterParameter=False}" />
+    </StackPanel>
+  </DataTemplate>
+</ResourceDictionary>

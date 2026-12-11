@@ -6,6 +6,7 @@ Operating system integration behind small types, so the rest of Crea never assum
 ## Ownership
 - `AppDirectories` — configuration, data and cache folders per OS and the files in them (`feedlist.opml`, `settings.json`, `crea.db`, `favicons/`); created user-only on Unix.
 - `ColorScheme.cs` (`OsColorScheme`, `IColorSchemeMonitor`, `PortalColorScheme`) and `FreedesktopColorSchemeMonitor` — the OS light/dark preference; on Linux the XDG portal's `org.freedesktop.appearance color-scheme` (0 none, 1 dark, 2 light), read once and followed through `SettingChanged`; failures leave `Unknown`.
+- `ExternalBrowser` — the manual browser command: split like a POSIX shell (`Split`), `%s` replaced or the address appended, run without a shell; the program never comes from the address.
 - `ShellCommand` — runs a feed command or filter through `/bin/sh -c` (Unix) or `cmd.exe /d /s /c` (Windows) with input, output capture, a timeout that kills the process tree, and tolerance for commands that ignore their input.
 
 ## Local Contracts

@@ -184,6 +184,39 @@ internal sealed class FakeUi : IUiServices
 
     public void ShowDialog(DialogKind kind, Node? node = null) => Dialogs.Add((kind, node));
 
+    /// <summary>The dialogs shown, in order.</summary>
+    public List<Crea.Presentation.Dialogs.DialogViewModel> Shown { get; } = [];
+
+    /// <summary>What the user does in a dialog: by default nothing (it is cancelled).</summary>
+    public Func<Crea.Presentation.Dialogs.DialogViewModel, Task<bool>> DialogHandler { get; set; } = static _ => Task.FromResult(false);
+
+    public Crea.Presentation.Dialogs.PreferencesViewModel? Preferences { get; private set; }
+
+    /// <summary>The file the user picks to save to, or null to cancel.</summary>
+    public string? SaveFile { get; set; }
+
+    public List<string> Errors { get; } = [];
+
+    public List<System.Diagnostics.ProcessStartInfo> Started { get; } = [];
+
+    public async Task<bool> ShowDialogAsync(Crea.Presentation.Dialogs.DialogViewModel dialog)
+    {
+        Shown.Add(dialog);
+        return await DialogHandler(dialog);
+    }
+
+    public void ShowPreferences(Crea.Presentation.Dialogs.PreferencesViewModel preferences) => Preferences = preferences;
+
+    public Task<string?> PickSaveFileAsync(string title, string suggestedName, string fileTypeName, IReadOnlyList<string> patterns) => Task.FromResult(SaveFile);
+
+    public Task ShowErrorAsync(string message)
+    {
+        Errors.Add(message);
+        return Task.CompletedTask;
+    }
+
+    public void StartProcess(System.Diagnostics.ProcessStartInfo start) => Started.Add(start);
+
     public void OpenExternally(string url) => Opened.Add(url);
 
     public void CopyToClipboard(string text) => Copied.Add(text);

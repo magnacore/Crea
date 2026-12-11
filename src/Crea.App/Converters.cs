@@ -84,3 +84,73 @@ public static class AppLabels
     /// <summary>The Wide view's badge of flagged items.</summary>
     public static string Important => Resources.AppText.Get("Important");
 }
+
+/// <summary><c>{app:Text Key}</c>: a localized label from <c>Resources/AppStrings.resx</c>.</summary>
+public sealed class TextExtension : Avalonia.Markup.Xaml.MarkupExtension
+{
+    /// <summary>Creates the extension.</summary>
+    public TextExtension()
+    {
+    }
+
+    /// <summary>Creates the extension for a key.</summary>
+    /// <param name="key">The resource name.</param>
+    public TextExtension(string key)
+    {
+        Key = key;
+    }
+
+    /// <summary>The resource name.</summary>
+    public string Key { get; set; } = string.Empty;
+
+    /// <summary>Whether to drop the access key underscore (for text that is not a label or button content).</summary>
+    public bool Plain { get; set; }
+
+    /// <inheritdoc />
+    public override object ProvideValue(IServiceProvider serviceProvider) => Plain ? Resources.AppText.Plain(Key) : Resources.AppText.Get(Key);
+}
+
+/// <summary>An enum value as a radio button's checked state: checked when it equals the parameter (the member's name); checking selects it.</summary>
+public sealed class EnumMatchConverter : IValueConverter
+{
+    /// <summary>The shared instance.</summary>
+    public static EnumMatchConverter Instance { get; } = new();
+
+    /// <inheritdoc />
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is not null && parameter is string name && value.ToString() == name;
+
+    /// <inheritdoc />
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is true && parameter is string name ? Enum.Parse(targetType, name) : Avalonia.Data.BindingOperations.DoNothing;
+}
+
+/// <summary>An enum value as a combo box's selected index.</summary>
+public sealed class EnumIndexConverter : IValueConverter
+{
+    /// <summary>The shared instance.</summary>
+    public static EnumIndexConverter Instance { get; } = new();
+
+    /// <inheritdoc />
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is Enum member ? System.Convert.ToInt32(member, CultureInfo.InvariantCulture) : 0;
+
+    /// <inheritdoc />
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is int index && index >= 0 ? Enum.ToObject(targetType, index) : Avalonia.Data.BindingOperations.DoNothing;
+}
+
+/// <summary>A boolean as "Any Rule Matches" (true) or "All Rules Must Match": the parameter says which button.</summary>
+public sealed class BoolMatchConverter : IValueConverter
+{
+    /// <summary>The shared instance.</summary>
+    public static BoolMatchConverter Instance { get; } = new();
+
+    /// <inheritdoc />
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is bool flag && parameter is string expected && flag == bool.Parse(expected);
+
+    /// <inheritdoc />
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is true && parameter is string expected ? bool.Parse(expected) : Avalonia.Data.BindingOperations.DoNothing;
+}

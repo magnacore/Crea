@@ -101,4 +101,250 @@
     <value>Search Result: {0}</value>
     <comment>Title of the search results.</comment>
   </data>
+  <data name="NewFeedTitle" xml:space="preserve">
+    <value>New Feed</value>
+    <comment>Simple subscription dialog title.</comment>
+  </data>
+  <data name="AcceptApply" xml:space="preserve">
+    <value>_Apply</value>
+    <comment>Dialog button.</comment>
+  </data>
+  <data name="AcceptCreate" xml:space="preserve">
+    <value>_Create</value>
+    <comment>Dialog button.</comment>
+  </data>
+  <data name="AcceptFind" xml:space="preserve">
+    <value>Find</value>
+    <comment>Advanced search button.</comment>
+  </data>
+  <data name="PropertiesTitle" xml:space="preserve">
+    <value>Properties</value>
+    <comment>Subscription properties dialog title.</comment>
+  </data>
+  <data name="SuggestedIntervalOne" xml:space="preserve">
+    <value>The provider of this feed suggests an update interval of {0} minute.</value>
+    <comment>{0} minutes (singular).</comment>
+  </data>
+  <data name="SuggestedInterval" xml:space="preserve">
+    <value>The provider of this feed suggests an update interval of {0} minutes.</value>
+    <comment>{0} minutes.</comment>
+  </data>
+  <data name="NoSuggestedInterval" xml:space="preserve">
+    <value>This feed specifies no default update interval.</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>minutes</value>
+    <comment>Interval unit.</comment>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>hours</value>
+    <comment>Interval unit.</comment>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>days</value>
+    <comment>Interval unit.</comment>
+  </data>
+  <data name="NewFolderTitle" xml:space="preserve">
+    <value>New Folder</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="FolderName" xml:space="preserve">
+    <value>Folder Name</value>
+    <comment>Field label.</comment>
+  </data>
+  <data name="RenameTitle" xml:space="preserve">
+    <value>Rename</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="NewName" xml:space="preserve">
+    <value>New name</value>
+    <comment>Field label.</comment>
+  </data>
+  <data name="CreateNewsBinTitle" xml:space="preserve">
+    <value>Create News Bin</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="NewsBinPropertiesTitle" xml:space="preserve">
+    <value>News Bin Properties</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="SearchFolderPropertiesTitle" xml:space="preserve">
+    <value>Search Folder Properties</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="AdvancedSearchTitle" xml:space="preserve">
+    <value>Advanced Search</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="SavedSearch" xml:space="preserve">
+    <value>Saved Search</value>
+    <comment>Title of a search saved from the advanced search.</comment>
+  </data>
+  <data name="RuleItem" xml:space="preserve">
+    <value>Item</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleItemTitle" xml:space="preserve">
+    <value>Item title</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleItemBody" xml:space="preserve">
+    <value>Item body</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleItemAuthor" xml:space="preserve">
+    <value>Item author</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleReadStatus" xml:space="preserve">
+    <value>Read status</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleFlagStatus" xml:space="preserve">
+    <value>Flag status</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleEnclosure" xml:space="preserve">
+    <value>Enclosure</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RulePodcast" xml:space="preserve">
+    <value>Podcast</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleCategory" xml:space="preserve">
+    <value>Category</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleFeedTitle" xml:space="preserve">
+    <value>Feed title</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleFeedSource" xml:space="preserve">
+    <value>Feed source</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleParentFolder" xml:space="preserve">
+    <value>Parent folder title</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleDoesContain" xml:space="preserve">
+    <value>does contain</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleDoesNotContain" xml:space="preserve">
+    <value>does not contain</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsUnread" xml:space="preserve">
+    <value>is unread</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsRead" xml:space="preserve">
+    <value>is read</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsFlagged" xml:space="preserve">
+    <value>is flagged</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsUnflagged" xml:space="preserve">
+    <value>is unflagged</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIncluded" xml:space="preserve">
+    <value>included</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleNotIncluded" xml:space="preserve">
+    <value>not included</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsSet" xml:space="preserve">
+    <value>is set</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsNotSet" xml:space="preserve">
+    <value>is not set</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="ForceUpdateTitle" xml:space="preserve">
+    <value>Feed update back-off</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="ForceUpdate" xml:space="preserve">
+    <value>The subscription indicates not to update more often than every {0} {1}!</value>
+    <comment>{0} number, {1} unit.</comment>
+  </data>
+  <data name="AcceptForceUpdate" xml:space="preserve">
+    <value>_Force Update</value>
+    <comment>Dialog button.</comment>
+  </data>
+  <data name="AuthTitle" xml:space="preserve">
+    <value>Authentication required</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="AuthPrompt" xml:space="preserve">
+    <value>Credentials requested by "{0}" ({1}):</value>
+    <comment>{0} title, {1} address.</comment>
+  </data>
+  <data name="UnknownSource" xml:space="preserve">
+    <value>Unknown source</value>
+  </data>
+  <data name="PreferencesTitle" xml:space="preserve">
+    <value>Crea Preferences</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="SkimSpace" xml:space="preserve">
+    <value>Space</value>
+    <comment>Skim key choice.</comment>
+  </data>
+  <data name="SkimCtrlSpace" xml:space="preserve">
+    <value>&lt;Ctrl&gt; Space</value>
+    <comment>Skim key choice.</comment>
+  </data>
+  <data name="SkimAltSpace" xml:space="preserve">
+    <value>&lt;Alt&gt; Space</value>
+    <comment>Skim key choice.</comment>
+  </data>
+  <data name="NormalView" xml:space="preserve">
+    <value>Normal View</value>
+    <comment>View mode choice.</comment>
+  </data>
+  <data name="WideView" xml:space="preserve">
+    <value>Wide View</value>
+    <comment>View mode choice.</comment>
+  </data>
+  <data name="AutomaticView" xml:space="preserve">
+    <value>Automatic</value>
+    <comment>View mode choice.</comment>
+  </data>
+  <data name="DefaultBrowser" xml:space="preserve">
+    <value>Default Browser</value>
+    <comment>Browser choice.</comment>
+  </data>
+  <data name="ManualBrowser" xml:space="preserve">
+    <value>Manual</value>
+    <comment>Browser choice.</comment>
+  </data>
+  <data name="ExportItemsTitle" xml:space="preserve">
+    <value>Save items to file</value>
+    <comment>File chooser title.</comment>
+  </data>
+  <data name="RssFiles" xml:space="preserve">
+    <value>RSS 2.0 files</value>
+    <comment>File type.</comment>
+  </data>
+  <data name="ExportItemsFailed" xml:space="preserve">
+    <value>Failed to create feed file: {0}</value>
+    <comment>{0} reason.</comment>
+  </data>
+  <data name="BrowserCommandFailed" xml:space="preserve">
+    <value>Browser command failed: {0}</value>
+    <comment>{0} reason.</comment>
+  </data>
+  <data name="NotAWebAddress" xml:space="preserve">
+    <value>Only web addresses can be subscribed to from a page: {0}</value>
+    <comment>{0} the address.</comment>
+  </data>
 </root>

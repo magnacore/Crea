@@ -9,6 +9,7 @@ Unit tests, one project per production project (`tests/<Project>.Tests`), xUnit 
 - `Crea.Opml.Tests/` — tests for `src/Crea.Opml`; `Fixtures/` holds liferea-format OPML (synthetic). `RealOpml_RoundTripsByteForByte` runs only with `CREA_REAL_OPML=/path/to/export.opml` and is skipped otherwise.
 - `Crea.Storage.Tests/` — database tests on temporary files or `CreaDatabase.OpenInMemory()`, settings tests on temporary folders.
 - `Crea.Platform.Tests/` — folder resolution with injected OS, home and environment; shell commands (POSIX cases skip on Windows); portal colour scheme values.
+- `Crea.App.Tests/` — headless Avalonia (the real `App`, Skia drawing, one session for the assembly): every dialog window builds, binds without errors, shows no raw access keys; `CREA_UI_SNAPSHOTS=<folder>` saves each window as a PNG. Links `Crea.Presentation.Tests/TestSupport.cs` for the runtime harness.
 - `Crea.Presentation.Tests/` — view models against a real `CreaRuntime` over a temporary profile (`Shell`: folder with feeds A and B, feed C), `FakeUi` recording dialogs and confirmations, `NoFetcher` (404s, statuses, bodies, a gate), `TestClock`, `SerialDispatcher`; pure tests for shortcuts, key routing, link policy, theme and view modes.
 - `Crea.Services.Tests/` — services on `CreaDatabase.OpenInMemory()` through `Harness`, timers through `TestClock`, scripted downloads through `RoutedFetcher`, and `CreaRuntime` end to end on temporary folders with `SerialDispatcher`.
 - `Crea.Rendering.Tests/` — rendered pages parsed back with AngleSharp and checked element by element; the YouTube case parses a synthetic YouTube feed end to end.
@@ -27,6 +28,7 @@ Unit tests, one project per production project (`tests/<Project>.Tests`), xUnit 
 - A mutation that "DID NOT COMPILE" measured nothing. Warnings are errors here, so avoid mutations that leave a `using` unused (IDE0005) or make code unreachable (CS0162, e.g. `if (false)`); swap in a different call or condition instead.
 - When a test cannot be made to fail, either the code is redundant (remove it) or the test is not discriminating (change its input), not "fine".
 - A mutation can turn a passing test into a hang, which stalls `tools/mutate.sh` with the mutation still applied. Give every await on product code a timeout (`WaitAsync`), run synchronous fakes through `Task.Run` when a mutated loop might never yield, and release gates in `finally` (a disposed `SemaphoreSlim` never completes its waiters, so the queue cannot shut down).
+- On a headless session, give `Dispatch` a lambda that returns a value: an async lambda without one binds to the `Action` overload, becomes async void, and its failures are lost (every test passes).
 - Batch drivers wait on a process id, never `pgrep -f <pattern>`: the waiting shell's own command line contains the pattern.
 - A list control may move its selection while rows change; to pin that a view model ignores it, have the test subscribe to `CollectionChanged` and select another row the way the control would.
 - Batch drivers give each control a timeout and then kill its whole process group (`start_new_session`); `tools/mutate.sh` restores the file when it is killed.

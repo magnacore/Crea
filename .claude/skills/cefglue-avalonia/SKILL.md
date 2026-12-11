@@ -48,7 +48,8 @@ Crea renders item, node and web content with `CefGlue.Next.Avalonia` (CEF / open
 
 ## Run check (after any CEF, Avalonia or window change)
 - Run against a throwaway profile, never the user's: `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_CACHE_HOME` pointing into the scratchpad.
-- Drive it with `xdotool` (find the window by `--pid`, click with `mousemove --window W x y click 1`, keys after `windowactivate --sync`) and look with `import -window W shot.png`. Two windows named "Crea" mean two instances on one profile: quit both.
+- Look at Avalonia windows and dialogs headlessly first (`tests/Crea.App.Tests`, `CREA_UI_SNAPSHOTS=<folder>` saves PNGs): nothing touches the user's desktop. Chromium cannot run headless there, so pages need the real app.
+- In the real app, look with `import -window W shot.png` (find W by `xdotool search --pid`), never a root screenshot (it shows the user's other windows). Send keys only after checking `xdotool getactivewindow` is Crea. Avoid mouse clicks: the window manager may keep other windows on top, and `mousemove --window` clicks whatever is there. Two windows named "Crea" mean two instances on one profile: quit both.
 - Quit by Ctrl+Q with the focus in a page, by Alt+F4 in a page and by the close button: exit code 0 each time and nothing left under `$TMPDIR/crea-cef/`.
 
 ## Build and publish check

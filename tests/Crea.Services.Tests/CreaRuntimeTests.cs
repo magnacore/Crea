@@ -319,4 +319,34 @@ public sealed class CreaRuntimeTests : IDisposable
         Assert.Equal(ids[0], runtime.ItemList.SelectedId);
         Assert.False(runtime.SelectFromHistory(back: true));
     }
+
+    [Fact]
+    public async Task ChangedSettingsAreSavedAndHandedOn()
+    {
+        await using CreaRuntime runtime = Start();
+        runtime.Settings.DefaultUpdateInterval = 90;
+        runtime.Settings.DoNotTrack = true;
+
+        runtime.SaveSettings();
+
+        Assert.Equal(90, runtime.UpdatePreferences.DefaultUpdateInterval);
+        Assert.True(runtime.NetworkPreferences.DoNotTrack);
+        Assert.Contains("\"default-update-interval\": 90", File.ReadAllText(Directories.SettingsFile), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AFoldersItemsAreExportedAsRss()
+    {
+        await using CreaRuntime runtime = Start();
+        runtime.StartUpdating();
+        await runtime.WhenIdleAsync();
+        Node xkcd = runtime.FeedList.FindByUrl(Xkcd)!;
+        string path = Path.Combine(_home, "export.rss");
+
+        runtime.ExportItems(xkcd.Parent!, path);
+
+        System.Xml.Linq.XElement channel = System.Xml.Linq.XDocument.Load(path).Root!.Element("channel")!;
+        Assert.Equal(xkcd.Parent!.Title, (string?)channel.Element("title"));
+        Assert.Equal(["Comic 2", "Comic 1"], channel.Elements("item").Select(static item => (string?)item.Element("title")));
+    }
 }

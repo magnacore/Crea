@@ -75,7 +75,8 @@ public sealed class App : Application
         AvaloniaUiServices ui = new(runtime, os);
         MainViewModel vm = new(runtime, ui, os, TimeProvider.System);
         ui.Message += (_, message) => vm.ShowToast(message);
-        CreaSchemes.Attach(vm.Server, url => _ = vm.SubscribeAsync(url));
+        CreaSchemes.Attach(vm.Server, url => _ = vm.SubscribeFromPageAsync(url));
+        ui.OpenInBrowser = vm.OpenInExternalBrowser;
 
         MainWindow window = new(vm, runtime.Settings);
         ui.Window = window;
