@@ -4,7 +4,7 @@
 The main window's logic without a UI toolkit (liferea's `liferea_shell.c`, `feed_list_view.c`, `item_list_view.c`, `browser_tabs.c` and the shell, node, item and link actions), so every behaviour is unit-tested. `Crea.App` only draws it.
 
 ## Ownership
-- `MainViewModel` — composes the panes; `ExecuteAsync(AppAction)` and `HandleKeyAsync` (every liferea action and key); header subtitle from `UpdateQueue.ProgressChanged`; toasts (5 s, queued) from `SubscriptionUpdater.Notification`; inline search (temporary search folder with an `exact` rule, `SearchFolders.SearchAsync` → `ItemList.ShowSearchResult`); view modes (`default-view-mode`, Automatic); zoom (×1.2 / ×0.8, `last-zoomlevel`); next unread; history; mark all read (with "Do not ask again"); delete with confirmation (Shift+Delete without); item and link actions; `feed:` subscribing with the duplicate check; theme (`ApplyColorScheme`); `RestoreSelection` (`last-node-selected`); `TakesKey` (which keys Crea takes, any thread).
+- `MainViewModel` — composes the panes; opens every dialog (`OpenAsync(DialogKind, node)`), the 401 prompt and the force-update question; runs the manual browser command (`OpenInExternalBrowser`); subscribes pages only to web addresses (`SubscribeFromPageAsync`); `ExecuteAsync(AppAction)` and `HandleKeyAsync` (every liferea action and key); header subtitle from `UpdateQueue.ProgressChanged`; toasts (5 s, queued) from `SubscriptionUpdater.Notification`; inline search (temporary search folder with an `exact` rule, `SearchFolders.SearchAsync` → `ItemList.ShowSearchResult`); view modes (`default-view-mode`, Automatic); zoom (×1.2 / ×0.8, `last-zoomlevel`); next unread; history; mark all read (with "Do not ask again"); delete with confirmation (Shift+Delete without); item and link actions; `feed:` subscribing with the duplicate check; theme (`ApplyColorScheme`); `RestoreSelection` (`last-node-selected`); `TakesKey` (which keys Crea takes, any thread).
 - `FeedListViewModel` / `FeedNodeViewModel` — tree rows following `FeedList` events, badges, menu entries (`MenuFor`), drag and drop rules (`CanDrop`, `Drop`), u/d cursor.
 - `ItemListViewModel` / `ItemRowViewModel` / `ItemSorter` — rows in the node's sort order following `ItemList`, Normal/Wide, selection both ways, f/b cursor, `FindUnread`, toggles, hard remove.
 - `BrowserTabsViewModel` / `TabViewModel` / `LinkPolicy` — the content notebook (Headlines page never closes) and where links open.
@@ -12,7 +12,8 @@ The main window's logic without a UI toolkit (liferea's `liferea_shell.c`, `feed
 - `KeyboardRouter.cs` (`FocusArea`, `KeyCommand`, `KeyboardRouter`, `VirtualKeys`) — the window, feed list and item list key handlers in GTK's capture order; Chromium key codes as key names.
 - `Appearance.cs` — `ThemeResolver` (light only when the OS says light), `ViewModes`.
 - `WebContentServer` — what the web views' `crea://app/`, `crea://page/` and `gopher://` addresses return.
-- `UiServices.cs` — `IUiServices` (confirmations, dialogs, external browser, clipboard, full screen, quit) and `IHeadlinesView`, implemented by `Crea.App`.
+- `Dialogs/` — dialog logic (liferea's dialogs), each a `DialogViewModel` whose `AcceptAsync` applies it and says whether it closes: `SimpleSubscriptionViewModel`, `SubscriptionPropertiesViewModel` (+ `SubscriptionSource`: building and reading sources), `NameDialogViewModel` (new folder, rename), `NewsBinViewModel`, `SearchFolderViewModel`, `AdvancedSearchViewModel`, `RuleEditorViewModel`/`RuleRowViewModel`/`RuleTypes`, `AuthViewModel`; `PreferencesViewModel` (instant apply) with `PluginRowViewModel`; `Intervals` (value and unit).
+- `UiServices.cs` — `IUiServices` (confirmations, dialogs, file chooser, errors, processes, external handler, clipboard, full screen, quit) and `IHeadlinesView`, implemented by `Crea.App`.
 - `Resources/PresentationStrings.resx` — user-visible strings, liferea's wording.
 
 ## Local Contracts
@@ -21,6 +22,8 @@ The main window's logic without a UI toolkit (liferea's `liferea_shell.c`, `feed
 - A key Crea takes is decided once (`KeyboardRouter.Takes`) for the window handler and for keys pressed in web views, so both agree.
 - Rows must not let a list control's transient selection (while a row moves or leaves) select and read another item: moves and removals run with the sync guard and restore the selection.
 - `WebContentServer` keeps the last `KeptPages` rendered pages; nothing it serves carries CORS headers.
+- Commands and local files become subscriptions only through the properties dialog the user fills in; anything a page offers goes through `SubscribeFromPageAsync` (http and https only).
+- Preferences apply and save at once (`CreaRuntime.SaveSettings`) and trigger their effects themselves (item list reload, view mode, `JavaScriptChanged`).
 
 ## Work Guidance
 - New behaviour goes here with tests first; `Crea.App` gets only the drawing and the toolkit glue.

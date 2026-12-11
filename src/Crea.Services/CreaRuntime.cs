@@ -311,6 +311,40 @@ public sealed class CreaRuntime : IAsyncDisposable
         UpdatePreferences.DefaultUpdateInterval = Settings.DefaultUpdateInterval;
     }
 
+    /// <summary>A setting changed (Preferences apply at once, as liferea's GSettings did): hands it on and saves the settings file.</summary>
+    public void SaveSettings()
+    {
+        ApplySettings();
+        _settingsStore.Save(Settings);
+    }
+
+    /// <summary>"Update all favicons now" (liferea's node_update_favicon for every node).</summary>
+    public void UpdateAllFavicons()
+    {
+        foreach (Node node in FeedList.Nodes())
+        {
+            if (node.Subscription is Subscription subscription && ReferenceEquals(node.Provider, NodeProviders.Feed))
+            {
+                Favicons.Start(subscription);
+            }
+        }
+    }
+
+    /// <summary>"Export Items To File": a node's items as RSS 2.0 (liferea's node_save_items_to_file).</summary>
+    /// <param name="node">The node.</param>
+    /// <param name="path">The file to write.</param>
+    /// <exception cref="IOException">The file cannot be written.</exception>
+    /// <exception cref="UnauthorizedAccessException">The file may not be written.</exception>
+    public void ExportItems(Node node, string path)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        ArgumentException.ThrowIfNullOrEmpty(path);
+        IEnumerable<Item> items = ItemState.ItemIdsOf(node).Select(Items.Load).OfType<Item>()
+            .OrderByDescending(static item => item.Time).ThenByDescending(static item => item.Id);
+        using FileStream file = new(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        ItemExport.WriteRss(file, node.Title, node.BaseUrl, items, item => FeedList.Find(item.NodeId)?.BaseUrl);
+    }
+
     /// <summary>Completes when every update, merge and enrichment started so far has finished.</summary>
     /// <returns>The task.</returns>
     public async Task WhenIdleAsync()

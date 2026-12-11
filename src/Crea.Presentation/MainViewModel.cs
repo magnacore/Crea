@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Crea.Core.Model;
+using Crea.Core.Text;
 using Crea.Net;
 using Crea.Platform;
 using Crea.Presentation.Resources;
@@ -33,6 +34,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly Queue<string> _toasts = new();
     private ITimer? _toastTimer;
     private CancellationTokenSource? _search;
+    private readonly HashSet<Subscription> _askingCredentials = [];
 
     /// <summary>Creates the main window model.</summary>
     /// <param name="runtime">The runtime.</param>
@@ -67,8 +69,29 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         };
         runtime.Plugins.ActionsChanged += (_, _) => SyncPluginActions();
         FeedList.ExpansionToggled += (_, _) => runtime.FeedList.ScheduleSave();
+        runtime.History.Changed += (_, _) =>
+        {
+            OnPropertyChanged(nameof(CanGoPrevious));
+            OnPropertyChanged(nameof(CanGoNext));
+        };
+        runtime.Updater.AuthRequired += (_, e) => _ = AskForCredentialsAsync(e.Subscription);
         SyncPluginActions();
     }
+
+    /// <summary>Raised when <c>disable-javascript</c> changed: web views are created again.</summary>
+    public event EventHandler? JavaScriptChanged;
+
+    /// <summary>Whether there is a previous read item (the header bar's Previous Item button).</summary>
+    public bool CanGoPrevious => _runtime.History.HasPrevious;
+
+    /// <summary>Whether there is a next read item (the header bar's Next Item button).</summary>
+    public bool CanGoNext => _runtime.History.HasNext;
+
+    /// <summary>Whether web pages may run scripts (<c>disable-javascript</c>; Crea's own pages always may).</summary>
+    public bool WebJavaScriptAllowed => !_runtime.Settings.DisableJavaScript;
+
+    /// <summary>Preferences changed <c>disable-javascript</c>.</summary>
+    public void NotifyJavaScriptChanged() => JavaScriptChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Raised with a fresh version of the shown page (keep the scroll position).</summary>
     public event EventHandler<RenderedPage>? PageRefreshed;
@@ -357,10 +380,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _runtime.Updates.Update(_runtime.FeedList.Root, UpdateFlags.PriorityHigh);
     }
 
-    /// <summary>Updates a node and what is below it (the feed list's Update entry).</summary>
+    /// <summary>
+    /// The feed list's Update entry (liferea's do_menu_update): every subscription below the node
+    /// that may update now is updated; the node itself, when its feed asks to wait, can be forced
+    /// after a question ("Feed update back-off"); nodes below it are never forced.
+    /// </summary>
     /// <param name="node">The node.</param>
-    [RelayCommand]
-    public void UpdateNode(Node node)
+    /// <returns>Completes when every update is started.</returns>
+    public async Task UpdateNodeAsync(Node node)
     {
         ArgumentNullException.ThrowIfNull(node);
         if (!_runtime.Network.IsOnline)
@@ -369,7 +396,46 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        _runtime.Updates.Update(node, UpdateFlags.PriorityHigh);
+        await MenuUpdateAsync(node, force: true).ConfigureAwait(true);
+    }
+
+    private async Task MenuUpdateAsync(Node node, bool force)
+    {
+        if (node.Subscription is Subscription subscription)
+        {
+            if (UpdatePolicy.CanUpdateNow(subscription, _time.GetUtcNow()))
+            {
+                _runtime.Updates.UpdateNow(subscription, UpdateFlags.PriorityHigh);
+            }
+            else if (force && await ConfirmForceUpdateAsync(subscription).ConfigureAwait(true))
+            {
+                _runtime.Updates.UpdateNow(subscription, UpdateFlags.PriorityHigh);
+            }
+        }
+
+        foreach (Node child in node.Children.ToList())
+        {
+            await MenuUpdateAsync(child, force: false).ConfigureAwait(true);
+        }
+    }
+
+    private async Task<bool> ConfirmForceUpdateAsync(Subscription subscription)
+    {
+        double interval = subscription.UpdateState.MinIntervalMinutes;
+        string unit = PresentationText.Get("Minutes");
+        if (interval > 60 * 24)
+        {
+            unit = PresentationText.Get("Days");
+            interval /= 60 * 24;
+        }
+        else if (interval > 60)
+        {
+            unit = PresentationText.Get("Hours");
+            interval /= 60;
+        }
+
+        string message = PresentationText.Get("ForceUpdate", interval.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture), unit);
+        return (await _ui.ConfirmAsync(new ConfirmRequest(PresentationText.Get("ForceUpdateTitle"), message, PresentationText.Get("AcceptForceUpdate"))).ConfigureAwait(true)).Accepted;
     }
 
     /// <summary>Marks a node read, asking first when <c>confirm-mark-all-read</c> is set.</summary>
@@ -426,11 +492,186 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>Opens a dialog (New ..., Properties, Preferences, About, Import/Export, ...).</summary>
     /// <param name="kind">The dialog.</param>
     /// <param name="node">The node it is about.</param>
-    public void ShowDialog(DialogKind kind, Node? node = null) => _ui.ShowDialog(kind, node);
+    public void ShowDialog(DialogKind kind, Node? node = null) => _ = OpenAsync(kind, node);
+
+    /// <summary>
+    /// Opens a dialog (liferea's node provider request_add and request_properties, Preferences,
+    /// Export Items, Advanced Search). A node given for a "New" dialog becomes the selection, so the
+    /// new node goes into it, as from liferea's feed list menu.
+    /// </summary>
+    /// <param name="kind">The dialog.</param>
+    /// <param name="node">The node it is about, or null for the selection.</param>
+    /// <returns>Completes when the dialog closed.</returns>
+    public async Task OpenAsync(DialogKind kind, Node? node = null)
+    {
+        Crea.Services.FeedList feedList = _runtime.FeedList;
+        if (node is not null && kind is DialogKind.NewSubscription or DialogKind.NewFolder or DialogKind.NewSearchFolder or DialogKind.NewNewsBin or DialogKind.NewSource)
+        {
+            feedList.Selected = node;
+        }
+
+        switch (kind)
+        {
+            case DialogKind.NewSubscription:
+                await NewSubscriptionAsync().ConfigureAwait(true);
+                break;
+            case DialogKind.NewFolder:
+                await _ui.ShowDialogAsync(Dialogs.NameDialogViewModel.NewFolder(feedList)).ConfigureAwait(true);
+                break;
+            case DialogKind.NewSearchFolder:
+                Node searchFolder = feedList.Registry.Create(NodeProviders.SearchFolder);
+                searchFolder.Title = SearchFolderDefinition.DefaultTitle(System.Globalization.CultureInfo.CurrentUICulture);
+                searchFolder.SearchFolder = new SearchFolderDefinition();
+                await _ui.ShowDialogAsync(new Dialogs.SearchFolderViewModel(feedList, _runtime.SearchFolders, _runtime.ItemList, searchFolder)).ConfigureAwait(true);
+                break;
+            case DialogKind.NewNewsBin:
+                await _ui.ShowDialogAsync(new Dialogs.NewsBinViewModel(feedList, _runtime.NewsBins, null)).ConfigureAwait(true);
+                break;
+            case DialogKind.Properties when (node ?? feedList.Selected) is Node target:
+                await PropertiesAsync(target).ConfigureAwait(true);
+                break;
+            case DialogKind.Preferences:
+                _ui.ShowPreferences(new Dialogs.PreferencesViewModel(_runtime, this));
+                break;
+            case DialogKind.ExportItems when (node ?? feedList.Selected) is Node target:
+                await ExportItemsAsync(target).ConfigureAwait(true);
+                break;
+            case DialogKind.AdvancedSearch:
+                await AdvancedSearchAsync().ConfigureAwait(true);
+                break;
+            case DialogKind.Properties or DialogKind.ExportItems:
+                break;
+            default:
+                _ui.ShowDialog(kind, node);
+                break;
+        }
+    }
+
+    /// <summary>New Subscription: the simple dialog, then the full properties when "Advanced..." was chosen.</summary>
+    private async Task NewSubscriptionAsync()
+    {
+        Dialogs.SimpleSubscriptionViewModel simple = new(SubscribeAsync);
+        await _ui.ShowDialogAsync(simple).ConfigureAwait(true);
+        if (simple.AdvancedChosen)
+        {
+            await _ui.ShowDialogAsync(new Dialogs.SubscriptionPropertiesViewModel(_runtime.FeedList, _runtime.Updates, simple.AdvancedSubscription(), null, _runtime.Settings.DefaultUpdateInterval)).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>A node's properties dialog, by its type (liferea's request_properties).</summary>
+    private Task PropertiesAsync(Node node)
+    {
+        if (node.SearchFolder is not null)
+        {
+            return _ui.ShowDialogAsync(new Dialogs.SearchFolderViewModel(_runtime.FeedList, _runtime.SearchFolders, _runtime.ItemList, node));
+        }
+
+        if (ReferenceEquals(node.Provider, NodeProviders.NewsBin))
+        {
+            return _ui.ShowDialogAsync(new Dialogs.NewsBinViewModel(_runtime.FeedList, _runtime.NewsBins, node));
+        }
+
+        if (ReferenceEquals(node.Provider, NodeProviders.Folder))
+        {
+            return _ui.ShowDialogAsync(Dialogs.NameDialogViewModel.Rename(_runtime.FeedList, node));
+        }
+
+        if (node.Subscription is Subscription subscription)
+        {
+            return _ui.ShowDialogAsync(new Dialogs.SubscriptionPropertiesViewModel(_runtime.FeedList, _runtime.Updates, subscription, node, _runtime.Settings.DefaultUpdateInterval));
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>"Export Items To File": RSS 2.0 (liferea's on_menu_export_items_to_file).</summary>
+    private async Task ExportItemsAsync(Node node)
+    {
+        string? path = await _ui.PickSaveFileAsync(PresentationText.Get("ExportItemsTitle"), (node.Title.Length > 0 ? node.Title : PresentationText.Get("Untitled")) + ".rss", PresentationText.Get("RssFiles"), ["*.rss", "*.xml"]).ConfigureAwait(true);
+        if (path is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _runtime.ExportItems(node, path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            await _ui.ShowErrorAsync(PresentationText.Get("ExportItemsFailed", exception.Message)).ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>"Advanced" in the search box (liferea's on_advancedsearch_activated): the box closes, the dialog starts from its text.</summary>
+    private async Task AdvancedSearchAsync()
+    {
+        string query = SearchText.Trim();
+        if (IsSearchVisible)
+        {
+            ToggleSearch();
+        }
+
+        Dialogs.AdvancedSearchViewModel dialog = new(query.Length > 0 ? query : null, ShowSearchResultsAsync, SaveSearchAsync, CleanSearchResults);
+        await _ui.ShowDialogAsync(dialog).ConfigureAwait(true);
+        dialog.Closed();
+    }
+
+    /// <summary>Save Search: a search folder titled "Saved Search" joins the feed list and is built.</summary>
+    private Task SaveSearchAsync(SearchFolderDefinition definition)
+    {
+        Node folder = _runtime.FeedList.Registry.Create(NodeProviders.SearchFolder);
+        folder.Title = PresentationText.Get("SavedSearch");
+        folder.SearchFolder = definition;
+        _runtime.FeedList.AddNode(folder);
+        return _runtime.SearchFolders.RebuildAsync(folder);
+    }
+
+    /// <summary>The 401 dialog, once per subscription at a time (liferea's activeAuth).</summary>
+    private async Task AskForCredentialsAsync(Subscription subscription)
+    {
+        if (!_askingCredentials.Add(subscription))
+        {
+            return;
+        }
+
+        try
+        {
+            await _ui.ShowDialogAsync(new Dialogs.AuthViewModel(_runtime.Updates, _runtime.Plugins, subscription)).ConfigureAwait(true);
+        }
+        finally
+        {
+            _askingCredentials.Remove(subscription);
+        }
+    }
+
+    /// <summary>
+    /// Opens an address in the external browser (liferea's browser_launch_URL_external): the manual
+    /// command when <c>browser-id</c> is "manual" (run without a shell), else the system's browser.
+    /// </summary>
+    /// <param name="url">The address.</param>
+    public void OpenInExternalBrowser(string url)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        if (_runtime.Settings.BrowserId != "manual" || string.IsNullOrWhiteSpace(_runtime.Settings.Browser))
+        {
+            _ui.OpenExternally(url);
+            return;
+        }
+
+        try
+        {
+            _ui.StartProcess(ExternalBrowser.CreateStartInfo(_runtime.Settings.Browser, UriText.Sanitize(url)));
+        }
+        catch (Exception exception) when (exception is BrowserCommandException or System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            ShowToast(PresentationText.Get("BrowserCommandFailed", exception.Message));
+        }
+    }
 
     /// <summary>Tools → Discover Feeds (liferea opens rss-finder in the external browser).</summary>
     [RelayCommand]
-    public void DiscoverFeeds() => _ui.OpenExternally(DiscoverFeedsUrl);
+    public void DiscoverFeeds() => OpenInExternalBrowser(DiscoverFeedsUrl);
 
     /// <summary>Tools → Update Monitor.</summary>
     [RelayCommand]
@@ -576,6 +817,25 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         return _runtime.Updates.AddSubscription(subscription);
     }
 
+    /// <summary>
+    /// Subscribes to an address a page offered (the <c>feed:</c> scheme, "Subscribe..."): web
+    /// addresses only. liferea subscribed to whatever followed <c>feed:</c>, so a page could add a
+    /// command subscription (<c>feed:|command</c>) that then ran.
+    /// </summary>
+    /// <param name="url">The address, with or without <c>feed:</c>.</param>
+    /// <returns>The new subscription, or null.</returns>
+    public Task<Node?> SubscribeFromPageAsync(string url)
+    {
+        ArgumentNullException.ThrowIfNull(url);
+        if (!Dialogs.SubscriptionSource.IsSafeFromPage(new Subscription(url).Source))
+        {
+            ShowToast(PresentationText.Get("NotAWebAddress", url));
+            return Task.FromResult<Node?>(null);
+        }
+
+        return SubscribeAsync(url);
+    }
+
     /// <summary>Opens a link in a new tab or the external browser.</summary>
     /// <param name="url">The address.</param>
     /// <param name="target">Where.</param>
@@ -584,7 +844,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         ArgumentNullException.ThrowIfNull(url);
         if (target == LinkTarget.External)
         {
-            _ui.OpenExternally(url);
+            OpenInExternalBrowser(url);
         }
         else
         {
@@ -616,12 +876,22 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
+        SearchFolderDefinition definition = new() { AnyMatch = true };
+        definition.Rules.Add(new SearchRule("exact", text, Additive: true));
+        await ShowSearchResultsAsync(definition, PresentationText.Get("SearchResult", text)).ConfigureAwait(true);
+    }
+
+    /// <summary>Lists the items matching a definition (liferea's search_load_results): the feed list selection is cleared.</summary>
+    /// <param name="definition">The rules.</param>
+    /// <param name="title">The result's title.</param>
+    /// <returns>Completes when listed.</returns>
+    public async Task ShowSearchResultsAsync(SearchFolderDefinition definition, string title)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
         _search?.Cancel();
         _search = new CancellationTokenSource();
         CancellationToken token = _search.Token;
         _runtime.FeedList.Selected = null;
-        SearchFolderDefinition definition = new() { AnyMatch = true };
-        definition.Rules.Add(new SearchRule("exact", text, Additive: true));
         IReadOnlyList<long> ids;
         try
         {
@@ -633,7 +903,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
 
         Node result = new NodeRegistry().Create(NodeProviders.SearchFolder);
-        result.Title = PresentationText.Get("SearchResult", text);
+        result.Title = title;
         result.SearchFolder = definition;
         _runtime.ItemList.ShowSearchResult(result, ids);
         HeadlinesPage = null;

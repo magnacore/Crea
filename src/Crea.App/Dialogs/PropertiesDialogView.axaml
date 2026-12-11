@@ -1,0 +1,88 @@
+<!-- The subscription properties body (liferea's properties.ui): General, Source, Archive, Download, Advanced. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="using:Crea.Presentation.Dialogs"
+                    xmlns:app="using:Crea.App">
+  <DataTemplate x:Key="SubscriptionProperties" x:DataType="d:SubscriptionPropertiesViewModel">
+    <TabControl MinWidth="560" MinHeight="360" Name="PropertiesTabs">
+      <TabItem Header="{app:Text GeneralTab}" IsVisible="{Binding IsFeed}">
+        <StackPanel Spacing="8" Margin="4,8">
+          <Label Content="{app:Text FeedName}" Target="FeedNameBox" />
+          <TextBox Text="{Binding Name}" Name="FeedNameBox" IsEnabled="{Binding !IsNew}" />
+          <TextBlock Text="{app:Text UpdateInterval, Plain=True}" FontWeight="SemiBold" Margin="0,8,0,0" />
+          <RadioButton GroupName="Interval" Content="{app:Text UseGlobalInterval}"
+                       IsChecked="{Binding IntervalMode, Converter={x:Static app:EnumMatchConverter.Instance}, ConverterParameter=Default}" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <RadioButton GroupName="Interval" Content="{app:Text SpecificInterval}" VerticalAlignment="Center"
+                         IsChecked="{Binding IntervalMode, Converter={x:Static app:EnumMatchConverter.Instance}, ConverterParameter=Specific}" />
+            <NumericUpDown Value="{Binding IntervalValue}" Minimum="1" Maximum="100000" Increment="1" FormatString="0" Width="130" IsEnabled="{Binding IsIntervalEditable}" />
+            <ComboBox ItemsSource="{x:Static d:Intervals.UnitNames}" SelectedIndex="{Binding IntervalUnit, Converter={x:Static app:EnumIndexConverter.Instance}}" IsEnabled="{Binding IsIntervalEditable}" />
+          </StackPanel>
+          <RadioButton GroupName="Interval" Content="{app:Text NeverUpdate}"
+                       IsChecked="{Binding IntervalMode, Converter={x:Static app:EnumMatchConverter.Instance}, ConverterParameter=Never}" />
+          <TextBlock Text="{Binding SuggestedIntervalText}" Opacity="0.75" TextWrapping="Wrap" />
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="{app:Text SourceTab}" IsVisible="{Binding IsFeed}">
+        <StackPanel Spacing="8" Margin="4,8">
+          <TextBlock Text="{app:Text SourceType}" FontWeight="SemiBold" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <RadioButton GroupName="Kind" Content="{app:Text SourceUrl}" IsChecked="{Binding SourceKind, Converter={x:Static app:EnumMatchConverter.Instance}, ConverterParameter=Url}" />
+            <RadioButton GroupName="Kind" Content="{app:Text SourceCommand}" IsChecked="{Binding SourceKind, Converter={x:Static app:EnumMatchConverter.Instance}, ConverterParameter=Command}" />
+            <RadioButton GroupName="Kind" Content="{app:Text SourceFile}" IsChecked="{Binding SourceKind, Converter={x:Static app:EnumMatchConverter.Instance}, ConverterParameter=File}" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <TextBox Text="{Binding Source}" Name="FirstField" />
+            <Button Grid.Column="1" Content="{app:Text SelectFile}" Name="SelectSourceFile" />
+          </Grid>
+          <CheckBox Content="{app:Text UseHttpAuth}" IsChecked="{Binding UseAuthentication}" IsEnabled="{Binding CanUseAuthentication}" />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6" Margin="24,0,0,0">
+            <Grid.IsEnabled>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="UseAuthentication" />
+                <Binding Path="CanUseAuthentication" />
+              </MultiBinding>
+            </Grid.IsEnabled>
+            <Label Content="{app:Text UserNameLabel}" Target="UserBox" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Text="{Binding Username}" Name="UserBox" />
+            <Label Grid.Row="1" Content="{app:Text PasswordLabel}" Target="PasswordBox" VerticalAlignment="Center" />
+            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Password}" PasswordChar="•" Name="PasswordBox" />
+          </Grid>
+          <CheckBox Content="{app:Text UseFilter}" IsChecked="{Binding UseFilter}" Margin="0,8,0,0" />
+          <TextBlock Text="{app:Text FilterHint}" TextWrapping="Wrap" Opacity="0.75" MaxWidth="540" HorizontalAlignment="Left" />
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" IsEnabled="{Binding UseFilter}">
+            <Label Content="{app:Text ConvertUsing}" Target="FilterBox" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Text="{Binding Filter}" Name="FilterBox" />
+            <Button Grid.Column="2" Content="{app:Text SelectFile}" Name="SelectFilterFile" />
+          </Grid>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="{app:Text ArchiveTab}">
+        <StackPanel Spacing="8" Margin="4,8">
+          <RadioButton GroupName="Cache" Content="{app:Text CacheDefault}" IsChecked="{Binding CacheMode, Converter={x:Static app:EnumMatchConverter.Instance}, ConverterParameter=Default}" />
+          <RadioButton GroupName="Cache" Content="{app:Text CacheDisable}" IsChecked="{Binding CacheMode, Converter={x:Static app:EnumMatchConverter.Instance}, ConverterParameter=Disabled}" />
+          <RadioButton GroupName="Cache" Content="{app:Text CacheUnlimited}" IsChecked="{Binding CacheMode, Converter={x:Static app:EnumMatchConverter.Instance}, ConverterParameter=Unlimited}" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <RadioButton GroupName="Cache" Content="{app:Text CacheLimited}" VerticalAlignment="Center"
+                         IsChecked="{Binding CacheMode, Converter={x:Static app:EnumMatchConverter.Instance}, ConverterParameter=Limited}" />
+            <NumericUpDown Value="{Binding CacheItems}" Minimum="1" Maximum="1000000" Increment="1" FormatString="0" Width="140" IsEnabled="{Binding IsCacheItemsEditable}" />
+          </StackPanel>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="{app:Text DownloadTab}" IsVisible="{Binding IsFeed}">
+        <StackPanel Spacing="8" Margin="4,8">
+          <CheckBox Content="{app:Text DontUseProxy}" IsChecked="{Binding DontUseProxy}" />
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="{app:Text AdvancedTab}">
+        <StackPanel Spacing="8" Margin="4,8">
+          <CheckBox Content="{app:Text AutoDownload}" IsChecked="{Binding AutoDownloadEnclosures}" />
+          <CheckBox Content="{app:Text LoadItemLink}" IsChecked="{Binding LoadItemLink}" />
+          <CheckBox Content="{app:Text IgnoreComments}" IsChecked="{Binding IgnoreComments}" />
+          <CheckBox Content="{app:Text MarkAsReadOption}" IsChecked="{Binding MarkAsRead}" />
+          <CheckBox Content="{app:Text Html5Extract}" IsChecked="{Binding Html5Extract}" />
+        </StackPanel>
+      </TabItem>
+    </TabControl>
+  </DataTemplate>
+</ResourceDictionary>

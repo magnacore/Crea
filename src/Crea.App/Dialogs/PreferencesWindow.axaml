@@ -1,0 +1,111 @@
+<!-- Preferences (liferea's prefs.ui): every choice applies and is saved at once. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="using:Crea.Presentation.Dialogs"
+        xmlns:app="using:Crea.App"
+        x:Class="Crea.App.Dialogs.PreferencesWindow"
+        x:DataType="d:PreferencesViewModel"
+        Title="{x:Static d:PreferencesViewModel.Title}"
+        Width="680" Height="560" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Window.Styles>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,12,0,2" />
+    </Style>
+  </Window.Styles>
+  <DockPanel Margin="12">
+    <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Content="{app:Text Close}" IsCancel="True" Margin="0,12,0,0" Click="OnClose" />
+    <TabControl>
+      <TabItem Header="{app:Text PrefsFeeds}">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="section" Text="{app:Text FeedCacheHandling}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Label Content="{app:Text DefaultItemCount}" Target="ItemCount" VerticalAlignment="Center" />
+            <NumericUpDown Name="ItemCount" Value="{Binding MaxItemCount}" Minimum="0" Maximum="1000000" Increment="1" FormatString="0" Width="140" />
+          </StackPanel>
+          <TextBlock Classes="section" Text="{app:Text FeedUpdateSettings}" />
+          <CheckBox Content="{app:Text UpdateAtStartup}" IsChecked="{Binding UpdateAllAtStartup}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Label Content="{app:Text DefaultInterval}" Target="Interval" VerticalAlignment="Center" />
+            <NumericUpDown Name="Interval" Value="{Binding IntervalValue}" Minimum="0" Maximum="1000000000" Increment="1" FormatString="0" Width="140" />
+            <ComboBox ItemsSource="{x:Static d:PreferencesViewModel.UnitNames}" SelectedIndex="{Binding IntervalUnit, Converter={x:Static app:EnumIndexConverter.Instance}}" />
+          </StackPanel>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="{app:Text PrefsFolders}">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="section" Text="{app:Text FolderDisplaySettings}" />
+          <CheckBox Content="{app:Text FolderShowChildren}" IsChecked="{Binding FolderDisplayChildren}" />
+          <CheckBox Content="{app:Text FolderHideRead}" IsChecked="{Binding FolderDisplayHideRead}" Margin="24,0,0,0" />
+          <TextBlock Classes="section" Text="{app:Text FeedIcons}" />
+          <Button Content="{app:Text UpdateAllFavicons}" Command="{Binding UpdateAllFavicons}" />
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="{app:Text PrefsHeadlines}">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="section" Text="{app:Text ReadingHeadlines}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Label Content="{app:Text SkimWith}" Target="SkimKey" VerticalAlignment="Center" />
+            <ComboBox Name="SkimKey" ItemsSource="{x:Static d:PreferencesViewModel.SkimKeyNames}" SelectedIndex="{Binding SkimKey}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Label Content="{app:Text DefaultViewModeLabel}" Target="ViewMode" VerticalAlignment="Center" />
+            <ComboBox Name="ViewMode" ItemsSource="{x:Static d:PreferencesViewModel.ViewModeNames}" SelectedIndex="{Binding ViewMode}" />
+          </StackPanel>
+          <CheckBox Content="{app:Text DeferDelete}" IsChecked="{Binding DeferDeleteMode}" />
+          <CheckBox Content="{app:Text ConfirmMarkAll}" IsChecked="{Binding ConfirmMarkAllRead}" />
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="{app:Text PrefsBrowser}">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="section" Text="{app:Text InternalBrowser}" />
+          <CheckBox Content="{app:Text OpenLinksInWindow}" IsChecked="{Binding BrowseInsideApplication}" />
+          <CheckBox Content="{app:Text NeverRunJs}" IsChecked="{Binding DisableJavaScript}" />
+          <TextBlock Classes="section" Text="{app:Text ExternalBrowserSettings}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Label Content="{app:Text BrowserLabel}" Target="BrowserChoice" VerticalAlignment="Center" />
+            <ComboBox Name="BrowserChoice" ItemsSource="{x:Static d:PreferencesViewModel.BrowserNames}" SelectedIndex="{Binding Browser}" />
+          </StackPanel>
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsEnabled="{Binding IsManualBrowser}">
+            <Label Content="{app:Text ManualLabel}" Target="BrowserCommand" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Name="BrowserCommand" Text="{Binding BrowserCommand}" Watermark="{app:Text ManualPlaceholder}" />
+          </Grid>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="{app:Text PrefsProxy}">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="section" Text="{app:Text HttpProxy}" />
+          <RadioButton GroupName="Proxy" Content="{app:Text ProxyAuto}" IsChecked="{Binding ProxyAutoDetect, Converter={x:Static app:BoolMatchConverter.Instance}, ConverterParameter=True}" />
+          <RadioButton GroupName="Proxy" Content="{app:Text NoProxy}" IsChecked="{Binding ProxyAutoDetect, Converter={x:Static app:BoolMatchConverter.Instance}, ConverterParameter=False}" />
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="{app:Text PrefsPrivacy}">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="section" Text="{app:Text PrivacySettings}" />
+          <CheckBox Content="{app:Text DoNotTrack}" IsChecked="{Binding DoNotTrack}" />
+          <CheckBox Content="{app:Text DoNotSell}" IsChecked="{Binding DoNotSell}" />
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="{app:Text PrefsPlugins}">
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Plugins}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="d:PluginRowViewModel">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" Margin="6">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Info.Name}" FontWeight="Bold" />
+                    <TextBlock Text="{Binding Info.Description}" TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Content="⚙" VerticalAlignment="Center" IsEnabled="{Binding CanConfigure}"
+                          ToolTip.Tip="{app:Text ConfigurePlugin}" Click="OnConfigure" />
+                  <ToggleSwitch Grid.Column="2" IsChecked="{Binding IsEnabled}" OnContent="" OffContent="" VerticalAlignment="Center"
+                                ToolTip.Tip="{app:Text EnablePlugin}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</Window>

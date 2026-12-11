@@ -84,6 +84,22 @@ public sealed class FeedUpdatesTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task UpdateNowIgnoresTheFeedsBackOffButUpdateDoesNot()
+    {
+        Node feed = _h.AddFeed("A");
+        feed.Subscription!.UpdateState.Ttl = 60;
+        feed.Subscription.UpdateState.LastPoll = _h.Clock.GetUtcNow();
+
+        _updates.Update(feed, UpdateFlags.PriorityHigh);
+        await _updates.WhenIdleAsync();
+        Assert.Empty(_fetcher.Requested);
+
+        _updates.UpdateNow(feed.Subscription, UpdateFlags.PriorityHigh);
+        await _updates.WhenIdleAsync();
+        Assert.Equal([feed.Subscription.Source!], _fetcher.Requested);
+    }
+
+    [Fact]
     public async Task StartupFeedActionZeroUpdatesEverythingAtOnce()
     {
         _h.AddFeed("A", _h.AddFolder("Folder"));

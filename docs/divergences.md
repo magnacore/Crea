@@ -112,3 +112,14 @@ Crea matches liferea 2.0.4 in behaviour and shortcuts. Every place it deliberate
 | `liferea:` scheme | CORS-enabled so ES modules load | `crea:` is local, not fetch- or CORS-enabled, and answers carry no CORS headers | A web page in a tab could otherwise read Crea's rendered pages (the user's items) |
 | `disable-javascript` | One WebKit view switched scripting per load | The item view holds two Chromium browsers: Crea's pages with scripts, web pages per the setting | Chromium fixes scripting when a browser is created; same behaviour |
 | Alt+F4 in a page | Handled by the window manager | Taken by Crea and closes the window | Chromium would destroy its own native window and crash the process |
+| Command sources in the properties dialog | Read the choice from `feed_loc_cmd`, a widget that did not exist, so a command source could never be set | Command sources can be set | UI bug 7 |
+| Authentication dialog | Filled the user name into a widget the dialog no longer had | The user name comes from the address or the credentials tried | UI bug 8 |
+| Plugin configure button | Enabled once and never again when the switch changed | Follows the switch | UI bug 13 |
+| Subscribing from a page | `feed:` subscribed to whatever followed it, so a page could add a command subscription (`feed:\|command`) that then ran | Pages (the `feed:` scheme, "Subscribe...") may subscribe to http and https addresses only | Remote code execution |
+| Manual browser command | A command that started with `%s` ran the address as the program | Refused: the program comes from the setting, never from the address | Code execution through a link |
+| Credentials in the address | Pasted into the address unescaped, so a `:` or `@` in them broke it | Escaped | Logical bug |
+| "Advanced ..." in the simple subscription dialog | Opened the full dialog with `https://`, dropping what was typed | Starts from what was typed | Lost input |
+| Empty names | A folder, news bin or search could be created with an empty name | The dialog stays open until a name is given | Nameless nodes cannot be told apart |
+| Intelligent Tracking Prevention | A WebKit preference | Not offered | Chromium has no such switch |
+| Proxy auto-detection label | "Auto Detect (GNOME or environment)" | "Auto Detect (system or environment)" | Crea runs on Windows and macOS too |
+| Export Items To File | "]]>" in a description ended the CDATA section early, breaking the file; channel description and generator name Liferea | "]]>" split across sections; Crea's name | Logical bug; Crea's name |

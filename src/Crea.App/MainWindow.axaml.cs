@@ -27,7 +27,7 @@ public sealed partial class MainWindow : Window
     private readonly MainViewModel _vm;
     private readonly CreaSettings _settings;
     private readonly HeadlinesPage _headlines = new();
-    private readonly IWebContentView _itemView;
+    private readonly HeadlinesWebView _itemView;
     private readonly Dictionary<TabViewModel, (Control Root, IWebContentView View)> _tabs = [];
     private readonly DispatcherTimer _layoutTimer = new() { Interval = ViewModes.ResizeDelay };
     private readonly DispatcherTimer _monitorTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -44,7 +44,7 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         DataContext = vm;
 
-        _itemView = new HeadlinesWebView(new CefWebContentView(allowJavaScript: true), new CefWebContentView(allowJavaScript: !settings.DisableJavaScript));
+        _itemView = new HeadlinesWebView(new CefWebContentView(allowJavaScript: true), new CefWebContentView(allowJavaScript: vm.WebJavaScriptAllowed));
         ConnectView(_itemView, inTab: false);
         _headlines.Attach(vm, _itemView.Control);
         vm.HeadlinesView = new HeadlinesAdapter(_itemView);
@@ -65,6 +65,7 @@ public sealed partial class MainWindow : Window
 
         vm.PropertyChanged += OnViewModelChanged;
         vm.PageRefreshed += (_, page) => _itemView.ShowPage(vm.Server.Publish(page), keepScroll: true);
+        vm.JavaScriptChanged += (_, _) => RecreateWebViews();
         vm.Tabs.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(BrowserTabsViewModel.Current))
@@ -306,6 +307,7 @@ public sealed partial class MainWindow : Window
             ToolTip.SetTip(button, AppText.Get(tip));
         }
 
+        SearchAdvancedButton.Content = AppText.Get("SearchAdvanced");
         SyncPluginMenu();
         _vm.ToolsActions.CollectionChanged += (_, _) => SyncPluginMenu();
     }
@@ -446,7 +448,7 @@ public sealed partial class MainWindow : Window
                 view.Navigate(request.Url);
             }
         };
-        view.SubscribeRequested += async (_, url) => await _vm.SubscribeAsync(url).ConfigureAwait(true);
+        view.SubscribeRequested += async (_, url) => await _vm.SubscribeFromPageAsync(url).ConfigureAwait(true);
         view.CloseRequested += (_, _) => Close();
         view.KeyFilter = (key, modifiers) => _vm.TakesKey(key, modifiers, FocusArea.WebView);
         view.KeyPressed += async (_, pressed) => await _vm.HandleKeyAsync(pressed.Key, pressed.Modifiers, FocusArea.WebView).ConfigureAwait(true);
@@ -488,10 +490,36 @@ public sealed partial class MainWindow : Window
                 _vm.SaveLink(link);
                 break;
             case WebMenuCommand.SubscribeLink:
-                await _vm.SubscribeAsync(link).ConfigureAwait(true);
+                await _vm.SubscribeFromPageAsync(link).ConfigureAwait(true);
                 break;
         }
     }
+
+    /// <summary>
+    /// <c>disable-javascript</c> changed: the browsers that show web pages are created again (Chromium
+    /// fixes scripting per browser) and load their address again. Crea's own pages keep theirs.
+    /// </summary>
+    private void RecreateWebViews()
+    {
+        _itemView.ReplaceWeb(new CefWebContentView(allowJavaScript: _vm.WebJavaScriptAllowed));
+        if (_vm.HeadlinesPage is null && _vm.HeadlinesUrl is string url)
+        {
+            _itemView.Navigate(url);
+        }
+
+        foreach (TabViewModel tab in _tabs.Keys.Where(static tab => !tab.IsHeadlines && !tab.IsUpdateMonitor && !(tab.Url?.StartsWith("crea:", StringComparison.OrdinalIgnoreCase) ?? false)).ToList())
+        {
+            (Control root, IWebContentView view) = _tabs[tab];
+            tab.PropertyChanged -= OnTabChanged;
+            TabHost.Children.Remove(root);
+            view.Dispose();
+            _tabs.Remove(tab);
+        }
+
+        SyncTabs();
+    }
+
+    private void OnSearchAdvanced(object? sender, RoutedEventArgs e) => _vm.ShowDialog(DialogKind.AdvancedSearch);
 
     /// <summary>Creates views for new tabs and drops those of closed ones.</summary>
     private void SyncTabs()
@@ -499,7 +527,7 @@ public sealed partial class MainWindow : Window
         foreach (TabViewModel tab in _vm.Tabs.Tabs.Where(tab => !_tabs.ContainsKey(tab)).ToList())
         {
             bool ownPage = tab.IsUpdateMonitor || (tab.Url?.StartsWith("crea:", StringComparison.OrdinalIgnoreCase) ?? false);
-            CefWebContentView view = new(allowJavaScript: ownPage || !_settings.DisableJavaScript) { LoadsLinksItself = true };
+            CefWebContentView view = new(allowJavaScript: ownPage || _vm.WebJavaScriptAllowed) { LoadsLinksItself = true };
             ConnectView(view, inTab: true);
             view.TitleChanged += (_, title) => tab.Title = title;
             view.AddressChanged += (_, address) => tab.Url = address;
@@ -762,7 +790,7 @@ public sealed partial class MainWindow : Window
         List<object> entries = [];
         if (menu.Update)
         {
-            entries.Add(Entry(menu.UpdateIsFolder ? "UpdateFolder" : "Update", () => _vm.UpdateNode(node)));
+            entries.Add(Entry(menu.UpdateIsFolder ? "UpdateFolder" : "Update", async () => await _vm.UpdateNodeAsync(node).ConfigureAwait(true)));
         }
 
         if (menu.New)

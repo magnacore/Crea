@@ -17,6 +17,10 @@
     <value>New Subscription</value>
     <comment>Title of a subscription until its feed is downloaded.</comment>
   </data>
+  <data name="ExportedFeedDescription" xml:space="preserve">
+    <value>Feed file exported from Crea</value>
+    <comment>Channel description of an "Export Items To File" RSS file.</comment>
+  </data>
   <data name="ImportedFeedList" xml:space="preserve">
     <value>Imported feed list</value>
     <comment>Folder title for an imported OPML file without a title.</comment>

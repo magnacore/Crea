@@ -70,7 +70,33 @@ public interface IUiServices
     /// <param name="node">The node it is about, or null.</param>
     void ShowDialog(DialogKind kind, Node? node = null);
 
-    /// <summary>Opens an address in the external browser (or the mail client for mailto:).</summary>
+    /// <summary>Shows a dialog until it is accepted or cancelled.</summary>
+    /// <param name="dialog">The dialog's logic.</param>
+    /// <returns>Whether it was accepted.</returns>
+    Task<bool> ShowDialogAsync(Dialogs.DialogViewModel dialog);
+
+    /// <summary>Shows the preferences (they apply at once; the window only closes).</summary>
+    /// <param name="preferences">The preferences.</param>
+    void ShowPreferences(Dialogs.PreferencesViewModel preferences);
+
+    /// <summary>Asks for a file to save to (the file chooser asks before overwriting).</summary>
+    /// <param name="title">The chooser's title.</param>
+    /// <param name="suggestedName">The suggested file name.</param>
+    /// <param name="fileTypeName">The file type's name.</param>
+    /// <param name="patterns">The file type's patterns, e.g. <c>*.rss</c>.</param>
+    /// <returns>The path, or null when cancelled.</returns>
+    Task<string?> PickSaveFileAsync(string title, string suggestedName, string fileTypeName, IReadOnlyList<string> patterns);
+
+    /// <summary>Shows an error message.</summary>
+    /// <param name="message">The message.</param>
+    /// <returns>Completes when closed.</returns>
+    Task ShowErrorAsync(string message);
+
+    /// <summary>Starts a program (the manual browser command).</summary>
+    /// <param name="start">What to start; never through a shell.</param>
+    void StartProcess(System.Diagnostics.ProcessStartInfo start);
+
+    /// <summary>Opens an address in the system's default handler (browser, or the mail client for mailto:).</summary>
     /// <param name="url">The address.</param>
     void OpenExternally(string url);
 

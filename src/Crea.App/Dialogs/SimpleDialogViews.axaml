@@ -1,0 +1,62 @@
+<!-- Small dialog bodies: simple subscription, name, news bin, authentication. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="using:Crea.Presentation.Dialogs"
+                    xmlns:app="using:Crea.App">
+  <DataTemplate x:Key="SimpleSubscription" x:DataType="d:SimpleSubscriptionViewModel">
+    <StackPanel Spacing="6" MinWidth="420">
+      <TextBlock Text="{app:Text WebsiteOrFeedUrl}" />
+      <TextBox Text="{Binding Url}" Name="FirstField" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="NameDialog" x:DataType="d:NameDialogViewModel">
+    <StackPanel Spacing="6" MinWidth="360">
+      <TextBlock Text="{Binding FieldLabel}" />
+      <TextBox Text="{Binding Name}" Name="FirstField" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="NewsBin" x:DataType="d:NewsBinViewModel">
+    <StackPanel Spacing="6" MinWidth="360">
+      <Label Content="{app:Text NewsBinName}" Target="NameBox" />
+      <TextBox Text="{Binding Name}" Name="NameBox" />
+      <CheckBox Content="{app:Text AlwaysShowReduced}" IsChecked="{Binding AlwaysShowInReducedMode}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <DataTemplate x:Key="Auth" x:DataType="d:AuthViewModel">
+    <StackPanel Spacing="8" MinWidth="380">
+      <TextBlock Text="{Binding Prompt}" TextWrapping="Wrap" MaxWidth="420" />
+      <TextBox Text="{Binding Username}" Watermark="{app:Text Username}" Name="FirstField" />
+      <TextBox Text="{Binding Password}" Watermark="{app:Text PasswordField}" PasswordChar="•" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- The rule editor shared by the search folder and advanced search dialogs. -->
+  <DataTemplate x:Key="RuleEditor" x:DataType="d:RuleEditorViewModel">
+    <StackPanel Spacing="6">
+    <ScrollViewer MaxHeight="300" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="d:RuleRowViewModel">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6" Margin="0,2">
+              <ComboBox ItemsSource="{Binding Types}" SelectedIndex="{Binding TypeIndex}" MinWidth="150">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="d:RuleType">
+                    <TextBlock Text="{Binding Title}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <ComboBox Grid.Column="1" ItemsSource="{Binding Logics}" SelectedIndex="{Binding LogicIndex}" MinWidth="130" />
+              <TextBox Grid.Column="2" Text="{Binding Value}" IsVisible="{Binding Type.NeedsParameter}" />
+              <Button Grid.Column="3" Content="{app:Text Remove}" Command="{Binding Remove}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+    <Button Content="{app:Text AddRule}" Command="{Binding AddRule}" />
+    </StackPanel>
+  </DataTemplate>
+</ResourceDictionary>

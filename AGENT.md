@@ -33,7 +33,7 @@ Decided with the user; change only with their agreement.
 - Rendering: item, feed, update monitor and gopher pages are built in C# (`Crea.Rendering`, AngleSharp, HtmlSanitizer); article extraction with SmartReader (a C# port of Readability). The web view only shows them.
 - Composition: Microsoft.Extensions.DependencyInjection, Logging, Options.
 - Plugins: `Crea.Sdk` contracts loaded through collectible `AssemblyLoadContext`s.
-- Tests: xUnit v3 on the Microsoft Testing Platform (opted in via `global.json`), NSubstitute, Avalonia.Headless.XUnit.
+- Tests: xUnit v3 on the Microsoft Testing Platform (opted in via `global.json`), NSubstitute, Avalonia.Headless (sessions driven from xUnit v3; the Avalonia.Headless.XUnit integration targets xUnit v2).
 - Releases: Linux AppImage first; Windows and macOS packages later (TODO.md phase 15).
 - License: GPL-2.0-or-later (`COPYING`), as a port of liferea's GPL source.
 

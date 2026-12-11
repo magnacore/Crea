@@ -16,6 +16,7 @@
     <Project Path="plugins/Crea.Plugins.Sample/Crea.Plugins.Sample.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Crea.App.Tests/Crea.App.Tests.csproj" />
     <Project Path="tests/Crea.Core.Tests/Crea.Core.Tests.csproj" />
     <Project Path="tests/Crea.Net.Tests/Crea.Net.Tests.csproj" />
     <Project Path="tests/Crea.Opml.Tests/Crea.Opml.Tests.csproj" />

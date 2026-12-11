@@ -6,14 +6,15 @@ Application services above the systems, below the UI: the feed list, startup, up
 ## Ownership
 - `FeedList` — tree, selection, structure changes, counters (batched, deepest first), debounced feed list saving, new item count, events, "Import/Export Feed List" (untrusted OPML).
 - `FeedListLoader` — trusted `feedlist.opml` with backup, or the bundled default list (`DefaultFeedLists/`, liferea's `opml/feedlist_<lang>.opml`, embedded); stored subscription state; stale node cleanup.
-- `FeedUpdates` — startup update, automatic update tick, subtree updates, subscribing.
+- `FeedUpdates` — startup update, automatic update tick, subtree updates (policy respected), `UpdateNow` (forced, new credentials, changed source), subscribing.
 - `ItemMerging` — stores what `SubscriptionUpdater.Updated` brought (merge runs in the background).
 - `ItemState` — read, flag, delete, mark all read, copies with the same guid.
 - `SearchFolders` (+ `SearchFolderSnapshot`) — membership stored with every item change, batched rebuild, `SearchAsync` for the inline and advanced search (background scan, ids).
 - `ItemList`, `ItemHistory` — what the item view lists (a node, or a search result through `ShowSearchResult`) and the previous/next read item. `Unload` announces the cleared list (`AllItemsRemoved`); removing the selected item leaves a selection a view made meanwhile.
+- `ItemExport` — "Export Items To File" as RSS 2.0 (`CreaRuntime.ExportItems`).
 - `ContentView` — which page the content pane shows (item, node, a web link), rendered in the background, stale pages dropped; `Refresh` renders the shown page again (theme change).
 - `NewsBins`, `ItemEnrichment` (+ `CommentsJson`) — copies, articles (`richContent`), comment feeds (`commentFeedJson`).
-- `CreaRuntime` (+ `CreaRuntimeOptions`) — builds and wires everything from `AppDirectories`; `StartUpdating`, `ApplySettings`, `SelectFromHistory`, `WhenIdleAsync`; disposing saves feed list and settings.
+- `CreaRuntime` (+ `CreaRuntimeOptions`) — builds and wires everything from `AppDirectories`; `StartUpdating`, `ApplySettings`, `SaveSettings` (Preferences apply at once), `UpdateAllFavicons`, `ExportItems`, `SelectFromHistory`, `WhenIdleAsync`; disposing saves feed list and settings.
 - `Plugins/` — `PluginManager` (discovery, collectible load contexts, activation stages, `active-plugins`, auth and download brokers, Tools menu actions), `PluginContext` (one plugin's shielded, detachable view of Crea; `PluginSettings`), `PluginManifest`, `PluginLoadContext`.
 - `Resources/ServicesStrings.resx` + `ServicesText`.
 

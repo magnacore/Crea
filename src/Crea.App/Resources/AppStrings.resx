@@ -402,4 +402,280 @@ Licensed under the GNU General Public License, version 2 or later.</value>
   <data name="ShortcutDelete" xml:space="preserve">
     <value>Remove the item, or delete the selected feed (Shift+Delete: without asking)</value>
   </data>
+  <data name="WebsiteOrFeedUrl" xml:space="preserve">
+    <value>Website or Feed URL</value>
+  </data>
+  <data name="AdvancedButton" xml:space="preserve">
+    <value>Advanced ...</value>
+  </data>
+  <data name="SearchAdvanced" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="NewsBinName" xml:space="preserve">
+    <value>_News Bin Name:</value>
+  </data>
+  <data name="AlwaysShowReduced" xml:space="preserve">
+    <value>_Always show in Reduced Feed List</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="PasswordField" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="AddRule" xml:space="preserve">
+    <value>_Add</value>
+  </data>
+  <data name="AnyRuleMatches" xml:space="preserve">
+    <value>A_ny Rule Matches</value>
+  </data>
+  <data name="AllRulesMustMatch" xml:space="preserve">
+    <value>_All Rules Must Match</value>
+  </data>
+  <data name="HideReadItems" xml:space="preserve">
+    <value>Hide read items</value>
+  </data>
+  <data name="ShowTotalCount" xml:space="preserve">
+    <value>Show total number of items</value>
+  </data>
+  <data name="ShowTotalCountTip" xml:space="preserve">
+    <value>Per default the feed list shows the unread count. Toggle this to show total count of matching items.</value>
+  </data>
+  <data name="SearchName" xml:space="preserve">
+    <value>Search _Name:</value>
+  </data>
+  <data name="SearchRules" xml:space="preserve">
+    <value>Search Rules</value>
+  </data>
+  <data name="RuleMatching" xml:space="preserve">
+    <value>Rule Matching</value>
+  </data>
+  <data name="FindCriteria" xml:space="preserve">
+    <value>Find items that meet the following criteria</value>
+  </data>
+  <data name="SaveSearch" xml:space="preserve">
+    <value>Save Search</value>
+  </data>
+  <data name="CloseSearch" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="FeedName" xml:space="preserve">
+    <value>Feed _Name</value>
+  </data>
+  <data name="UpdateInterval" xml:space="preserve">
+    <value>Update _Interval</value>
+  </data>
+  <data name="UseGlobalInterval" xml:space="preserve">
+    <value>_Use global default update interval.</value>
+  </data>
+  <data name="SpecificInterval" xml:space="preserve">
+    <value>_Feed specific update interval of</value>
+  </data>
+  <data name="NeverUpdate" xml:space="preserve">
+    <value>_Don't update this feed automatically.</value>
+  </data>
+  <data name="GeneralTab" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="SourceType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="SourceUrl" xml:space="preserve">
+    <value>_URL</value>
+  </data>
+  <data name="SourceCommand" xml:space="preserve">
+    <value>_Command</value>
+  </data>
+  <data name="SourceFile" xml:space="preserve">
+    <value>_Local File</value>
+  </data>
+  <data name="SelectFile" xml:space="preserve">
+    <value>Select File...</value>
+  </data>
+  <data name="SourceTab" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="UseFilter" xml:space="preserve">
+    <value>Use conversion _filter</value>
+  </data>
+  <data name="FilterHint" xml:space="preserve">
+    <value>Crea can use external filter scripts in order to access feeds and directories in non-supported formats.</value>
+  </data>
+  <data name="ConvertUsing" xml:space="preserve">
+    <value>Convert _using:</value>
+  </data>
+  <data name="CacheDefault" xml:space="preserve">
+    <value>_Default cache settings</value>
+  </data>
+  <data name="CacheDisable" xml:space="preserve">
+    <value>Di_sable cache</value>
+  </data>
+  <data name="CacheUnlimited" xml:space="preserve">
+    <value>_Unlimited cache</value>
+  </data>
+  <data name="CacheLimited" xml:space="preserve">
+    <value>_Number of items to save:</value>
+  </data>
+  <data name="ArchiveTab" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="UseHttpAuth" xml:space="preserve">
+    <value>Use HTTP _authentication</value>
+  </data>
+  <data name="UserNameLabel" xml:space="preserve">
+    <value>User_name:</value>
+  </data>
+  <data name="PasswordLabel" xml:space="preserve">
+    <value>_Password:</value>
+  </data>
+  <data name="DontUseProxy" xml:space="preserve">
+    <value>_Don't use proxy for download</value>
+  </data>
+  <data name="DownloadTab" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="AutoDownload" xml:space="preserve">
+    <value>_Automatically download all enclosures of this feed.</value>
+  </data>
+  <data name="LoadItemLink" xml:space="preserve">
+    <value>Auto-_load item link in configured browser when selecting articles.</value>
+  </data>
+  <data name="IgnoreComments" xml:space="preserve">
+    <value>Ignore _comment feeds for this subscription.</value>
+  </data>
+  <data name="MarkAsReadOption" xml:space="preserve">
+    <value>_Mark downloaded items as read.</value>
+  </data>
+  <data name="Html5Extract" xml:space="preserve">
+    <value>Extract full content from HTML5 and Google AMP</value>
+  </data>
+  <data name="AdvancedTab" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="ChooseFile" xml:space="preserve">
+    <value>Choose File</value>
+  </data>
+  <data name="PrefsFeeds" xml:space="preserve">
+    <value>Feeds</value>
+  </data>
+  <data name="FeedCacheHandling" xml:space="preserve">
+    <value>Feed Cache Handling</value>
+  </data>
+  <data name="DefaultItemCount" xml:space="preserve">
+    <value>Default _number of items per feed to save:</value>
+  </data>
+  <data name="FeedUpdateSettings" xml:space="preserve">
+    <value>Feed Update Settings</value>
+  </data>
+  <data name="UpdateAtStartup" xml:space="preserve">
+    <value>_Update all subscriptions at startup.</value>
+  </data>
+  <data name="DefaultInterval" xml:space="preserve">
+    <value>Default Feed Refresh _Interval:</value>
+  </data>
+  <data name="PrefsFolders" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="FolderDisplaySettings" xml:space="preserve">
+    <value>Folder Display Settings</value>
+  </data>
+  <data name="FolderShowChildren" xml:space="preserve">
+    <value>_Show the items of all child feeds when a folder is selected.</value>
+  </data>
+  <data name="FolderHideRead" xml:space="preserve">
+    <value>_Hide read items.</value>
+  </data>
+  <data name="FeedIcons" xml:space="preserve">
+    <value>Feed Icons (Favicons)</value>
+  </data>
+  <data name="UpdateAllFavicons" xml:space="preserve">
+    <value>_Update all favicons now</value>
+  </data>
+  <data name="PrefsHeadlines" xml:space="preserve">
+    <value>Headlines</value>
+  </data>
+  <data name="ReadingHeadlines" xml:space="preserve">
+    <value>Reading Headlines</value>
+  </data>
+  <data name="SkimWith" xml:space="preserve">
+    <value>_Skim through articles with:</value>
+  </data>
+  <data name="DefaultViewModeLabel" xml:space="preserve">
+    <value>_Default View Mode:</value>
+  </data>
+  <data name="DeferDelete" xml:space="preserve">
+    <value>_Defer removing read items from folders and search folders.</value>
+  </data>
+  <data name="ConfirmMarkAll" xml:space="preserve">
+    <value>Ask for confirmation when marking all items as read.</value>
+  </data>
+  <data name="PrefsBrowser" xml:space="preserve">
+    <value>Browser</value>
+  </data>
+  <data name="InternalBrowser" xml:space="preserve">
+    <value>Internal Browser Settings</value>
+  </data>
+  <data name="OpenLinksInWindow" xml:space="preserve">
+    <value>Open links in Crea's _window.</value>
+  </data>
+  <data name="NeverRunJs" xml:space="preserve">
+    <value>_Never run external Javascript.</value>
+  </data>
+  <data name="ExternalBrowserSettings" xml:space="preserve">
+    <value>External Browser Settings</value>
+  </data>
+  <data name="BrowserLabel" xml:space="preserve">
+    <value>_Browser:</value>
+  </data>
+  <data name="ManualLabel" xml:space="preserve">
+    <value>_Manual:</value>
+  </data>
+  <data name="ManualPlaceholder" xml:space="preserve">
+    <value>(%s for URL)</value>
+  </data>
+  <data name="PrefsProxy" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="HttpProxy" xml:space="preserve">
+    <value>HTTP Proxy Server</value>
+  </data>
+  <data name="ProxyAuto" xml:space="preserve">
+    <value>_Auto Detect (system or environment)</value>
+  </data>
+  <data name="NoProxy" xml:space="preserve">
+    <value>_No Proxy</value>
+  </data>
+  <data name="PrefsPrivacy" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="PrivacySettings" xml:space="preserve">
+    <value>Privacy Settings</value>
+  </data>
+  <data name="DoNotTrack" xml:space="preserve">
+    <value>Tell websites that I do _not want to be tracked.</value>
+  </data>
+  <data name="DoNotSell" xml:space="preserve">
+    <value>Tell websites not to _sell or share my data.</value>
+  </data>
+  <data name="PrefsPlugins" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="EnablePlugin" xml:space="preserve">
+    <value>Enable or disable this plugin</value>
+  </data>
+  <data name="ConfigurePlugin" xml:space="preserve">
+    <value>Configure this plugin</value>
+  </data>
+  <data name="AboutComments" xml:space="preserve">
+    <value>A news aggregator for online news feeds, ported from Liferea.</value>
+  </data>
+  <data name="AboutLicense" xml:space="preserve">
+    <value>GNU General Public License, version 2 or later</value>
+  </data>
+  <data name="AboutWebsite" xml:space="preserve">
+    <value>Website</value>
+  </data>
 </root>

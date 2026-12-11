@@ -90,6 +90,18 @@ public sealed class FeedUpdates : IDisposable
         }
     }
 
+    /// <summary>
+    /// Updates one subscription now, whatever its feed asks (liferea's subscription_update): after
+    /// "Force Update", new credentials or a changed source.
+    /// </summary>
+    /// <param name="subscription">The subscription.</param>
+    /// <param name="flags">The update flags.</param>
+    public void UpdateNow(Subscription subscription, UpdateFlags flags)
+    {
+        ArgumentNullException.ThrowIfNull(subscription);
+        Track(_updater.UpdateAsync(subscription, flags));
+    }
+
     /// <summary>One automatic update pass (liferea's default_source_auto_update): due subscriptions, only while online.</summary>
     public void AutoUpdate()
     {

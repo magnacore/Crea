@@ -64,7 +64,7 @@ public sealed class MainViewModelTests : IAsyncDisposable
         _shell.Network.SetOnline(false);
 
         await _vm.ExecuteAsync(AppAction.UpdateAll);
-        _vm.UpdateNode(_shell.A);
+        await _vm.UpdateNodeAsync(_shell.A);
         await _shell.Runtime.WhenIdleAsync();
 
         Assert.Empty(_shell.Fetcher.Requested);
@@ -102,7 +102,7 @@ public sealed class MainViewModelTests : IAsyncDisposable
     {
         _shell.Fetcher.Statuses["https://a.example/feed"] = 410;
 
-        _vm.UpdateNode(_shell.A);
+        await _vm.UpdateNodeAsync(_shell.A);
         await _shell.Runtime.WhenIdleAsync();
 
         Assert.Equal("\"A\" is discontinued. Crea won't update it anymore!", _vm.Toast);
@@ -219,7 +219,7 @@ public sealed class MainViewModelTests : IAsyncDisposable
         _shell.Fetcher.Gate = gate;
         try
         {
-            _vm.UpdateNode(_shell.A);
+            await _vm.UpdateNodeAsync(_shell.A);
             using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(10));
             while (!_shell.Fetcher.Requested.Contains("https://a.example/feed"))
             {
