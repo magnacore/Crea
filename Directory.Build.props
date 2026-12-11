@@ -16,6 +16,10 @@
     <!-- Reproducible builds and locked dependencies. -->
     <Deterministic>true</Deterministic>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Restore the graph of every runtime `build.sh publish` targets, always: otherwise a publish
+         adds a runtime section to each lock file and the next build removes it again, leaving the
+         tree dirty after every publish. Phase 15 adds the Windows and macOS runtimes. -->
+    <RuntimeIdentifiers>linux-x64</RuntimeIdentifiers>
 
     <!-- Product identity. <Version> is the single source of the release version. -->
     <Version>0.1.0</Version>
