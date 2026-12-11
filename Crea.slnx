@@ -6,6 +6,7 @@
     <Project Path="src/Crea.Opml/Crea.Opml.csproj" />
     <Project Path="src/Crea.Parsing/Crea.Parsing.csproj" />
     <Project Path="src/Crea.Platform/Crea.Platform.csproj" />
+    <Project Path="src/Crea.Rendering/Crea.Rendering.csproj" />
     <Project Path="src/Crea.Sdk/Crea.Sdk.csproj" />
     <Project Path="src/Crea.Services/Crea.Services.csproj" />
     <Project Path="src/Crea.Storage/Crea.Storage.csproj" />
@@ -19,6 +20,7 @@
     <Project Path="tests/Crea.Opml.Tests/Crea.Opml.Tests.csproj" />
     <Project Path="tests/Crea.Parsing.Tests/Crea.Parsing.Tests.csproj" />
     <Project Path="tests/Crea.Platform.Tests/Crea.Platform.Tests.csproj" />
+    <Project Path="tests/Crea.Rendering.Tests/Crea.Rendering.Tests.csproj" />
     <Project Path="tests/Crea.Services.Tests/Crea.Services.Tests.csproj" />
     <Project Path="tests/Crea.Storage.Tests/Crea.Storage.Tests.csproj" />
     <Project Path="tests/Crea.TestPlugin/Crea.TestPlugin.csproj" />

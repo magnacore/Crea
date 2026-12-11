@@ -170,6 +170,31 @@ public sealed class UpdateQueueTests
     }
 
     [Fact]
+    public async Task TheSnapshotShowsLanesAndRequests()
+    {
+        GatedFetcher fetcher = new();
+        await using UpdateQueue queue = new(fetcher, 1, TimeProvider.System);
+        Task<UpdateResult>[] results =
+        [
+            queue.SubmitAsync(this, new UpdateRequest("https://running.example/"), UpdateFlags.None, TestContext.Current.CancellationToken),
+            queue.SubmitAsync(this, new UpdateRequest("https://waiting.example/"), UpdateFlags.None, TestContext.Current.CancellationToken),
+            queue.SubmitAsync(this, new UpdateRequest("https://user.example/"), UpdateFlags.PriorityHigh | UpdateFlags.NoFeed, TestContext.Current.CancellationToken),
+        ];
+        await Eventually(() => { lock (fetcher.Started) { return fetcher.Started.Count == 2; } });
+
+        UpdateQueueSnapshot snapshot = queue.Snapshot();
+
+        Assert.Equal(new QueueLaneState("high priority requests", 0, 1, 1), snapshot.Lanes[0]);
+        Assert.Equal(new QueueLaneState("normal requests", 1, 1, 1), snapshot.Lanes[1]);
+        Assert.Contains(new QueuedRequestState("https://waiting.example/", false, UpdateFlags.None), snapshot.Requests);
+        Assert.Contains(new QueuedRequestState("https://user.example/", true, UpdateFlags.PriorityHigh | UpdateFlags.NoFeed), snapshot.Requests);
+
+        fetcher.Gate.Release(3);
+        await Task.WhenAll(results).WaitAsync(Wait, TestContext.Current.CancellationToken);
+        Assert.Empty(queue.Snapshot().Requests);
+    }
+
+    [Fact]
     public async Task DisposingCancelsWhatIsLeft()
     {
         GatedFetcher fetcher = new();

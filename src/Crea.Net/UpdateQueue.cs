@@ -8,6 +8,24 @@ namespace Crea.Net;
 /// <param name="Max">The largest count of the current burst.</param>
 public readonly record struct UpdateProgress(int Count, int Max);
 
+/// <summary>One lane of the queue, for the update monitor (liferea's update_job_queue_to_json).</summary>
+/// <param name="Name">The lane's name.</param>
+/// <param name="Pending">Requests waiting for a worker.</param>
+/// <param name="Running">Requests being fetched.</param>
+/// <param name="Max">Workers of the lane.</param>
+public sealed record QueueLaneState(string Name, int Pending, int Running, int Max);
+
+/// <summary>A request in the queue, for the update monitor.</summary>
+/// <param name="Source">What is fetched.</param>
+/// <param name="Running">Whether it is being fetched (else waiting).</param>
+/// <param name="Flags">Its flags.</param>
+public sealed record QueuedRequestState(string Source, bool Running, UpdateFlags Flags);
+
+/// <summary>What the queue is doing.</summary>
+/// <param name="Lanes">The high priority and the normal lane.</param>
+/// <param name="Requests">Every waiting or running request.</param>
+public sealed record UpdateQueueSnapshot(IReadOnlyList<QueueLaneState> Lanes, IReadOnlyList<QueuedRequestState> Requests);
+
 /// <summary>
 /// The parallel update queue (liferea's update_job_queue.c): two lanes, normal and high priority
 /// (user-triggered), each worked by <c>max-update-threads</c> workers, so a user's request never waits
@@ -26,6 +44,8 @@ public sealed class UpdateQueue : IAsyncDisposable
     private readonly ConcurrentDictionary<object, CancellationTokenSource> _owners = new(ReferenceEqualityComparer.Instance);
     private readonly CancellationTokenSource _shutdown = new();
     private readonly Task[] _workers;
+    private readonly int _workersPerLane;
+    private readonly ConcurrentDictionary<Work, bool> _requests = new(ReferenceEqualityComparer.Instance);
     private readonly Lock _progressLock = new();
     private int _count;
     private int _max;
@@ -40,6 +60,7 @@ public sealed class UpdateQueue : IAsyncDisposable
         _fetcher = fetcher ?? throw new ArgumentNullException(nameof(fetcher));
         _time = time ?? throw new ArgumentNullException(nameof(time));
         int workers = Math.Max(1, maxParallel);
+        _workersPerLane = workers;
         _workers =
         [
             .. Enumerable.Range(0, workers).Select(_ => Task.Run(() => WorkAsync(_normal.Reader))),
@@ -89,6 +110,7 @@ public sealed class UpdateQueue : IAsyncDisposable
         CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(ownerToken.Token, cancellationToken, _shutdown.Token);
         Work work = new(request, flags, linked, new TaskCompletionSource<UpdateResult>(TaskCreationOptions.RunContinuationsAsynchronously));
         Counted(work, +1);
+        _requests[work] = false;
         Channel<Work> lane = flags.HasFlag(UpdateFlags.PriorityHigh) ? _priority : _normal;
         if (!lane.Writer.TryWrite(work))
         {
@@ -137,6 +159,7 @@ public sealed class UpdateQueue : IAsyncDisposable
 
             try
             {
+                _requests[work] = true;
                 UpdateResult result = await _fetcher.FetchAsync(work.Request, token).ConfigureAwait(false);
 
                 // A cancelled owner (a deleted subscription) never gets its result, even one the fetch
@@ -161,8 +184,24 @@ public sealed class UpdateQueue : IAsyncDisposable
         }
     }
 
+    /// <summary>What the queue is doing now (the update monitor's thread pools and fetches).</summary>
+    /// <returns>The snapshot.</returns>
+    public UpdateQueueSnapshot Snapshot()
+    {
+        List<(Work Work, bool Running)> requests = [.. _requests.Select(static entry => (entry.Key, entry.Value))];
+        QueueLaneState Lane(string name, bool priority) => new(
+            name,
+            requests.Count(entry => !entry.Running && entry.Work.Flags.HasFlag(UpdateFlags.PriorityHigh) == priority),
+            requests.Count(entry => entry.Running && entry.Work.Flags.HasFlag(UpdateFlags.PriorityHigh) == priority),
+            _workersPerLane);
+        return new UpdateQueueSnapshot(
+            [Lane("high priority requests", true), Lane("normal requests", false)],
+            [.. requests.Select(static entry => new QueuedRequestState(entry.Work.Request.Source, entry.Running, entry.Work.Flags))]);
+    }
+
     private void Finish(Work work, Action complete)
     {
+        _requests.TryRemove(work, out _);
         Counted(work, -1);
         work.Cancellation.Dispose();
         complete();

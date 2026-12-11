@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Item, feed, update monitor and gopher pages (liferea's htmlview.js, item/node/update_monitor
+       templates, gopher-renderer.js, liferea.css): built in C#, sanitized, ready for the web view. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Rendering</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AngleSharp" />
+    <PackageReference Include="HtmlSanitizer" />
+    <PackageReference Include="SmartReader" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Crea.Core/Crea.Core.csproj" />
+    <ProjectReference Include="../Crea.Net/Crea.Net.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets/**/*" LogicalName="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Rendering.Tests" />
+  </ItemGroup>
+</Project>

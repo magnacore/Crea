@@ -16,6 +16,9 @@
 
   <ItemGroup Label="Core">
     <PackageVersion Include="AngleSharp" Version="1.11.1" />
+    <!-- Rendering: item content sanitizing and article extraction (a C# port of Readability). -->
+    <PackageVersion Include="HtmlSanitizer" Version="11.0.88" />
+    <PackageVersion Include="SmartReader" Version="0.11.1" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <!-- SkiaSharp is pinned to the version Avalonia 11.3 uses, so the app loads one copy. -->
     <PackageVersion Include="SkiaSharp" Version="2.88.9" />

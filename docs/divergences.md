@@ -80,3 +80,24 @@ Crea matches liferea 2.0.4 in behaviour and shortcuts. Every place it deliberate
 | Credential lookup | Queried per subscription while the feed list was imported | Queried for all subscriptions after the feed list loaded, before the first download | Same result: credentials are in before anything is fetched |
 | Node source plugins | `LifereaNodeSourceActivatable`, an empty interface | Not provided | Nothing used it |
 | Plugin failures | A Python exception was printed and the signal handler carried on | Activation errors disable the plugin for the session; handler and action errors are reported; Crea is never affected | Robustness |
+| Page rendering | Handlebars templates, htmlview.js, DOMPurify and Readability.js running in WebKit | Pages built in C# (`Crea.Rendering`: AngleSharp, HtmlSanitizer, SmartReader); the web view only shows them | User decision: every rendering rule is unit-tested |
+| `user.js` hooks | `hookPreItemRendering`/`hookPreNodeRendering` received the JSON before rendering | Only the post-rendering hooks run; they receive the page data | Pages are rendered before they reach the web view |
+| Item header fields | Author, creator and "shared by" inserted as raw HTML outside DOMPurify's reach | Sanitized like the content | Script injection through feed metadata |
+| Categories | Shown escaped twice (HTML metadata rendered as text) | Rendered as sanitized HTML | Logical bug |
+| View counts | Template read `mediaViews`; the key is `mediaviews` | Shown | Logical bug (UI bug 10) |
+| Fallback image | An enclosure without MIME type overrode every other choice | Used only when no image enclosure, thumbnail or gravatar exists | Logical bug (UI bug 10) |
+| YouTube description | `mediadescription` only as the thumbnail's alternative text | Shown as text below the thumbnail unless the description already says it | AGENT.md requirement |
+| Title duplicate removal | An item without title removed the first element without text | Skipped for empty titles | Logical bug |
+| Outer paragraph | Wrapped block content in `<p>` through the DOM | Wraps inline content only | A `<p>` holding blocks falls apart when the page is parsed |
+| Inline SVG size | Set `heigth`, so the height never applied | Width and height set | Typo |
+| Comments state | "FIXME handle status and errors": a fetching or failed comment feed showed "Comments (0)" | Shows "Loading comments…" or the error | Completes liferea's FIXME |
+| Comments of feeds ignoring comments | Fetched and shown regardless | Neither fetched nor shown; the comments link stays | The setting had no effect |
+| Item text direction | Taken from the description's markup when the title was empty | Taken from its text | A tag's letters decided the direction |
+| Text direction rules | FriBidi's strong-character classes | Unicode right-to-left script ranges; other letters are left-to-right | No bidi class API in .NET |
+| Forms in feed content | Kept by DOMPurify | Removed | Phishing; feeds have no use for forms |
+| Content security policy | Inline and eval scripts allowed from anywhere | Only Crea's and the user's scripts (`crea:`); images and media from the web, data and gopher | Nothing needs more |
+| Dark theme in pages | `prefers-color-scheme` media queries | `data-theme` on `<html>` from Crea's resolved theme | AGENT.md: pages follow Crea's theme |
+| Gopher pages | Server text pasted into the page as HTML; every byte decoded as Latin-1; `\r` kept in links; lines after the `.` terminator shown | Escaped; UTF-8 when valid, else Latin-1; `\r` trimmed; menu ends at `.` | Script injection and logical bugs |
+| Discontinued notice | "Liferea won't updated it anymore." | "Crea won't update it anymore." | Typo; Crea's name |
+| Re-showing an item | A → feed → A did not render A again | Rendered | UI bug 5 |
+| `user.css` | `~/.config/liferea/liferea.css`, seeded from a template with `//` comments (not valid CSS) | `<config>/user.css` with valid comments, read for every page | Crea's name; valid CSS |

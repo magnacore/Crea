@@ -11,6 +11,7 @@ Application services above the systems, below the UI: the feed list, startup, up
 - `ItemState` — read, flag, delete, mark all read, copies with the same guid.
 - `SearchFolders` (+ `SearchFolderSnapshot`) — membership stored with every item change, batched rebuild.
 - `ItemList`, `ItemHistory` — what the item view lists and the previous/next read item.
+- `ContentView` — which page the content pane shows (item, node, a web link), rendered in the background, stale pages dropped.
 - `NewsBins`, `ItemEnrichment` (+ `CommentsJson`) — copies, articles (`richContent`), comment feeds (`commentFeedJson`).
 - `CreaRuntime` (+ `CreaRuntimeOptions`) — builds and wires everything from `AppDirectories`; `StartUpdating`, `ApplySettings`, `SelectFromHistory`, `WhenIdleAsync`; disposing saves feed list and settings.
 - `Plugins/` — `PluginManager` (discovery, collectible load contexts, activation stages, `active-plugins`, auth and download brokers, Tools menu actions), `PluginContext` (one plugin's shielded, detachable view of Crea; `PluginSettings`), `PluginManifest`, `PluginLoadContext`.

@@ -260,6 +260,20 @@ public sealed class CreaRuntimeTests : IDisposable
     }
 
     [Fact]
+    public async Task TheUpdateMonitorAndUserFilesComeWithTheRuntime()
+    {
+        await using CreaRuntime runtime = Start();
+
+        Crea.Rendering.UpdateMonitorData data = runtime.UpdateMonitor();
+
+        Assert.Contains(data.Subscriptions, static subscription => subscription.Source == Xkcd);
+        Assert.Equal(2, data.Queue.Lanes.Count);
+        Assert.True(File.Exists(Path.Combine(Directories.Config, "user.css")));
+        Assert.True(File.Exists(Path.Combine(Directories.Config, "user.js")));
+        Assert.Equal("text/css", runtime.Assets.Get("/user/user.css")!.MimeType);
+    }
+
+    [Fact]
     public async Task RemovingAFeedStopsItsWorkAndDropsItsIcon()
     {
         await using CreaRuntime runtime = Start();
