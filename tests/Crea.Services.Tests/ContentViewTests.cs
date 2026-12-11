@@ -105,6 +105,29 @@ public sealed class ContentViewTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task RefreshRendersTheShownPageAgainAsAnUpdate()
+    {
+        _view.Refresh();
+        await _view.WhenIdleAsync();
+        Assert.Empty(_updated);
+
+        Node feed = _h.AddFeed("Planet");
+        Item item = AddItem(feed, "a");
+        _h.FeedList.Selected = feed;
+        await _view.WhenIdleAsync();
+        _view.Refresh();
+        await _view.WhenIdleAsync();
+        Assert.Equal(["node"], _updated.Select(static page => page.Kind));
+
+        _itemList.Select(item);
+        await _view.WhenIdleAsync();
+        _view.Refresh();
+        await _view.WhenIdleAsync();
+        Assert.Equal(["node", "item"], _updated.Select(static page => page.Kind));
+        Assert.Equal(2, _ready.Count);
+    }
+
+    [Fact]
     public async Task LoadItemLinkFeedsOpenTheLink()
     {
         Node feed = _h.AddFeed("Planet");

@@ -44,8 +44,26 @@ public static class Program
         };
 
         int exitCode = BuildAvaloniaApp()
-            .AfterSetup(_ => CefRuntimeLoader.Initialize(settings))
+            .AfterSetup(_ => CefRuntimeLoader.Initialize(settings, customSchemes: Web.CreaSchemes.Registrations()))
             .StartWithClassicDesktopLifetime(args);
+
+        // The UI loop has ended: model work now runs inline while the runtime saves the feed list
+        // and settings and closes the database.
+        App.Dispatcher.Detach();
+        if (App.Runtime is Crea.Services.CreaRuntime runtime)
+        {
+            if (!runtime.DisposeAsync().AsTask().Wait(ShutdownTimeout))
+            {
+                Console.Error.WriteLine("Crea: shutting down took longer than " + ShutdownTimeout.TotalSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture) + " s; quitting anyway.");
+            }
+        }
+
+        // Browsers close asynchronously after the window has gone; Chromium may only shut down
+        // once they have (shutting down earlier crashes the process and leaves its cache behind).
+        if (!Web.CefWebContentView.WaitForAllClosed(TimeSpan.FromSeconds(5)))
+        {
+            Console.Error.WriteLine("Crea: a browser did not close in time.");
+        }
 
         // CEF must shut down on the thread that initialized it (Avalonia's main thread), so this
         // runs here after the UI loop ends rather than in a ProcessExit handler.
@@ -53,6 +71,9 @@ public static class Program
         DeleteOwnCache(cachePath);
         return exitCode;
     }
+
+    /// <summary>How long saving and closing may take at exit before Crea quits anyway.</summary>
+    private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(15);
 
     /// <summary>
     /// The product version from <c>&lt;Version&gt;</c> in Directory.Build.props, without the

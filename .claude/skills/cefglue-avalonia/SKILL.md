@@ -31,9 +31,29 @@ Crea renders item, node and web content with `CefGlue.Next.Avalonia` (CEF / open
 - Useful members: `ExecuteJavaScript`, `EvaluateJavaScript<T>`, `ZoomLevel`, `GoBack/GoForward`, handler properties `RequestHandler`, `LifeSpanHandler`, `ContextMenuHandler`, `DownloadHandler`, `KeyboardHandler`.
 - `CREA_CEF_LOG=<file>` turns on Chromium's log (severity Warning).
 
-## Spike check (after any CEF or Avalonia change)
+## Native windows and keys
+- On Linux CefGlue runs each browser in a **native X11 child window**, not off-screen. Keys pressed in a page go straight to Chromium and never reach Avalonia's handlers (tunnel or not). Take Crea's keys in `KeyboardHandler.OnPreKeyEvent` (`RawKeyDown`, `WindowsKeyCode` → `VirtualKeys.NameOf`, `CefEventFlags`), return true for taken keys and post them to the UI thread. Symptom: Ctrl+Q and the other shortcuts do nothing once a page has the focus.
+- **Alt+F4 in a page** makes Chromium destroy its own native window under Avalonia's: segfault (exit 139), no managed trace, cache folder left behind. Take Alt+F4 in `OnPreKeyEvent` and close the Avalonia window instead.
+- An empty browser paints white: keep it invisible until it first navigates.
+
+## Browser access, settings and schemes
+- `BaseCefBrowser.UnderlyingBrowser` is protected. Capture the `CefBrowser` from `RequestHandler.OnBeforeBrowse` (Chromium's UI thread) and post later calls there with `CefRuntime.PostTask(CefThreadId.UI, task)`. DevTools calls (`GetHost().ExecuteDevToolsMethod`, e.g. `Emulation.setEmulatedMedia` for `prefers-color-scheme`) work this way.
+- Per-browser settings such as `Settings.JavaScript` apply only when the browser is created: set them in the constructor; a changed setting needs a new browser.
+- Subclass CefGlue's own handler classes (`Xilium.CefGlue.Common.Handlers.RequestHandler`, `LifeSpanHandler`, `KeyboardHandler`, `ContextMenuHandler`); the browser's handler properties take those types.
+- Custom schemes go to `CefRuntimeLoader.Initialize(settings, customSchemes: ...)` before the runtime exists; their factories resolve Crea's services later. Never make a scheme that serves user data fetch- or CORS-enabled.
+- A `CefResourceHandler` answers asynchronously by returning true from `Open` with `handleRequest = false` and calling `callback.Continue()` when the data is ready.
+
+## Shutdown
+- Disposing a browser closes it asynchronously. Wait until `LifeSpanHandler.OnBeforeClose` has run for every browser (count them from `OnAfterCreated`) before `CefRuntime.Shutdown()`.
+
+## Run check (after any CEF, Avalonia or window change)
+- Run against a throwaway profile, never the user's: `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_CACHE_HOME` pointing into the scratchpad.
+- Drive it with `xdotool` (find the window by `--pid`, click with `mousemove --window W x y click 1`, keys after `windowactivate --sync`) and look with `import -window W shot.png`. Two windows named "Crea" mean two instances on one profile: quit both.
+- Quit by Ctrl+Q with the focus in a page, by Alt+F4 in a page and by the close button: exit code 0 each time and nothing left under `$TMPDIR/crea-cef/`.
+
+## Build and publish check
 ```bash
-./build.sh build && src/Crea.App/bin/Debug/net10.0/linux-x64/crea   # window must render the page
+./build.sh build && src/Crea.App/bin/Debug/net10.0/linux-x64/crea   # (with the throwaway XDG folders) pages must render
 ./build.sh publish && publish/linux-x64/crea                         # same, from the published folder
 ```
-Close the window: exit code 0, and no folder left under `$TMPDIR/crea-cef/`.
+Quit as in the run check: exit code 0, and no folder left under `$TMPDIR/crea-cef/`.

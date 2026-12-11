@@ -145,10 +145,38 @@ public sealed class ItemList
         BatchEnded?.Invoke(this, node);
     }
 
+    /// <summary>
+    /// Lists search results (liferea's itemlist_add_search_result): a search folder node that is not
+    /// in the feed list, with the ids its search found. The search folder's rules filter as usual.
+    /// </summary>
+    /// <param name="searchResult">The temporary search folder node.</param>
+    /// <param name="ids">The matching item ids.</param>
+    public void ShowSearchResult(Node searchResult, IReadOnlyList<long> ids)
+    {
+        ArgumentNullException.ThrowIfNull(searchResult);
+        ArgumentNullException.ThrowIfNull(ids);
+        Unload();
+        BatchStarted?.Invoke(this, EventArgs.Empty);
+        _loading++;
+        DisplayedNode = searchResult;
+        _rules = SearchFolders.Snapshot();
+        foreach (long id in ids)
+        {
+            if (_itemState.Load(id) is Item item)
+            {
+                Merge(item);
+            }
+        }
+
+        _loading--;
+        BatchEnded?.Invoke(this, searchResult);
+    }
+
     /// <summary>Stops listing (liferea's itemlist_unload): the selected item's deferred hiding or removal happens now.</summary>
     public void Unload()
     {
-        if (DisplayedNode is not null)
+        bool wasShown = DisplayedNode is not null;
+        if (wasShown)
         {
             CheckForDeferredAction();
         }
@@ -158,6 +186,12 @@ public sealed class ItemList
         DisplayedNode = null;
         _filter = null;
         _rules = null;
+
+        // liferea's itemlist_unload clears the item view too.
+        if (wasShown)
+        {
+            AllItemsRemoved?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>
@@ -356,7 +390,9 @@ public sealed class ItemList
             ItemRemoved?.Invoke(this, id);
         }
 
-        if (wasSelected)
+        // A view may already have selected the next item in reply to ItemRemoved (liferea: "avoid
+        // last item in the list not unselecting" only when nothing was selected again).
+        if (wasSelected && SelectedId == 0)
         {
             ItemSelected?.Invoke(this, null);
         }

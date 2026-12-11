@@ -12,6 +12,11 @@
     <PackageVersion Include="Avalonia.Desktop" Version="11.3.23" />
     <PackageVersion Include="Avalonia.Themes.Fluent" Version="11.3.23" />
     <PackageVersion Include="CefGlue.Next.Avalonia" Version="156.8078.80" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="Avalonia.Headless" Version="11.3.23" />
+    <!-- D-Bus for Linux integration (theme portal now; notifications and the feed reader interface later),
+         pinned to the version Avalonia.FreeDesktop uses, so the app loads one copy. -->
+    <PackageVersion Include="Tmds.DBus.Protocol" Version="0.21.3" />
   </ItemGroup>
 
   <ItemGroup Label="Core">

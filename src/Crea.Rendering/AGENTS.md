@@ -14,7 +14,7 @@ The pages the web view shows, built in C# (the user's choice over liferea's Java
 - Everything from a feed passes `ContentSanitizer` (header fields included) or `PageShell.Encode`; links, images and media are http(s) or gopher only (`PageShell.IsLinkable`).
 - Pages run only Crea's script and the user's (`script-src crea:`); nothing inline, nothing from the web.
 - The theme is Crea's resolved theme (`PageOptions.Theme` → `data-theme` on `<html>`), never Chromium's `prefers-color-scheme` guess; `crea.css` styles dark mode with `:root[data-theme="dark"]`.
-- Assets are served from `crea://app/` (`RenderingAssets.BaseUrl`); the app's web view registers the scheme (phase 9).
+- Assets are served from `crea://app/` (`RenderingAssets.BaseUrl`) and pages from `crea://page/<n>` by `Crea.Presentation.WebContentServer` through the app's `crea:` scheme. Every class a page uses is styled in `crea.css`, scoped by `body[data-kind]`.
 - YouTube items show the thumbnail and the `mediadescription` text (AGENT.md).
 - Thread-safe and side-effect free, except `RenderingAssets.EnsureUserFiles`, which writes only missing files.
 

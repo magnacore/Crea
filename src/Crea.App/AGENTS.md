@@ -1,12 +1,16 @@
 # Crea.App
 
 ## Purpose
-The desktop application: Avalonia UI shell and the `crea` executable (`AssemblyName` `crea`). Currently the phase 0 spike window; the UI shell phase replaces it.
+The desktop application: the Avalonia window that draws `Crea.Presentation`, Crea's web view over bundled Chromium, and the `crea` executable (`AssemblyName` `crea`).
 
 ## Ownership
-- `Program.cs` — process entry, Chromium subprocess dispatch, CEF initialization.
-- `App.axaml(.cs)` — application object and theme.
-- `MainWindow.cs` — main window (spike).
+- `Program.cs` — process entry, Chromium subprocess dispatch, CEF initialization with Crea's schemes, shutdown (runtime, browsers, Chromium, cache).
+- `App.axaml(.cs)` — composition root: starts `CreaRuntime` on the UI thread, opens the window, follows the OS colour scheme, starts plugins, then updates; shared icon geometries.
+- `MainWindow.axaml(.cs)` — header bar, menus, feed list (context menu, middle click, drag and drop), content notebook (tabs, location bar, update monitor refresh), layout and pane persistence, key routing.
+- `HeadlinesPage.axaml(.cs)` — item list (Normal/Wide row templates, gestures, item menu) and the item view.
+- `Web/` — `IWebContentView` (Crea's web view abstraction), `CefWebContentView`, `HeadlinesWebView` (two browsers: Crea's pages with scripts, web pages per `disable-javascript`), `CreaSchemes` (`crea:`, `gopher:`, `feed:`).
+- `Dialogs/` — `MessageDialog` (confirmations, messages), `ShortcutsWindow`.
+- `AvaloniaUiServices`, `WindowShell` (plugins' `IShell`), `AvaloniaModelDispatcher`, `AvaloniaColorSchemeMonitor` (Windows, macOS), `Converters.cs`, `Resources/AppStrings.resx`.
 
 ## Local Contracts
 - **Chromium subprocesses:** Chromium re-runs `crea` with `--type=...` for renderer/GPU/utility processes. `Main` must hand those runs to `CefSubProcess.Run` before any other work, and only those: calling it from the main process aborts (SIGTRAP, "Invalid file descriptor to ICU data").
@@ -14,16 +18,23 @@ The desktop application: Avalonia UI shell and the `crea` executable (`AssemblyN
 - **Build shape:** CefGlue copies native files only when `OutputType` is `Exe` and a `RuntimeIdentifier` is set. The project therefore defaults the RID to the host's portable RID and uses `WinExe` only on Windows.
 - **Avalonia 11.3 only** (see root `AGENT.md`).
 - **`-v` / `--version`** prints `Crea <Version>` and exits before any UI or Chromium work. `build.sh publish` depends on it to prove the published binary starts; keep it first after the subprocess check.
-- **Threads:** CefGlue events arrive on Chromium's thread; UI changes go through `Dispatcher.UIThread.Post`. `CefRuntime.Shutdown()` runs on the main thread after the Avalonia lifetime returns, then the per-process cache under `$TMPDIR/crea-cef/<pid>` is deleted.
+- **Threads:** the model thread is Avalonia's UI thread (`AvaloniaModelDispatcher`, inline after the loop ends). CefGlue callbacks arrive on Chromium's threads; they decide from immutable state and post everything else with `Dispatcher.UIThread.Post`.
+- **Keys in pages:** Chromium runs in native child windows on Linux, so keys pressed in a page never reach Avalonia. `CefWebContentView`'s keyboard handler asks `MainViewModel.TakesKey` and hands taken keys to the window; Alt+F4 there closes the window (Chromium would destroy its own window and crash the process).
+- **Shutdown:** after the UI loop: detach the dispatcher, dispose the runtime (15 s limit), wait for every browser to close (`CefWebContentView.WaitForAllClosed`), `CefRuntime.Shutdown()` on the main thread, delete `$TMPDIR/crea-cef/<pid>`.
+- **Schemes:** `crea:` is standard, secure and local; no scheme is fetch- or CORS-enabled and no answer carries CORS headers, so web pages cannot read Crea's pages. Crea's pages load at `crea://page/<n>`.
+- **Theme:** Linux reads the portal (`FreedesktopColorSchemeMonitor`), Windows and macOS Avalonia's platform settings; `MainViewModel.ApplyColorScheme` decides; web pages get it as `prefers-color-scheme` through DevTools emulation.
+- **CefGlue types stay in this project**; everything else talks to `IWebContentView`.
 - **Publish:** `CefRedist<Rid>TargetDir` points CEF's copy at `$(PublishDir)` while publishing.
 - `CREA_CEF_LOG=<file>` writes Chromium's log to that file.
 - Full rules and symptoms: `.claude/skills/cefglue-avalonia/SKILL.md`.
 
 ## Work Guidance
-- Keep CefGlue types inside this project.
+- Logic belongs in `Crea.Presentation` with tests; this project only draws and glues.
+- Run the app against a throwaway profile (`XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME` in the scratchpad), never the user's.
 
 ## Verification
-- The spike check in `.claude/skills/cefglue-avalonia/SKILL.md`: built and published `crea` both render the spike page, exit 0 on close and leave no cache folder.
+- `dotnet build src/Crea.App` with no warnings.
+- The run check in `.claude/skills/cefglue-avalonia/SKILL.md`: built and published `crea` start, show pages, quit with exit code 0 by Ctrl+Q, Alt+F4 in a page and the window's close button, and leave no cache folder.
 
 ## Child DOX Index
 None.

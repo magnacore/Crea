@@ -9,9 +9,9 @@ Application services above the systems, below the UI: the feed list, startup, up
 - `FeedUpdates` — startup update, automatic update tick, subtree updates, subscribing.
 - `ItemMerging` — stores what `SubscriptionUpdater.Updated` brought (merge runs in the background).
 - `ItemState` — read, flag, delete, mark all read, copies with the same guid.
-- `SearchFolders` (+ `SearchFolderSnapshot`) — membership stored with every item change, batched rebuild.
-- `ItemList`, `ItemHistory` — what the item view lists and the previous/next read item.
-- `ContentView` — which page the content pane shows (item, node, a web link), rendered in the background, stale pages dropped.
+- `SearchFolders` (+ `SearchFolderSnapshot`) — membership stored with every item change, batched rebuild, `SearchAsync` for the inline and advanced search (background scan, ids).
+- `ItemList`, `ItemHistory` — what the item view lists (a node, or a search result through `ShowSearchResult`) and the previous/next read item. `Unload` announces the cleared list (`AllItemsRemoved`); removing the selected item leaves a selection a view made meanwhile.
+- `ContentView` — which page the content pane shows (item, node, a web link), rendered in the background, stale pages dropped; `Refresh` renders the shown page again (theme change).
 - `NewsBins`, `ItemEnrichment` (+ `CommentsJson`) — copies, articles (`richContent`), comment feeds (`commentFeedJson`).
 - `CreaRuntime` (+ `CreaRuntimeOptions`) — builds and wires everything from `AppDirectories`; `StartUpdating`, `ApplySettings`, `SelectFromHistory`, `WhenIdleAsync`; disposing saves feed list and settings.
 - `Plugins/` — `PluginManager` (discovery, collectible load contexts, activation stages, `active-plugins`, auth and download brokers, Tools menu actions), `PluginContext` (one plugin's shielded, detachable view of Crea; `PluginSettings`), `PluginManifest`, `PluginLoadContext`.

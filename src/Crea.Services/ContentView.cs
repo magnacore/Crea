@@ -140,6 +140,23 @@ public sealed class ContentView
         Track(RenderNodeAsync(node, update: false));
     }
 
+    /// <summary>
+    /// Renders the shown item or node again as an update (<see cref="PageUpdated"/>), for a change
+    /// that is not the item's or node's own: the theme or the text direction.
+    /// </summary>
+    public void Refresh()
+    {
+        switch (Mode)
+        {
+            case ContentMode.Item when _items.Load(_currentItemId) is Item item:
+                Track(RenderItemAsync(item, update: true));
+                break;
+            case ContentMode.Node when _feedList.Find(_currentNodeId) is Node node:
+                Track(RenderNodeAsync(node, update: true));
+                break;
+        }
+    }
+
     /// <summary>Completes when every page asked for so far is delivered (tests).</summary>
     /// <returns>The task.</returns>
     public Task WhenIdleAsync()

@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-visible strings of the Avalonia window (menus, tooltips, dialogs). Translations go in AppStrings.<culture>.resx. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Crea</value>
+    <comment>Window title.</comment>
+  </data>
+  <data name="MenuSubscriptions" xml:space="preserve">
+    <value>_Subscriptions</value>
+  </data>
+  <data name="UpdateAll" xml:space="preserve">
+    <value>Update _All</value>
+  </data>
+  <data name="MarkAllAsRead" xml:space="preserve">
+    <value>Mark All As _Read</value>
+  </data>
+  <data name="NewSubscription" xml:space="preserve">
+    <value>_New Subscription...</value>
+  </data>
+  <data name="NewFolder" xml:space="preserve">
+    <value>New _Folder...</value>
+  </data>
+  <data name="NewSearchFolder" xml:space="preserve">
+    <value>New S_earch Folder...</value>
+  </data>
+  <data name="NewSource" xml:space="preserve">
+    <value>New _Source...</value>
+  </data>
+  <data name="NewNewsBin" xml:space="preserve">
+    <value>New _News Bin...</value>
+  </data>
+  <data name="ImportFeedList" xml:space="preserve">
+    <value>_Import Feed List...</value>
+  </data>
+  <data name="ExportFeedList" xml:space="preserve">
+    <value>_Export Feed List...</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>_Quit</value>
+  </data>
+  <data name="MenuTools" xml:space="preserve">
+    <value>_Tools</value>
+  </data>
+  <data name="DiscoverFeeds" xml:space="preserve">
+    <value>_Discover Feeds</value>
+  </data>
+  <data name="UpdateMonitor" xml:space="preserve">
+    <value>_Update Monitor</value>
+  </data>
+  <data name="Preferences" xml:space="preserve">
+    <value>_Preferences</value>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>_Help</value>
+  </data>
+  <data name="HelpContents" xml:space="preserve">
+    <value>_Contents</value>
+  </data>
+  <data name="HelpShortcuts" xml:space="preserve">
+    <value>_Shortcuts</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>_About</value>
+  </data>
+  <data name="PreviousItem" xml:space="preserve">
+    <value>Previous Item</value>
+    <comment>Header bar tooltip.</comment>
+  </data>
+  <data name="NextItem" xml:space="preserve">
+    <value>Next Item</value>
+    <comment>Header bar tooltip.</comment>
+  </data>
+  <data name="NextUnreadItem" xml:space="preserve">
+    <value>Next Unread Item</value>
+    <comment>Header bar tooltip.</comment>
+  </data>
+  <data name="MarkItemsRead" xml:space="preserve">
+    <value>Mark Items Read</value>
+    <comment>Header bar tooltip.</comment>
+  </data>
+  <data name="SearchAllFeeds" xml:space="preserve">
+    <value>Search All Feeds ...</value>
+    <comment>Header bar tooltip.</comment>
+  </data>
+  <data name="OpenMenu" xml:space="preserve">
+    <value>Open Menu</value>
+    <comment>Header bar tooltip.</comment>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>_Update</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="UpdateFolder" xml:space="preserve">
+    <value>_Update Folder</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>_New</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="NodeNewSubscription" xml:space="preserve">
+    <value>New _Subscription...</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="NodeNewFolder" xml:space="preserve">
+    <value>New _Folder...</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="NodeNewSearchFolder" xml:space="preserve">
+    <value>New S_earch Folder...</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="NodeNewSource" xml:space="preserve">
+    <value>New S_ource...</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="NodeNewNewsBin" xml:space="preserve">
+    <value>New _News Bin...</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="NodeMarkAllAsRead" xml:space="preserve">
+    <value>_Mark All As Read</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="ExportItems" xml:space="preserve">
+    <value>_Export Items To File</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="Rebuild" xml:space="preserve">
+    <value>_Rebuild</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>_Delete</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="Properties" xml:space="preserve">
+    <value>_Properties</value>
+    <comment>Feed list menu.</comment>
+  </data>
+  <data name="Rebuilding" xml:space="preserve">
+    <value>Rebuilding</value>
+    <comment>Shown under a search folder being rebuilt.</comment>
+  </data>
+  <data name="OpenInTab" xml:space="preserve">
+    <value>Open In _Tab</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="OpenInBrowser" xml:space="preserve">
+    <value>_Open In Browser</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="OpenInExternalBrowser" xml:space="preserve">
+    <value>Open In _External Browser</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="EmailTheAuthor" xml:space="preserve">
+    <value>Email The Author</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="CopyToNewsBin" xml:space="preserve">
+    <value>Copy to News Bin</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="CopyItemLocation" xml:space="preserve">
+    <value>Copy Item _Location</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="ToggleReadStatus" xml:space="preserve">
+    <value>Toggle _Read Status</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="ToggleItemFlag" xml:space="preserve">
+    <value>Toggle Item _Flag</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="RemoveItem" xml:space="preserve">
+    <value>R_emove Item</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="Sort" xml:space="preserve">
+    <value>_Sort</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="SortByDate" xml:space="preserve">
+    <value>By _Date</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="SortByTitle" xml:space="preserve">
+    <value>By _Title</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="SortByFeed" xml:space="preserve">
+    <value>By _Feed</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="SortByStatus" xml:space="preserve">
+    <value>By _Status</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="ReverseOrder" xml:space="preserve">
+    <value>_Reverse Order</value>
+    <comment>Item list menu.</comment>
+  </data>
+  <data name="Important" xml:space="preserve">
+    <value>important</value>
+    <comment>Wide view badge of flagged items.</comment>
+  </data>
+  <data name="OpenLinkInTab" xml:space="preserve">
+    <value>Open Link In _Tab</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="OpenLinkInBrowser" xml:space="preserve">
+    <value>Open Link In Browser</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="OpenLinkInExternalBrowser" xml:space="preserve">
+    <value>Open Link In External Browser</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="CopyLinkLocation" xml:space="preserve">
+    <value>_Copy Link Location</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="ViewImage" xml:space="preserve">
+    <value>_View Image</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="CopyImageLocation" xml:space="preserve">
+    <value>_Copy Image Location</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="SaveLinkAs" xml:space="preserve">
+    <value>S_ave Link As</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="SaveImageAs" xml:space="preserve">
+    <value>S_ave Image As</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="SubscribeLink" xml:space="preserve">
+    <value>_Subscribe...</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>_Copy</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="IncreaseTextSize" xml:space="preserve">
+    <value>_Increase Text Size</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="DecreaseTextSize" xml:space="preserve">
+    <value>_Decrease Text Size</value>
+    <comment>Web view menu.</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+    <comment>Browser tab tooltip.</comment>
+  </data>
+  <data name="Forward" xml:space="preserve">
+    <value>Forward</value>
+    <comment>Browser tab tooltip.</comment>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Reload</value>
+    <comment>Browser tab tooltip.</comment>
+  </data>
+  <data name="CloseTab" xml:space="preserve">
+    <value>Close tab</value>
+    <comment>Browser tab tooltip.</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>_Cancel</value>
+    <comment>Dialog button.</comment>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>_Close</value>
+    <comment>Dialog button.</comment>
+  </data>
+  <data name="DontAskAgain" xml:space="preserve">
+    <value>Do not ask again</value>
+    <comment>Confirmation check box.</comment>
+  </data>
+  <data name="ShortcutsTitle" xml:space="preserve">
+    <value>Keyboard Shortcuts</value>
+    <comment>Shortcuts window title.</comment>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>About Crea</value>
+    <comment>About window title.</comment>
+  </data>
+  <data name="AboutText" xml:space="preserve">
+    <value>Crea {0}
+
+A news aggregator for online news feeds, ported from Liferea.
+
+Licensed under the GNU General Public License, version 2 or later.</value>
+    <comment>{0} version.</comment>
+  </data>
+  <data name="NotYetAvailable" xml:space="preserve">
+    <value>This dialog is not available yet.</value>
+    <comment>Shown for dialogs a later version brings.</comment>
+  </data>
+  <data name="OpmlFiles" xml:space="preserve">
+    <value>OPML Files</value>
+    <comment>File picker filter.</comment>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>The feed list could not be imported: {0}</value>
+    <comment>{0} reason.</comment>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>The feed list could not be exported: {0}</value>
+    <comment>{0} reason.</comment>
+  </data>
+  <data name="FeedListLoadFailed" xml:space="preserve">
+    <value>The feed list could not be read, so Crea cannot start: {0}</value>
+    <comment>{0} reason.</comment>
+  </data>
+  <data name="LoadProblems" xml:space="preserve">
+    <value>Some of the feed list could not be read:
+{0}</value>
+    <comment>{0} problems, one per line.</comment>
+  </data>
+  <data name="ShortcutUpdateAll" xml:space="preserve">
+    <value>Update all subscriptions</value>
+  </data>
+  <data name="ShortcutQuit" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="ShortcutMarkAllRead" xml:space="preserve">
+    <value>Mark the selected feed or folder read</value>
+  </data>
+  <data name="ShortcutNextUnread" xml:space="preserve">
+    <value>Next unread item</value>
+  </data>
+  <data name="ShortcutPrevRead" xml:space="preserve">
+    <value>Previous read item</value>
+  </data>
+  <data name="ShortcutNextRead" xml:space="preserve">
+    <value>Next read item</value>
+  </data>
+  <data name="ShortcutToggleRead" xml:space="preserve">
+    <value>Toggle the item's read status</value>
+  </data>
+  <data name="ShortcutToggleFlag" xml:space="preserve">
+    <value>Toggle the item's flag</value>
+  </data>
+  <data name="ShortcutFullscreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="ShortcutZoomIn" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ShortcutZoomOut" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ShortcutZoomReset" xml:space="preserve">
+    <value>Reset zoom</value>
+  </data>
+  <data name="ShortcutSearch" xml:space="preserve">
+    <value>Search all feeds</value>
+  </data>
+  <data name="ShortcutHelp" xml:space="preserve">
+    <value>Help contents</value>
+  </data>
+  <data name="ShortcutShortcuts" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="ShortcutExternal" xml:space="preserve">
+    <value>Open the item in the external browser</value>
+  </data>
+  <data name="ShortcutCloseTab" xml:space="preserve">
+    <value>Close the tab</value>
+  </data>
+  <data name="ShortcutSkim" xml:space="preserve">
+    <value>Scroll the item, then go to the next unread item</value>
+  </data>
+  <data name="ShortcutLetterN" xml:space="preserve">
+    <value>Next unread item</value>
+  </data>
+  <data name="ShortcutLetterF" xml:space="preserve">
+    <value>Next item</value>
+  </data>
+  <data name="ShortcutLetterB" xml:space="preserve">
+    <value>Previous item</value>
+  </data>
+  <data name="ShortcutLetterU" xml:space="preserve">
+    <value>Previous feed</value>
+  </data>
+  <data name="ShortcutLetterD" xml:space="preserve">
+    <value>Next feed</value>
+  </data>
+  <data name="ShortcutDelete" xml:space="preserve">
+    <value>Remove the item, or delete the selected feed (Shift+Delete: without asking)</value>
+  </data>
+</root>

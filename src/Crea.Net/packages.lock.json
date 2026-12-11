@@ -44,13 +44,22 @@
         }
       },
       "crea.platform": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "Tmds.DBus.Protocol": "[0.21.3, )"
+        }
       },
       "AngleSharp": {
         "type": "CentralTransitive",
         "requested": "[1.11.1, )",
         "resolved": "1.11.1",
         "contentHash": "BskcFc5NYE33WUoUQyL3xOimeaWRlkV7pSdEfgVal20l9qoS/L1dwDBxug9nGVzWk7FF68HPtHWD6XgjrK1x3w=="
+      },
+      "Tmds.DBus.Protocol": {
+        "type": "CentralTransitive",
+        "requested": "[0.21.3, )",
+        "resolved": "0.21.3",
+        "contentHash": "hDwB8WsQoyALQKqIbwzS68UKdlnafDm4T/DkO/JrA/YIneP/rKv96SxYPVXeh3FP4i/SXfShrYftKLtciJAIlw=="
       }
     }
   }

@@ -5,16 +5,17 @@ Operating system integration behind small types, so the rest of Crea never assum
 
 ## Ownership
 - `AppDirectories` — configuration, data and cache folders per OS and the files in them (`feedlist.opml`, `settings.json`, `crea.db`, `favicons/`); created user-only on Unix.
+- `ColorScheme.cs` (`OsColorScheme`, `IColorSchemeMonitor`, `PortalColorScheme`) and `FreedesktopColorSchemeMonitor` — the OS light/dark preference; on Linux the XDG portal's `org.freedesktop.appearance color-scheme` (0 none, 1 dark, 2 light), read once and followed through `SettingChanged`; failures leave `Unknown`.
 - `ShellCommand` — runs a feed command or filter through `/bin/sh -c` (Unix) or `cmd.exe /d /s /c` (Windows) with input, output capture, a timeout that kills the process tree, and tolerance for commands that ignore their input.
 
 ## Local Contracts
 - Linux follows the XDG base directory spec (absolute `XDG_*_HOME` only, else `~/.config`, `~/.local/share`, `~/.cache`) with folder `crea`; Windows uses Roaming AppData for configuration and Local AppData for data and cache (`Crea`); macOS uses `~/Library/Application Support/Crea` and `~/Library/Caches/Crea`.
 - Every OS decision takes the OS kind, home folder and environment as inputs (`AppDirectories.Resolve`) so it is testable on any machine; `ForCurrentUser` only supplies the real values.
-- No dependency on other Crea projects.
+- No dependency on other Crea projects. Linux D-Bus goes through `Tmds.DBus.Protocol` at the version Avalonia ships.
 - Only the user's own subscriptions reach `ShellCommand` (commands come from the trusted feed list, never from feed content); callers decide that, see `Crea.Net`.
 
 ## Work Guidance
-- Notifications, credentials, tray, single instance and D-Bus join here in the platform phase, each behind an interface with per-OS implementations.
+- Notifications, credentials, tray, single instance and the feed reader D-Bus interface join here in the platform phase, each behind an interface with per-OS implementations. Windows and macOS colour schemes come from Avalonia's platform settings in `Crea.App` (both systems always state light or dark).
 
 ## Verification
 - `dotnet test --project tests/Crea.Platform.Tests`.

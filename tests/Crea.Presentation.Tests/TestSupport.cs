@@ -1,0 +1,289 @@
+using System.Globalization;
+using Crea.Core.Model;
+using Crea.Core.Threading;
+using Crea.Net;
+using Crea.Platform;
+using Crea.Services;
+
+namespace Crea.Presentation.Tests;
+
+/// <summary>A clock whose time and timers move only when told to.</summary>
+internal sealed class TestClock : TimeProvider
+{
+    private readonly List<TestTimer> _timers = [];
+    private DateTimeOffset _now = new(2026, 12, 11, 9, 0, 0, TimeSpan.Zero);
+
+    public override DateTimeOffset GetUtcNow() => _now;
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        TestTimer timer = new(this, callback, state);
+        lock (_timers)
+        {
+            _timers.Add(timer);
+        }
+
+        timer.Change(dueTime, period);
+        return timer;
+    }
+
+    /// <summary>Moves time forward, firing every timer that falls due on the way, in order.</summary>
+    public void Advance(TimeSpan by)
+    {
+        DateTimeOffset end = _now + by;
+        while (true)
+        {
+            TestTimer? next;
+            lock (_timers)
+            {
+                next = _timers.Where(timer => timer.Due is DateTimeOffset due && due <= end).OrderBy(static timer => timer.Due).FirstOrDefault();
+            }
+
+            if (next is null)
+            {
+                break;
+            }
+
+            _now = next.Due!.Value;
+            next.Fire();
+        }
+
+        _now = end;
+    }
+
+    private void Remove(TestTimer timer)
+    {
+        lock (_timers)
+        {
+            _timers.Remove(timer);
+        }
+    }
+
+    private sealed class TestTimer(TestClock clock, TimerCallback callback, object? state) : ITimer
+    {
+        private TimeSpan _period = Timeout.InfiniteTimeSpan;
+
+        public DateTimeOffset? Due { get; private set; }
+
+        public bool Change(TimeSpan dueTime, TimeSpan period)
+        {
+            Due = dueTime == Timeout.InfiniteTimeSpan ? null : clock.GetUtcNow() + dueTime;
+            _period = period;
+            return true;
+        }
+
+        public void Fire()
+        {
+            Due = _period == Timeout.InfiniteTimeSpan || _period == TimeSpan.Zero ? null : Due + _period;
+            callback(state);
+        }
+
+        public void Dispose()
+        {
+            Due = null;
+            clock.Remove(this);
+        }
+
+        public ValueTask DisposeAsync()
+        {
+            Dispose();
+            return ValueTask.CompletedTask;
+        }
+    }
+}
+
+/// <summary>Runs model work one piece at a time, like a UI thread, whichever thread asks.</summary>
+internal sealed class SerialDispatcher : IModelDispatcher
+{
+    private readonly Lock _gate = new();
+
+    public Task InvokeAsync(Action action)
+    {
+        lock (_gate)
+        {
+            action();
+        }
+
+        return Task.CompletedTask;
+    }
+}
+
+/// <summary>A fetcher that serves nothing (every address is 404), records what was asked and can hold requests.</summary>
+internal sealed class NoFetcher : IUpdateFetcher
+{
+    private readonly List<string> _requested = [];
+
+    /// <summary>Bodies served with status 200, by address.</summary>
+    public Dictionary<string, byte[]> Bodies { get; } = [];
+
+    /// <summary>HTTP statuses to answer instead of 404, by address.</summary>
+    public Dictionary<string, int> Statuses { get; } = [];
+
+    /// <summary>While set and not completed, requests wait for it.</summary>
+    public TaskCompletionSource? Gate { get; set; }
+
+    public IReadOnlyList<string> Requested
+    {
+        get
+        {
+            lock (_requested)
+            {
+                return [.. _requested];
+            }
+        }
+    }
+
+    public async Task<UpdateResult> FetchAsync(UpdateRequest request, CancellationToken cancellationToken)
+    {
+        lock (_requested)
+        {
+            _requested.Add(request.Source);
+        }
+
+        if (Gate is TaskCompletionSource gate)
+        {
+            await gate.Task.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        if (Bodies.TryGetValue(request.Source, out byte[]? body))
+        {
+            return new UpdateResult { Source = request.Source, HttpStatus = 200, Data = body };
+        }
+
+        return new UpdateResult { Source = request.Source, HttpStatus = Statuses.GetValueOrDefault(request.Source, 404), Data = [] };
+    }
+}
+
+/// <summary>Records what the view models asked of the window layer.</summary>
+internal sealed class FakeUi : IUiServices
+{
+    public bool ConfirmAnswer { get; set; } = true;
+
+    public bool DontAskAgainAnswer { get; set; }
+
+    public List<string> Confirmations { get; } = [];
+
+    public List<ConfirmRequest> Requests { get; } = [];
+
+    public List<(DialogKind Kind, Node? Node)> Dialogs { get; } = [];
+
+    public List<string> Opened { get; } = [];
+
+    public List<string> Copied { get; } = [];
+
+    public int FullscreenToggles { get; private set; }
+
+    public int Quits { get; private set; }
+
+    public Task<ConfirmResult> ConfirmAsync(ConfirmRequest request)
+    {
+        Requests.Add(request);
+        Confirmations.Add(request.Message);
+        return Task.FromResult(new ConfirmResult(ConfirmAnswer, request.OfferDontAskAgain && DontAskAgainAnswer));
+    }
+
+    public void ShowDialog(DialogKind kind, Node? node = null) => Dialogs.Add((kind, node));
+
+    public void OpenExternally(string url) => Opened.Add(url);
+
+    public void CopyToClipboard(string text) => Copied.Add(text);
+
+    public void ToggleFullscreen() => FullscreenToggles++;
+
+    public void Quit() => Quits++;
+}
+
+/// <summary>An item view that scrolls a set number of pages before reaching the end.</summary>
+internal sealed class FakeHeadlinesView(int pages) : IHeadlinesView
+{
+    public int Scrolls { get; private set; }
+
+    public Task<bool> ScrollPageAsync()
+    {
+        Scrolls++;
+        return Task.FromResult(Scrolls <= pages);
+    }
+}
+
+/// <summary>
+/// A started runtime over a small feed list: folder "Folder" (expanded) with feeds "A" and "B", then
+/// feed "C" at the top level. Nothing is fetched; items are stored directly.
+/// </summary>
+internal sealed class Shell : IAsyncDisposable
+{
+    public static readonly DateTimeOffset Day = new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
+
+    private readonly string _home = Directory.CreateTempSubdirectory("crea-presentation-").FullName;
+
+    public Shell()
+    {
+        AppDirectories directories = new(Path.Combine(_home, "config"), Path.Combine(_home, "data"), Path.Combine(_home, "cache"));
+        Directory.CreateDirectory(directories.Config);
+        File.WriteAllText(directories.FeedListFile, """
+            <?xml version="1.0"?>
+            <opml version="1.0"><head><title>Test</title></head><body>
+              <outline title="Folder" text="Folder" type="folder" id="folder" expanded="true">
+                <outline title="A" text="A" type="rss" id="feed-a" xmlUrl="https://a.example/feed" htmlUrl="https://a.example/"/>
+                <outline title="B" text="B" type="rss" id="feed-b" xmlUrl="https://b.example/feed" htmlUrl="https://b.example/"/>
+              </outline>
+              <outline title="C" text="C" type="rss" id="feed-c" xmlUrl="https://c.example/feed" htmlUrl="https://c.example/"/>
+            </body></opml>
+            """);
+        Runtime = CreaRuntime.Start(directories, new SerialDispatcher(), CultureInfo.GetCultureInfo("en-US"), new CreaRuntimeOptions
+        {
+            Time = Clock,
+            Fetcher = Fetcher,
+            Network = Network,
+            Environment = static _ => null,
+            PluginDirectories = [],
+            DisablePlugins = true,
+        });
+    }
+
+    public TestClock Clock { get; } = new();
+
+    public NoFetcher Fetcher { get; } = new();
+
+    public NetworkMonitor Network { get; } = new(watchSystem: false);
+
+    public CreaRuntime Runtime { get; }
+
+    public Node Folder => Runtime.FeedList.Find("folder")!;
+
+    public Node A => Runtime.FeedList.Find("feed-a")!;
+
+    public Node B => Runtime.FeedList.Find("feed-b")!;
+
+    public Node C => Runtime.FeedList.Find("feed-c")!;
+
+    /// <summary>Stores an item in a feed, as a merge would, and recounts.</summary>
+    public Item AddItem(Node feed, string guid, int day = 0, bool read = false, bool flagged = false, string? title = null, string? link = null, string? author = null)
+    {
+        Item item = new() { Title = title ?? "Title " + guid, SourceId = guid, HasValidGuid = true, IsRead = read, IsFlagged = flagged, NodeId = feed.Id, ParentNodeId = feed.Id };
+        item.SetDescription("Body " + guid);
+        item.SetTime(Day.AddDays(day));
+        if (link is not null)
+        {
+            item.Link = link;
+        }
+
+        if (author is not null)
+        {
+            item.Metadata.Set("author", author);
+        }
+
+        Runtime.Items.Save(item, Runtime.SearchFolders.MembershipOf(item));
+        Runtime.FeedList.RecountAll();
+        Runtime.FeedList.FlushRecounts();
+        return item;
+    }
+
+    public MainViewModel CreateMain(FakeUi ui, OperatingSystemKind os = OperatingSystemKind.Linux) => new(Runtime, ui, os, Clock);
+
+    public async ValueTask DisposeAsync()
+    {
+        await Runtime.DisposeAsync();
+        Network.Dispose();
+        Directory.Delete(_home, recursive: true);
+    }
+}

@@ -189,6 +189,31 @@ public sealed class PagesTests
     }
 
     [Fact]
+    public void EveryUpdateMonitorStateIsStyled()
+    {
+        UpdateMonitorData data = new(
+            [
+                new MonitoredSubscription("1", "Fresh", "s", 600, 10, true, false, false),
+                new MonitoredSubscription("2", "Refrain", "s", 600, 10, false, false, false),
+                new MonitoredSubscription("3", "Old", "s", 600, 900, true, false, false),
+                new MonitoredSubscription("4", "Busy", "s", 600, 10, true, true, false),
+                new MonitoredSubscription("5", "Broken", "s", 600, 10, true, false, true),
+            ],
+            [],
+            new UpdateQueueSnapshot([], []));
+        IHtmlDocument document = Parse(UpdateMonitorPage.Render(data, Light));
+        string kind = document.Body!.GetAttribute("data-kind")!;
+        string css = Encoding.UTF8.GetString(new RenderingAssets(Path.GetTempPath()).Get("/css/crea.css")!.Data);
+        string[] classes = [.. document.QuerySelectorAll("#update_monitor_feeds span, #update_monitor_legend span").SelectMany(static span => span.ClassList).Distinct()];
+
+        Assert.Equal(["update_monitor_feed", "update_monitor_status", "ok", "refrain_from_update", "warn", "updating", "bad"], classes);
+        foreach (string name in classes)
+        {
+            Assert.Matches($@"body\[data-kind=""{kind}""\] [^{{,]*\.{name}\b", css);
+        }
+    }
+
+    [Fact]
     public void TheUpdateMonitorListsAccountsAndTheirFeeds()
     {
         UpdateMonitorData data = new(

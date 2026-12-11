@@ -77,6 +77,61 @@ public sealed class ItemListTests : IDisposable
     }
 
     [Fact]
+    public void RemovingTheSelectedItemKeepsTheSelectionAViewMovedOnTo()
+    {
+        Node feed = _h.AddFeed("Feed");
+        Item a = _h.AddItem(feed, "a");
+        Item b = _h.AddItem(feed, "b");
+        _h.FeedList.Selected = feed;
+        _list.Select(a);
+        _list.ItemRemoved += (_, id) =>
+        {
+            if (id == a.Id)
+            {
+                _list.Select(_h.Items.Load(b.Id));
+            }
+        };
+        _events.Clear();
+
+        _h.ItemState.Remove(_h.Items.Load(a.Id)!);
+
+        Assert.Equal(b.Id, _list.SelectedId);
+        Assert.Equal("*b", _events.Last(static entry => entry.StartsWith('*')));
+    }
+
+    [Fact]
+    public void RemovingTheSelectedItemUnselectsWhenNothingElseIsSelected()
+    {
+        Node feed = _h.AddFeed("Feed");
+        Item a = _h.AddItem(feed, "a");
+        _h.FeedList.Selected = feed;
+        _list.Select(a);
+        _events.Clear();
+
+        _h.ItemState.Remove(_h.Items.Load(a.Id)!);
+
+        Assert.Equal(0, _list.SelectedId);
+        Assert.Equal(["-" + a.Id, "*none"], _events);
+    }
+
+    [Fact]
+    public void UnloadingClearsTheViewOnce()
+    {
+        Node feed = _h.AddFeed("Feed");
+        _h.AddItem(feed, "a");
+        _h.FeedList.Selected = feed;
+        int cleared = 0;
+        _list.AllItemsRemoved += (_, _) => cleared++;
+
+        _h.FeedList.Selected = null;
+        Assert.Equal(1, cleared);
+        Assert.Null(_list.DisplayedNode);
+
+        _list.Unload(); // nothing shown: nothing to clear
+        Assert.Equal(1, cleared);
+    }
+
+    [Fact]
     public void AnItemWithAGuidAlreadyListedIsNotListedTwice()
     {
         Node folder = _h.AddFolder("Folder");
