@@ -31,8 +31,8 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] HTML5 and ld+json feeds, gopher menus
 - [x] Feed and blogroll auto-discovery — `parse_html`, `parse_rss`, `parse_atom`, enclosure-discovery cases ported
 - [x] Mutation controls for every rule (26)
-- Must be wired in phase 5 (update pipeline), or they feed nothing: apply `FeedParseResult` to the subscription — title, metadata, `FeedTime`, `Ttl`/`SynPeriod`/`SynFrequency` into `UpdateState`, follow `DiscoveredFeedUrl` (set source, update again), store `AutoDiscoveryTries`, `ForceHtml5Extract`, `IsValidXml` (blocks updates to existing items in the merge), `Error` → fetch error flags.
-- Later phases: liferea's expected item/node JSON for these test cases (phase 8); favicon discovery from `html.c` and the gopher network fetch (phase 5); comment feeds and HTML5 enrichment (phase 6).
+- Wired in phase 5 by `SubscriptionUpdater`: title, metadata, ttl/syn, `DiscoveredFeedUrl`, `AutoDiscoveryTries`, `ForceHtml5Extract`, `Error`. Still owed by phase 6 (merge): `Items`, `IsValidXml` (blocks updates to existing items), `FeedTime`.
+- Later phases: liferea's expected item/node JSON for these test cases (phase 8); comment feeds and HTML5 enrichment (phase 6).
 
 ## Phase 3 — OPML (`Crea.Opml`)
 - [x] Import (trusted and untrusted rules, `|command` neutralising, type inference, search folders with rules, news bins, node sources)
@@ -50,17 +50,22 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Per-OS data/config/cache folders (`AppDirectories`)
 - [x] Mutation controls (23)
 - Owed by phase 6 (feed list service): open `CreaDatabase` at `AppDirectories.DatabaseFile` on startup; after loading the feed list call `FeedListRepository.LoadSubscription` for each subscription, `SaveNode` for each node (liferea's db_node_update after import) and `RemoveNodesNotIn(root)`; compute search folder membership for `ItemRepository.Save`/`SaveState`; recount with `Count`/`CountUnread`; load and save `CreaSettings` via `SettingsStore` at `AppDirectories.SettingsFile`.
-- Owed by phase 5: write `UpdateState` fields, `Subscription.IsDiscontinued` (HTTP 410) and `Node.IsAvailable`, then `SaveSubscription`.
 - Owed by phase 13: default `active-plugins` to Crea's keyring plugin id.
 
 ## Phase 5 — Update pipeline (`Crea.Net`)
-- [ ] Request/result/job model, flow jobs, priority, cancel by owner
-- [ ] Channels-based queue with `max-update-threads` parallelism
-- [ ] HTTP: conditional GET, `A-IM: feed`, Cache-Control, 429 back-off, redirects, 401/410, proxy/no-proxy, cookies, UA and env overrides
-- [ ] Local file and command sources, filters (XSLT and command), timeouts
-- [ ] Effective update interval and gating — port `subscription` cases
-- [ ] Favicon discovery and download — port `favicon` cases
-- [ ] Network online/offline monitor
+- [x] Request/result model; async `UpdateQueue` (liferea's flow jobs become `Task<UpdateResult>`): two priority lanes of `max-update-threads` workers on `System.Threading.Channels`, cancel by owner, "Updating (n / m)" progress with the 30 s hang reset
+- [x] HTTP: conditional GET, `A-IM: feed`, Cache-Control/Age, 429 back-off per host, manual redirects (permanent chain, 303, credentials and cookies kept on the host), Basic auth, proxy/no-proxy, session cookie file, UA and `CREA_UA*` overrides, DNT and Sec-GPC, size cap
+- [x] Local file, `|command` and gopher sources; XSLT and command filters; timeouts (`Crea.Platform.ShellCommand`); `FeedText` byte decoding
+- [x] Update policy (`UpdatePolicy`): can-be-updated, effective interval, cache age, minimum interval — liferea's `subscription` cases ported
+- [x] `SubscriptionUpdater`: request from subscription state, background parse, apply on the model thread (redirects, 304, errors, 401, 410, parse result, server state, discovered feeds), monthly favicon
+- [x] Favicons (`FaviconCandidates`, `FaviconUpdater`, `FaviconStore` via SkiaSharp) and blogroll download — liferea's `favicon` cases ported
+- [x] Network online/offline monitor (`NetworkMonitor`)
+- [x] Mutation controls (102)
+- Owed by phase 6 (composition and feed list): build `SourceFetcher` (with `HttpFetcher`, `CookieFile.Load` of the session cookie file, `UserAgent.Create`, `CommandFetcher.Timeout`), `UpdateQueue` (`max-update-threads`), `SubscriptionUpdater`, `FaviconUpdater` (`FaviconStore` at `AppDirectories.FaviconDirectory`) and `NetworkMonitor`; keep `NetworkPreferences` and `UpdatePreferences` in sync with `CreaSettings` (`do-not-track`, `do-not-sell`, `proxy-detect-mode`, `default-update-interval`); run the periodic `AutoUpdateAsync` pass and the startup update; on `SubscriptionUpdater.Updated` merge `Parse.Items` (`IsValidXml`, `MarkAsRead`), then `SaveSubscription`/`SaveNode` and count new items (also on errors, as liferea); on `FaviconUpdater.BlogrollUpdated` save the subscription; on node removal call `SubscriptionUpdater.Cancel`, `UpdateQueue.CancelByOwner(node)` and `FaviconStore.Remove`.
+- Owed by phase 9 (UI shell): an `IModelDispatcher` on Avalonia's dispatcher; `UpdateQueue.ProgressChanged` → "Updating (n / m)"; `SubscriptionUpdater.Notification` → toasts; `FaviconUpdater.IconChanged` → reload the icon; "Work Offline" → `NetworkMonitor.SetOnline`; liferea's offline message for a manual update (`node_actions.c`).
+- Owed by phase 10: `SubscriptionUpdater.AuthRequired` → authentication dialog, then update with the new credentials.
+- Owed by phase 11: node-source login gating in `UpdatePolicy.CheckCanBeUpdated` and the retry-login path of `subscription_update` (liferea's `node-source-update-*` cases).
+- Owed by phase 12: D-Bus `SetOnline`; NetworkManager state and `intranet-connectivity` behind `Crea.Platform` on Linux.
 
 ## Phase 6 — Feed list and item state (`Crea.Core`)
 - [ ] Feed list service: events, debounced save, batched recount, startup sequence

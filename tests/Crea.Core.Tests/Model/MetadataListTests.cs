@@ -122,4 +122,23 @@ public sealed class MetadataListTests
     {
         Assert.Equal(expected, MetadataRegistry.Default.GetType(key));
     }
+
+    [Fact]
+    public void ReplaceAll_TakesTheOtherListsKeysAndValuesOnly()
+    {
+        MetadataList list = new();
+        list.Set("homepage", "https://old.example/");
+        list.Set("description", "gone");
+        MetadataList parsed = new();
+        parsed.Set("homepage", "https://new.example/");
+        parsed.Append("category", "a");
+        parsed.Append("category", "b");
+
+        list.ReplaceAll(parsed);
+        parsed.Set("homepage", "https://changed-later.example/");
+
+        Assert.Equal([("homepage", "https://new.example/"), ("category", "a"), ("category", "b")], list.Entries);
+        list.ReplaceAll(list);
+        Assert.Equal(3, list.Entries.Count);
+    }
 }

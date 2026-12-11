@@ -67,6 +67,58 @@ public sealed class UpdateState
 
     /// <summary>The feed's RSS ttl, in minutes.</summary>
     public int Ttl { get; set; }
+
+    /// <summary>
+    /// The shortest update interval the feed or server allows, in minutes, or -1 when none is
+    /// known (liferea's update_state_get_min_interval): the largest of the Cache-Control max-age,
+    /// the RSS ttl and the syndication interval. The syndication interval is the period divided by
+    /// the frequency (updateFrequency counts updates per updatePeriod); liferea multiplied them,
+    /// see docs/divergences.md.
+    /// </summary>
+    public int MinIntervalMinutes
+    {
+        get
+        {
+            int interval = -1;
+            if (MaxAgeMinutes > 0)
+            {
+                interval = MaxAgeMinutes;
+            }
+
+            if (Ttl > 0 && Ttl > interval)
+            {
+                interval = Ttl;
+            }
+
+            int syndication = SynFrequency > 0 && SynPeriod > 0 ? SynPeriod / SynFrequency : 0;
+            if (syndication > 0 && syndication > interval)
+            {
+                interval = syndication;
+            }
+
+            return interval;
+        }
+    }
+}
+
+/// <summary>Why the last update of a subscription failed (liferea's fetchError).</summary>
+[Flags]
+public enum FetchError
+{
+    /// <summary>The last update succeeded.</summary>
+    None = 0,
+
+    /// <summary>The server asked for credentials (HTTP 401).</summary>
+    Auth = 1 << 0,
+
+    /// <summary>The download failed: network, HTTP error, filter or command failure.</summary>
+    Net = 1 << 1,
+
+    /// <summary>An HTML page without a discoverable feed.</summary>
+    Discover = 1 << 2,
+
+    /// <summary>The data could not be parsed as a feed (liferea's FETCH_ERROR_XML).</summary>
+    Parse = 1 << 3,
 }
 
 /// <summary>
@@ -161,6 +213,27 @@ public sealed class Subscription
 
     /// <summary>Whether the node is shown in the reduced feed list (kept for liferea feed list round trips).</summary>
     public bool AlwaysShowInReducedMode { get; set; }
+
+    /// <summary>Why the last update failed; <see cref="FetchError.None"/> after a successful one.</summary>
+    public FetchError Error { get; set; }
+
+    /// <summary>The HTTP status of the last download (0 when no server answered).</summary>
+    public int HttpErrorCode { get; set; }
+
+    /// <summary>The description of <see cref="HttpErrorCode"/> when it is not a success status, else null.</summary>
+    public string? HttpError { get; set; }
+
+    /// <summary>Why the last download failed (network, command), or null.</summary>
+    public string? UpdateError { get; set; }
+
+    /// <summary>What the filter command reported when it failed, or null.</summary>
+    public string? FilterError { get; set; }
+
+    /// <summary>Problems the last parse reported (liferea's parseErrors); empty when it parsed cleanly.</summary>
+    public IReadOnlyList<string> ParseErrors { get; set; } = [];
+
+    /// <summary>How many feed links found on HTML pages were followed in a row (auto-discovery).</summary>
+    public int AutoDiscoveryTries { get; set; }
 
     /// <summary>The feed's homepage (metadata key <c>homepage</c>).</summary>
     public string? Homepage => Metadata.Get("homepage");

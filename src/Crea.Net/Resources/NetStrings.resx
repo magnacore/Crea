@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-visible strings of Crea.Net. Translations go in NetStrings.<culture>.resx. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="InvalidSourceUri" xml:space="preserve">
+    <value>The source URI is invalid!</value>
+    <comment>Update error for a subscription whose URL cannot be requested.</comment>
+  </data>
+  <data name="UnhandledSource" xml:space="preserve">
+    <value>Unhandled source type "{0}"!</value>
+    <comment>Update error for a source that is no URL, file or command.</comment>
+  </data>
+  <data name="CommandRefused" xml:space="preserve">
+    <value>Refusing to run local command from unexpected source!</value>
+    <comment>Update error when a command source is not allowed.</comment>
+  </data>
+  <data name="CommandNotStarted" xml:space="preserve">
+    <value>Error: Could not open pipe "{0}"</value>
+    <comment>Update or filter error when a command cannot be started.</comment>
+  </data>
+  <data name="FileMissing" xml:space="preserve">
+    <value>Error: There is no file "{0}"</value>
+    <comment>Update error for a missing local feed file.</comment>
+  </data>
+  <data name="FileUnreadable" xml:space="preserve">
+    <value>Error: Could not open file "{0}"</value>
+    <comment>Update error for an unreadable or empty local feed file.</comment>
+  </data>
+  <data name="FilterExited" xml:space="preserve">
+    <value>{0} exited with status {1}</value>
+    <comment>Filter error: the filter command failed.</comment>
+  </data>
+  <data name="FilterXsltFailed" xml:space="preserve">
+    <value>Applying the stylesheet "{0}" failed: {1}</value>
+    <comment>Filter error: an XSLT filter could not be applied.</comment>
+  </data>
+  <data name="RateLimited" xml:space="preserve">
+    <value>The server '{0}' is currently rate-limiting requests, Crea will not make new requests for {1} minute(s).</value>
+    <comment>Update error while a server is rate-limiting.</comment>
+  </data>
+  <data name="TooManyRedirects" xml:space="preserve">
+    <value>Too many redirects.</value>
+    <comment>Update error when redirects loop.</comment>
+  </data>
+  <data name="ResponseTooLarge" xml:space="preserve">
+    <value>The download is larger than {0} MB and was refused.</value>
+    <comment>Update error for an oversized download.</comment>
+  </data>
+  <data name="GopherFailed" xml:space="preserve">
+    <value>Gopher request failed: {0}</value>
+    <comment>Update error for a failed gopher fetch.</comment>
+  </data>
+  <data name="Status0" xml:space="preserve">
+    <value>The update request was cancelled</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status301" xml:space="preserve">
+    <value>The resource moved permanently to a new location</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status401" xml:space="preserve">
+    <value>You are unauthorized to download this feed. Please update your username and password in the feed properties dialog box</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status402" xml:space="preserve">
+    <value>Payment required</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status403" xml:space="preserve">
+    <value>You're not allowed to access this resource</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status404" xml:space="preserve">
+    <value>Resource Not Found</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status405" xml:space="preserve">
+    <value>Method Not Allowed</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status406" xml:space="preserve">
+    <value>Not Acceptable</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status407" xml:space="preserve">
+    <value>Proxy authentication required</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status408" xml:space="preserve">
+    <value>Request timed out</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status410" xml:space="preserve">
+    <value>The webserver indicates this feed is discontinued. It's no longer available. Crea won't update it anymore but you can still access the cached headlines.</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status429" xml:space="preserve">
+    <value>Too many requests. Crea has to wait a while before trying again.</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status500" xml:space="preserve">
+    <value>Internal Server Error</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status501" xml:space="preserve">
+    <value>Not Implemented</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status502" xml:space="preserve">
+    <value>Bad Gateway</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status503" xml:space="preserve">
+    <value>Service Unavailable</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status504" xml:space="preserve">
+    <value>Gateway Timeout</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="Status505" xml:space="preserve">
+    <value>HTTP Version Not Supported</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="StatusUnknown" xml:space="preserve">
+    <value>An unknown networking error happened!</value>
+    <comment>Explanation of a failed download (liferea's network_strerror).</comment>
+  </data>
+  <data name="AlreadyUpdating" xml:space="preserve">
+    <value>Subscription "{0}" is already being updated!</value>
+    <comment>Notification when the user updates a subscription that is updating.</comment>
+  </data>
+  <data name="WasDiscontinued" xml:space="preserve">
+    <value>The subscription "{0}" was discontinued. Crea won't update it anymore!</value>
+    <comment>Notification when the user updates a discontinued subscription.</comment>
+  </data>
+  <data name="InvalidSubscriptionSource" xml:space="preserve">
+    <value>The subscription "{0}" has an invalid source URI!</value>
+    <comment>Notification when the user updates a subscription whose source is not a URI.</comment>
+  </data>
+  <data name="UrlChangedPermanently" xml:space="preserve">
+    <value>The URL of "{0}" has changed permanently and was updated</value>
+    <comment>Notification after a permanent redirect changed the subscription source.</comment>
+  </data>
+  <data name="NotChanged" xml:space="preserve">
+    <value>"{0}" has not changed since last update</value>
+    <comment>Notification after an HTTP 304 answer.</comment>
+  </data>
+  <data name="Discontinued" xml:space="preserve">
+    <value>"{0}" is discontinued. Crea won't update it anymore!</value>
+    <comment>Notification after an HTTP 410 answer.</comment>
+  </data>
+</root>

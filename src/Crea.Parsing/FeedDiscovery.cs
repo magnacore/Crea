@@ -19,6 +19,23 @@ public static partial class FeedDiscovery
     private static readonly string[] FeedTypeMarkers = ["text/xml", "rss+xml", "rdf+xml", "atom+xml"];
 
     /// <summary>
+    /// liferea's favicon XPath expressions in preference order (html.c): icons with guaranteed
+    /// large sizes first, then probably large ones, the plain favicon last. The second value says
+    /// whether the URL is in "content" (meta) rather than "href" (link).
+    /// </summary>
+    private static readonly (string XPath, bool FromContent)[] FaviconQueries =
+    [
+        ("/html/head/link[@rel='icon' or @rel='shortcut icon'][@sizes='192x192' or @sizes='144x144' or @sizes='128x128']", false),
+        ("/html/head/link[@rel='apple-touch-icon' or @rel='apple-touch-icon-precomposed'][@sizes='180x180' or @sizes='152x152' or @sizes='144x144' or @sizes='120x120']", false),
+        ("/html/head/meta[@name='msapplication-TileImage']", true),
+        ("/html/head/link[@rel='mask-icon']", false),
+        ("/html/head/link[@rel='apple-touch-icon' or @rel='apple-touch-icon-precomposed'][not(@sizes)]", false),
+        ("/html/head/link[@rel='icon' or @rel='shortcut icon'][@sizes]", false),
+        ("/html/head/link[@rel='apple-touch-icon' or @rel='apple-touch-icon-precomposed'][@sizes]", false),
+        ("/html/head/link[@rel='icon' or @rel='shortcut icon' or @rel='SHORTCUT ICON'][not(@sizes)]", false),
+    ];
+
+    /// <summary>
     /// The feed links a page announces, made absolute against its &lt;base&gt; or
     /// <paramref name="defaultBaseUrl"/>. Only http(s) and root-relative results are kept, so a
     /// page can never announce a '|' command (or another scheme) as its feed.
@@ -59,6 +76,40 @@ public static partial class FeedDiscovery
         }
 
         return valid;
+    }
+
+    /// <summary>
+    /// The icons a page declares, best first (liferea's html_discover_favicon), made absolute against
+    /// its &lt;base&gt; or <paramref name="defaultBaseUrl"/>. Duplicates are dropped.
+    /// </summary>
+    /// <param name="html">The page.</param>
+    /// <param name="defaultBaseUrl">The page's own URL.</param>
+    /// <returns>The icon URLs.</returns>
+    public static IReadOnlyList<string> FindFavicons(string html, string? defaultBaseUrl)
+    {
+        ArgumentNullException.ThrowIfNull(html);
+        XDocument document = HtmlDocumentParser.Parse(html);
+        string? baseUrl = document.XPathSelectElement("/html/head/base")?.Attribute("href")?.Value
+            ?? FindTagHrefDirty(html, "base")
+            ?? defaultBaseUrl;
+
+        List<string> icons = [];
+        foreach ((string xpath, bool fromContent) in FaviconQueries)
+        {
+            foreach (XElement element in ((IEnumerable)document.XPathEvaluate(xpath)).OfType<XElement>())
+            {
+                if (element.Attribute(fromContent ? "content" : "href")?.Value is string value)
+                {
+                    string absolute = UriText.BuildUrl(value, baseUrl);
+                    if (!icons.Contains(absolute, StringComparer.Ordinal))
+                    {
+                        icons.Add(absolute);
+                    }
+                }
+            }
+        }
+
+        return icons;
     }
 
     /// <summary>The page's blogroll OPML link (<c>&lt;link rel="blogroll" href=...&gt;</c>), made absolute.</summary>
