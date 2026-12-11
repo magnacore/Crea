@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<opml version="1.0">
+  <head>
+    <title>Liferea Iturri lehenetsiak</title>
+  </head>
+  <body>
+    <outline text="Euskarazko jarioak">
+            <outline text="Software Librea">
+                <outline text="Librezale" htmlUrl="http://librezale.eus" xmlUrl="http://librezale.eus/feed/" />
+            </outline>
+            <outline text="Egunkariak">
+                <outline text="Berria" htmlUrl="http://www.berria.eus" xmlUrl="http://www.berria.eus/rss/ediziojarraia.xml" />
+                <outline text="EITB" htmlUrl="http://www.eitb.eus/eu/" xmlUrl="http://www.eitb.eus/eu/rss/albisteak/" />
+                <outline text="Sustatu" htmlUrl="http://www.sustatu.eus" xmlUrl="http://feeds.feedburner.com/sustatu" />
+            </outline>
+    </outline>
+
+	<outline text="Nazioarteko jarioak">		<!-- translate this title for localized feed list -->
+		<!-- start of default block: lets keep this default English block in sync over all feed lists! -->
+		<outline text="News">
+			<outline text="Ars Technica" htmlUrl="https://arstechnica.com" xmlUrl="https://feeds.arstechnica.com/arstechnica/index"/>
+			<outline text="Slashdot" htmlUrl="https://slashdot.org"  xmlUrl="https://rss.slashdot.org/Slashdot/slashdotMain" />
+			<outline text="BBC" htmlUrl="https://www.bbc.com/news" xmlUrl="https://feeds.bbci.co.uk/news/rss.xml?edition=int"/>
+		</outline>
+		<outline text="Knowledge">
+			<outline text="Science" htmlUrl="https://www.sciencenews.org" xmlUrl="https://www.sciencenews.org/feed"/>
+			<outline text="Aeon" htmlUrl="https://aeon.co/" xmlUrl="https://aeon.co/feed.rss"/>
+			<outline text="Quanta Magazine" htmlUrl="https://api.quantamagazine.org/" xmlUrl="https://api.quantamagazine.org/feed/"/>
+			<outline text="bioGraphic" htmlUrl="https://www.biographic.com" xmlUrl="https://www.biographic.com/feed/"/>
+		</outline>
+		<outline text="Open Source">		<!-- translate this title for localized feed list -->
+			<outline text="Liferea Blog" htmlUrl="https://lzone.de/liferea/blog/" xmlUrl="https://lzone.de/feed/liferea.xml" />
+			<outline text="Planet GNOME" htmlUrl="https://planet.gnome.org/" xmlUrl="https://planet.gnome.org/atom.xml" />	
+		</outline>
+		<outline text="Podcasts">		<!-- translate this title for localized feed list -->
+			<outline text="EscapePod" htmlUrl="https://escapepod.org" xmlUrl="https://escapepod.org/feed/atom/"/>
+			<outline text="Philosophize This!" htmlUrl="https://philosophizethis.org" xmlUrl="https://feeds.megaphone.fm/QCD6036500916"/>
+			<outline text="The Rest Is History" htmlUrl="https://therestishistory.com/" xmlUrl="https://feeds.megaphone.fm/GLT4787413333"/>
+		</outline>
+		<outline text="Comics">
+			<outline text="xkcd" htmlUrl="https://xkcd.com/" xmlUrl="https://xkcd.com/atom.xml"/>
+		</outline>
+		<outline text="Discover Blogs" description="Feeds that help you discover new interesting content. For more content have a look at &lt;a href=&quot;https://lwindolf.github.io/rss-finder&quot;&gt;RSS Finder&lt;/a&gt;.">
+			<outline text="bubbles.town" htmlUrl="https://bubbles.town/" xmlUrl="https://bubbles.town/feed"/>
+			<outline text="Random Indie blogs" htmlUrl="https://indieblog.page/" xmlUrl="https://indieblog.page/dailyfeed?num=5"/>
+			<outline text="kagi smallweb" htmlUrl="https://kagi.com/smallweb" xmlUrl="https://kagi.com/api/v1/smallweb/feed/"/>
+		</outline>
+		<!-- end of default block -->
+	</outline>
+
+     <outline text="Irakurri gabeak" title="Irakurri gabeak" description="Irakurri gabeak" type="vfolder" htmlUrl="" xmlUrl="vfolder">
+      <outline type="rule" text="Irakurketen egoera" rule="unread" value="" additive="true"/>
+    </outline>
+    <outline text="Banderekin" title="Banderekin" description="Banderekin" type="vfolder" htmlUrl="" xmlUrl="vfolder" totalCount="true">
+      <outline type="rule" text="Banderen egoera" rule="flagged" value="" additive="true"/>
+    </outline>
+  </body>
+</opml>

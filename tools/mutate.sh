@@ -19,6 +19,8 @@ readonly tests="$1" file="$2" old="$3" new="$4"
 backup="$(mktemp)"
 cp -- "$file" "$backup"
 trap 'cp -- "$backup" "$file"; rm -f -- "$backup"' EXIT
+# A killed run (a driver's timeout) still restores the file: exiting runs the EXIT trap.
+trap 'exit 143' TERM INT
 
 if ! python3 - "$file" "$old" "$new" <<'EOF'
 import sys

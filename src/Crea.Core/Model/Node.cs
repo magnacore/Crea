@@ -50,6 +50,12 @@ public sealed class Node
     /// <summary>Whether the node's source could be read at the last update (shown with an error icon otherwise).</summary>
     public bool IsAvailable { get; set; } = true;
 
+    /// <summary>How many items the node shows as unread (its own, or its children's for folders); kept by the feed list.</summary>
+    public int UnreadCount { get; set; }
+
+    /// <summary>How many items the node holds (0 for folders); kept by the feed list.</summary>
+    public int ItemCount { get; set; }
+
     /// <summary>Whether the node is expanded in the feed list (folders and sources).</summary>
     public bool IsExpanded { get; set; }
 

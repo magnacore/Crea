@@ -23,6 +23,23 @@ public static class CacheLimit
 
     /// <summary>Keep every item.</summary>
     public const int Unlimited = -2;
+
+    /// <summary>
+    /// How many items a node keeps after a merge (liferea's subscription_get_max_item_count).
+    /// <see cref="Disabled"/> keeps only what the feed currently contains; liferea treated it as
+    /// <see cref="Unlimited"/> (see docs/divergences.md). Flagged items are kept beyond the limit.
+    /// </summary>
+    /// <param name="cacheLimit">The subscription's cache limit.</param>
+    /// <param name="defaultMaxItems">The <c>maxitemcount</c> setting.</param>
+    /// <param name="incomingCount">How many items the feed currently contains.</param>
+    /// <returns>The item limit; <see cref="int.MaxValue"/> for no limit.</returns>
+    public static int MaxItems(int cacheLimit, int defaultMaxItems, int incomingCount) => cacheLimit switch
+    {
+        Default => Math.Max(0, defaultMaxItems),
+        Disabled => incomingCount,
+        Unlimited => int.MaxValue,
+        _ => cacheLimit > 0 ? cacheLimit : int.MaxValue,
+    };
 }
 
 /// <summary>How a subscription is downloaded (liferea's updateOptions).</summary>

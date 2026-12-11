@@ -31,7 +31,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] HTML5 and ld+json feeds, gopher menus
 - [x] Feed and blogroll auto-discovery — `parse_html`, `parse_rss`, `parse_atom`, enclosure-discovery cases ported
 - [x] Mutation controls for every rule (26)
-- Wired in phase 5 by `SubscriptionUpdater`: title, metadata, ttl/syn, `DiscoveredFeedUrl`, `AutoDiscoveryTries`, `ForceHtml5Extract`, `Error`. Still owed by phase 6 (merge): `Items`, `IsValidXml` (blocks updates to existing items), `FeedTime`.
+- Wired in phase 5 by `SubscriptionUpdater` and in phase 6 by `ItemMerging`: title, metadata, ttl/syn, `DiscoveredFeedUrl`, `AutoDiscoveryTries`, `ForceHtml5Extract`, `Error`, `Items`, `IsValidXml`. `FeedTime` only dates items without a date during parsing.
 - Later phases: liferea's expected item/node JSON for these test cases (phase 8); comment feeds and HTML5 enrichment (phase 6).
 
 ## Phase 3 — OPML (`Crea.Opml`)
@@ -40,7 +40,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Byte-identical round trips of synthetic fixtures (YouTube-shaped export and a full trusted feed list)
 - [x] Opt-in test against the user's real OPML (`CREA_REAL_OPML`): round-trips byte for byte; the file stays out of the repo
 - [x] Mutation controls (18)
-- Owed by phase 6 (feed list service): load `feedlist.opml` at startup (trusted), write `feedlist.opml.backup` after a successful load, fall back to liferea's bundled `opml/feedlist_<lang>.opml` when missing, debounced save via `OpmlExporter.ExportFile`, "Import Feed List" into a new folder titled "Imported feed list", and update `OpmlImportResult.NodesToUpdate` right away.
+- Done in phase 6 (`FeedListLoader`, `FeedList`): trusted load, backup, bundled default list, debounced save, new subscriptions updated right away. "Import Feed List" and "Export Feed List" are `FeedList.ImportFeedList`/`ExportFeedList` (`CreaRuntime.ImportFeedList` updates the new subscriptions).
 - Owed by phase 11 (node sources): each source's subtree in `feedlist_<id>.opml`.
 
 ## Phase 4 — Persistence (`Crea.Storage`, `Crea.Platform`)
@@ -49,7 +49,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Settings store with every liferea key and default, migration, atomic private saves, corrupt files moved aside
 - [x] Per-OS data/config/cache folders (`AppDirectories`)
 - [x] Mutation controls (23)
-- Owed by phase 6 (feed list service): open `CreaDatabase` at `AppDirectories.DatabaseFile` on startup; after loading the feed list call `FeedListRepository.LoadSubscription` for each subscription, `SaveNode` for each node (liferea's db_node_update after import) and `RemoveNodesNotIn(root)`; compute search folder membership for `ItemRepository.Save`/`SaveState`; recount with `Count`/`CountUnread`; load and save `CreaSettings` via `SettingsStore` at `AppDirectories.SettingsFile`.
+- Done in phase 6 (`CreaRuntime`, `FeedListLoader`, `FeedList`, `SearchFolders`).
 - Owed by phase 13: default `active-plugins` to Crea's keyring plugin id.
 
 ## Phase 5 — Update pipeline (`Crea.Net`)
@@ -61,18 +61,27 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Favicons (`FaviconCandidates`, `FaviconUpdater`, `FaviconStore` via SkiaSharp) and blogroll download — liferea's `favicon` cases ported
 - [x] Network online/offline monitor (`NetworkMonitor`)
 - [x] Mutation controls (102)
-- Owed by phase 6 (composition and feed list): build `SourceFetcher` (with `HttpFetcher`, `CookieFile.Load` of the session cookie file, `UserAgent.Create`, `CommandFetcher.Timeout`), `UpdateQueue` (`max-update-threads`), `SubscriptionUpdater`, `FaviconUpdater` (`FaviconStore` at `AppDirectories.FaviconDirectory`) and `NetworkMonitor`; keep `NetworkPreferences` and `UpdatePreferences` in sync with `CreaSettings` (`do-not-track`, `do-not-sell`, `proxy-detect-mode`, `default-update-interval`); run the periodic `AutoUpdateAsync` pass and the startup update; on `SubscriptionUpdater.Updated` merge `Parse.Items` (`IsValidXml`, `MarkAsRead`), then `SaveSubscription`/`SaveNode` and count new items (also on errors, as liferea); on `FaviconUpdater.BlogrollUpdated` save the subscription; on node removal call `SubscriptionUpdater.Cancel`, `UpdateQueue.CancelByOwner(node)` and `FaviconStore.Remove`.
+- Done in phase 6 (`CreaRuntime`, `FeedUpdates`, `ItemMerging`).
 - Owed by phase 9 (UI shell): an `IModelDispatcher` on Avalonia's dispatcher; `UpdateQueue.ProgressChanged` → "Updating (n / m)"; `SubscriptionUpdater.Notification` → toasts; `FaviconUpdater.IconChanged` → reload the icon; "Work Offline" → `NetworkMonitor.SetOnline`; liferea's offline message for a manual update (`node_actions.c`).
 - Owed by phase 10: `SubscriptionUpdater.AuthRequired` → authentication dialog, then update with the new credentials.
 - Owed by phase 11: node-source login gating in `UpdatePolicy.CheckCanBeUpdated` and the retry-login path of `subscription_update` (liferea's `node-source-update-*` cases).
 - Owed by phase 12: D-Bus `SetOnline`; NetworkManager state and `intranet-connectivity` behind `Crea.Platform` on Linux.
 
-## Phase 6 — Feed list and item state (`Crea.Core`)
-- [ ] Feed list service: events, debounced save, batched recount, startup sequence
-- [ ] Merge logic, cache limits, duplicates, enclosure auto-download hook
-- [ ] Item state: read/flag/delete, same-guid propagation, item history
-- [ ] Rules and search folders, incremental rebuild — port `rule`, `itemlist`
-- [ ] News bins, mark-all-read, comments feeds, HTML5 enrichment
+## Phase 6 — Feed list and item state (`Crea.Core`, `Crea.Services`)
+- [x] Feed list service (`FeedList`): tree, selection, add/remove/move, events, debounced save (5 s), batched recount (500 ms, deepest first), new item count, find by URL/title, next unread feed
+- [x] Startup (`FeedListLoader`, `CreaRuntime`): trusted feed list or the bundled default list by language, backup, stored subscription state, stale node cleanup, composition of every service, settings applied
+- [x] Updates (`FeedUpdates`): new subscriptions, `startup-feed-action`, 10 s automatic pass while online, subtree updates, subscribe
+- [x] Merge (`ItemMerger` in Core, `ItemMerging`): liferea's algorithm, cache limits, duplicates arrive read, background database work, HTML5 enrichment and enclosure download requests
+- [x] Item state (`ItemState`): read/flag/delete, same-guid propagation, mark all read, search folder membership on every change
+- [x] Rules and search folders (`SearchRules` in Core, `SearchFolders`): liferea's `rule` cases ported, batched rebuild
+- [x] Item list (`ItemList`) and history (`ItemHistory`): display rules, duplicate suppression, deferred hiding and removal
+- [x] News bins, comment feeds and article enrichment (`NewsBins`, `ItemEnrichment`)
+- [x] "Import Feed List" (untrusted, into a new folder titled by the file or "Imported feed list", subscriptions updated at once) and "Export Feed List" (untrusted)
+- [x] Mutation controls (112)
+- Owed by phase 9 (UI shell): bind `FeedList`, `ItemList`, `ItemHistory` events to the views; `IModelDispatcher` on Avalonia's dispatcher; show `FeedListLoadException` and `CreaRuntime.LoadProblems`; `ItemEnrichment.RefreshCommentsAsync` when an item with a comment feed is shown; "Mark all read", "Next unread" (`FeedList.FindUnreadFeed`), "Update all" (`FeedUpdates.Update(root, PriorityHigh)`), "Import/Export Feed List" file choosers (`CreaRuntime.ImportFeedList`, `FeedList.ExportFeedList`).
+- Owed by phase 10 (dialogs): subscribe (with `FeedList.FindByUrl` duplicate check), search folder editor then `SearchFolders.RebuildAsync`, news bin properties, settings → `CreaRuntime.ApplySettings`.
+- Owed by phase 11 (node sources): item state through the node source (remote sync), `MergeOptions.AllowStateChanges` for sources that sync item state, per-source subtrees.
+- Owed by phase 13 (plugins): a consumer for `ItemMerging.EnclosureDownloadWanted` (download manager).
 
 ## Phase 7 — Plugin host and SDK (`Crea.Sdk`)
 - [ ] Contracts: app, shell, node source, auth, download extension points; feed list / item list events; menu and action registration

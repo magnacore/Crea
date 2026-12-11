@@ -9,6 +9,7 @@ Unit tests, one project per production project (`tests/<Project>.Tests`), xUnit 
 - `Crea.Opml.Tests/` — tests for `src/Crea.Opml`; `Fixtures/` holds liferea-format OPML (synthetic). `RealOpml_RoundTripsByteForByte` runs only with `CREA_REAL_OPML=/path/to/export.opml` and is skipped otherwise.
 - `Crea.Storage.Tests/` — database tests on temporary files or `CreaDatabase.OpenInMemory()`, settings tests on temporary folders.
 - `Crea.Platform.Tests/` — folder resolution with injected OS, home and environment; shell commands (POSIX cases skip on Windows).
+- `Crea.Services.Tests/` — services on `CreaDatabase.OpenInMemory()` through `Harness`, timers through `TestClock`, scripted downloads through `RoutedFetcher`, and `CreaRuntime` end to end on temporary folders with `SerialDispatcher`.
 - `Crea.Net.Tests/` — fetchers against `ScriptedHandler` (HTTP), temporary files and scripts, and loopback `TcpListener` servers (gopher); queue, policy, updater and favicons against scripted `IUpdateFetcher`s, manual clocks and a marking `IModelDispatcher`.
 
 ## Local Contracts
@@ -24,6 +25,7 @@ Unit tests, one project per production project (`tests/<Project>.Tests`), xUnit 
 - When a test cannot be made to fail, either the code is redundant (remove it) or the test is not discriminating (change its input), not "fine".
 - A mutation can turn a passing test into a hang, which stalls `tools/mutate.sh` with the mutation still applied. Give every await on product code a timeout (`WaitAsync`), run synchronous fakes through `Task.Run` when a mutated loop might never yield, and release gates in `finally` (a disposed `SemaphoreSlim` never completes its waiters, so the queue cannot shut down).
 - Batch drivers wait on a process id, never `pgrep -f <pattern>`: the waiting shell's own command line contains the pattern.
+- Batch drivers give each control a timeout and then kill its whole process group (`start_new_session`); `tools/mutate.sh` restores the file when it is killed.
 
 ## Verification
 - `./build.sh test` passes.
