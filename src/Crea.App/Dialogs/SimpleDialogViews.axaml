@@ -1,4 +1,4 @@
-<!-- Small dialog bodies: simple subscription, name, news bin, authentication. -->
+<!-- Small dialog bodies: simple subscription, name, news bin, authentication, new node source. -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:d="using:Crea.Presentation.Dialogs"
@@ -22,6 +22,40 @@
       <Label Content="{app:Text NewsBinName}" Target="NameBox" />
       <TextBox Text="{Binding Name}" Name="NameBox" />
       <CheckBox Content="{app:Text AlwaysShowReduced}" IsChecked="{Binding AlwaysShowInReducedMode}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- liferea's node_source dialog: one row per type, "Add" once one is selected. -->
+  <DataTemplate x:Key="SourceTypeChooser" x:DataType="d:SourceTypeChooserViewModel">
+    <ListBox ItemsSource="{Binding Names}" SelectedIndex="{Binding SelectedIndex}" Name="FirstField"
+             MinWidth="400" MinHeight="260" AutomationProperties.Name="{app:Text SourceTypes, Plain=True}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="12,6" />
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DataTemplate>
+
+  <!-- liferea's new_node_source dialog. -->
+  <DataTemplate x:Key="SourceAccount" x:DataType="d:SourceAccountViewModel">
+    <StackPanel Spacing="8" MinWidth="400">
+      <TextBlock Text="{Binding Info}" IsVisible="{Binding Info, Converter={x:Static ObjectConverters.IsNotNull}}" TextWrapping="Wrap" MaxWidth="420" />
+      <TextBox Text="{Binding Name}" Watermark="{app:Text AccountTitle, Plain=True}" />
+      <TextBox Text="{Binding Server}" Watermark="{app:Text Server, Plain=True}" IsVisible="{Binding ShowServer}" />
+      <TextBox Text="{Binding Username}" Watermark="{app:Text Username}" Name="FirstField" />
+      <TextBox Text="{Binding Password}" Watermark="{app:Text PasswordField}" PasswordChar="•" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- liferea's opml_source dialog. -->
+  <DataTemplate x:Key="OpmlSource" x:DataType="d:OpmlSourceViewModel">
+    <StackPanel Spacing="8" MinWidth="420">
+      <TextBlock Text="{Binding Prompt}" TextWrapping="Wrap" MaxWidth="440" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+        <TextBox Text="{Binding Location}" Watermark="{app:Text Location, Plain=True}" Name="FirstField" />
+        <Button Grid.Column="1" Content="{app:Text SelectOpmlFile}" Command="{Binding SelectFileCommand}" />
+      </Grid>
     </StackPanel>
   </DataTemplate>
 

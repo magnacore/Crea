@@ -32,7 +32,7 @@ public sealed class OpmlSourceTests : IAsyncDisposable
 
     private NodeSourceType Type => _f.Sources.FindType(OpmlSourceType.TypeId)!;
 
-    private Node Create(string location = Url) => _f.Sources.Create(Type, OpmlSourceType.DefaultTitle, location);
+    private Node Create(string location = Url) => _f.Sources.Create(Type, Type.DefaultTitle, location);
 
     private void ServeFeeds(params string[] urls)
     {

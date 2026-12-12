@@ -47,7 +47,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _ui = ui ?? throw new ArgumentNullException(nameof(ui));
         _time = time ?? throw new ArgumentNullException(nameof(time));
         OperatingSystem = os;
-        FeedList = new FeedListViewModel(runtime.FeedList, runtime.FaviconStore, runtime.SearchFolders);
+        FeedList = new FeedListViewModel(runtime.FeedList, runtime.FaviconStore, runtime.SearchFolders, runtime.Sources);
         Items = new ItemListViewModel(runtime.ItemList, runtime.ItemState, runtime.FeedList, runtime.FaviconStore);
         Tabs = new BrowserTabsViewModel();
         Server = new WebContentServer(runtime.Assets, runtime.Queue, () => runtime.PageOptions);
@@ -478,6 +478,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public async Task DeleteNodeAsync(Node node, bool confirm = true)
     {
         ArgumentNullException.ThrowIfNull(node);
+
+        // liferea's Delete keys ignored whether the node's list may be changed.
+        if (!_runtime.Sources.AllowsModify(node))
+        {
+            return;
+        }
+
         string question = ReferenceEquals(node.Provider, NodeProviders.Folder) ? PresentationText.Get("ConfirmDelete", node.Title) : PresentationText.Get("ConfirmDeleteFeed", node.Title);
         if (confirm && !(await _ui.ConfirmAsync(new ConfirmRequest(PresentationText.Get("ConfirmDeleteTitle"), question, PresentationText.Get("AcceptDelete"))).ConfigureAwait(true)).Accepted)
         {
@@ -527,6 +534,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 searchFolder.SearchFolder = new SearchFolderDefinition();
                 await _ui.ShowDialogAsync(new Dialogs.SearchFolderViewModel(feedList, _runtime.SearchFolders, _runtime.ItemList, searchFolder)).ConfigureAwait(true);
                 break;
+            case DialogKind.NewSource:
+                await NewSourceAsync().ConfigureAwait(true);
+                break;
             case DialogKind.NewNewsBin:
                 await _ui.ShowDialogAsync(new Dialogs.NewsBinViewModel(feedList, _runtime.NewsBins, null)).ConfigureAwait(true);
                 break;
@@ -548,6 +558,46 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 _ui.ShowDialog(kind, node);
                 break;
         }
+    }
+
+    /// <summary>"Convert To Local Subscriptions..." (liferea's node_source_convert_to_local, which crashed): the source becomes a folder of plain feeds.</summary>
+    /// <param name="node">The node source root.</param>
+    public void ConvertToLocal(Node node) => _runtime.Sources.ConvertToLocal(node);
+
+    /// <summary>
+    /// "Sort Feeds" (liferea's feed_list_view_sort_folder, which 2.0.4 never reached): the folder's
+    /// children by title. From the Tools menu (no node) the selected folder, a selected feed's
+    /// folder, or the whole list; only in the local feed list.
+    /// </summary>
+    /// <param name="node">The folder, or null for the selection.</param>
+    public void SortFeeds(Node? node = null)
+    {
+        Crea.Services.FeedList feedList = _runtime.FeedList;
+        Node folder = node ?? feedList.Selected switch
+        {
+            Node selected when Crea.Services.FeedList.IsFolderLike(selected) => selected,
+            Node selected => selected.Parent ?? feedList.Root,
+            null => feedList.Root,
+        };
+        if (Crea.Services.FeedList.IsFolderLike(folder) && _runtime.Sources.CanAddLocalNodes(folder))
+        {
+            feedList.SortChildren(folder);
+        }
+    }
+
+    /// <summary>"New Source": the type chooser, then the account or OPML location dialog (liferea's feed_list_node_source_type_dialog).</summary>
+    private async Task NewSourceAsync()
+    {
+        Dialogs.SourceTypeChooserViewModel chooser = new(_runtime.Sources.CreatableTypes);
+        if (!await _ui.ShowDialogAsync(chooser).ConfigureAwait(true) || chooser.Chosen is not Crea.Services.Sources.NodeSourceType type)
+        {
+            return;
+        }
+
+        Dialogs.DialogViewModel setup = type.Setup == Crea.Services.Sources.NodeSourceSetup.Location
+            ? new Dialogs.OpmlSourceViewModel(_runtime.Sources, type, _ui)
+            : new Dialogs.SourceAccountViewModel(_runtime.Sources, type);
+        await _ui.ShowDialogAsync(setup).ConfigureAwait(true);
     }
 
     /// <summary>New Subscription: the simple dialog, then the full properties when "Advanced..." was chosen.</summary>

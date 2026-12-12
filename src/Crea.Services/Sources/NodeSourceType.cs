@@ -26,6 +26,9 @@ public abstract class NodeSourceType
     /// <summary>The name shown in the "Select source" dialog and given to new accounts as their title.</summary>
     public abstract string Name { get; }
 
+    /// <summary>The title a new source gets (the account dialog starts with it): the type's name unless the type says otherwise.</summary>
+    public virtual string DefaultTitle => Name;
+
     /// <summary>Text shown above the account fields (liferea's addInfo, markup), or null.</summary>
     public virtual string? AddInfo => null;
 

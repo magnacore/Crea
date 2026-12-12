@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Crea.Core.Model;
 using Crea.Net.Favicons;
 using Crea.Services;
+using Crea.Services.Sources;
 
 namespace Crea.Presentation;
 
@@ -22,13 +23,21 @@ public enum DropPosition
 /// <summary>What the feed list's context menu offers for a node (liferea's capability-driven menu).</summary>
 /// <param name="Update">"Update" (feeds) or "Update Folder" (folders).</param>
 /// <param name="UpdateIsFolder">Whether the update entry reads "Update Folder".</param>
-/// <param name="New">The "New" submenu (subscription, folder, search folder, source, news bin).</param>
+/// <param name="NewSubscription">"New Subscription..." in the "New" submenu.</param>
+/// <param name="NewFolder">"New Folder..." in the "New" submenu.</param>
+/// <param name="NewLocal">"New Search Folder...", "New Source..." and "New News Bin..." in the "New" submenu (the local feed list only).</param>
+/// <param name="SortFeeds">"Sort Feeds" (a folder of the local feed list with children).</param>
 /// <param name="MarkAllRead">"Mark All As Read".</param>
 /// <param name="ExportItems">"Export Items To File".</param>
 /// <param name="Rebuild">"Rebuild" (search folders).</param>
 /// <param name="Delete">"Delete".</param>
 /// <param name="Properties">"Properties".</param>
-public sealed record FeedListMenu(bool Update, bool UpdateIsFolder, bool New, bool MarkAllRead, bool ExportItems, bool Rebuild, bool Delete, bool Properties);
+/// <param name="ConvertToLocal">"Convert To Local Subscriptions..." (node sources that allow it).</param>
+public sealed record FeedListMenu(bool Update, bool UpdateIsFolder, bool NewSubscription, bool NewFolder, bool NewLocal, bool SortFeeds, bool MarkAllRead, bool ExportItems, bool Rebuild, bool Delete, bool Properties, bool ConvertToLocal)
+{
+    /// <summary>Whether the "New" submenu has any entry.</summary>
+    public bool New => NewSubscription || NewFolder || NewLocal;
+}
 
 /// <summary>One row of the feed list (liferea's feed list rows): icon, title, count badge.</summary>
 public sealed partial class FeedNodeViewModel : ObservableObject
@@ -145,6 +154,7 @@ public sealed partial class FeedListViewModel : ObservableObject
     private readonly FeedList _feedList;
     private readonly FaviconStore _favicons;
     private readonly SearchFolders _searchFolders;
+    private readonly NodeSources _sources;
     private readonly Dictionary<string, FeedNodeViewModel> _rows = new(StringComparer.Ordinal);
     private bool _syncing;
 
@@ -152,8 +162,10 @@ public sealed partial class FeedListViewModel : ObservableObject
     /// <param name="feedList">The feed list.</param>
     /// <param name="favicons">The favicon cache.</param>
     /// <param name="searchFolders">Search folders (rebuild state).</param>
-    public FeedListViewModel(FeedList feedList, FaviconStore favicons, SearchFolders searchFolders)
+    /// <param name="sources">The node sources: what may change where.</param>
+    public FeedListViewModel(FeedList feedList, FaviconStore favicons, SearchFolders searchFolders, NodeSources sources)
     {
+        _sources = sources ?? throw new ArgumentNullException(nameof(sources));
         _feedList = feedList ?? throw new ArgumentNullException(nameof(feedList));
         _favicons = favicons ?? throw new ArgumentNullException(nameof(favicons));
         _searchFolders = searchFolders ?? throw new ArgumentNullException(nameof(searchFolders));
@@ -197,43 +209,53 @@ public sealed partial class FeedListViewModel : ObservableObject
         return _rows.GetValueOrDefault(node.Id);
     }
 
-    /// <summary>What the context menu offers for a node.</summary>
+    /// <summary>
+    /// What the context menu offers for a node (liferea's feed list popup and node_actions_refresh):
+    /// the node's capabilities, then what its list allows. A node source root is changed through
+    /// the list around it, so an OPML source can be deleted and renamed (liferea's actions refused).
+    /// </summary>
     /// <param name="node">The node.</param>
     /// <returns>The entries.</returns>
-    public static FeedListMenu MenuFor(Node node)
+    public FeedListMenu MenuFor(Node node)
     {
         ArgumentNullException.ThrowIfNull(node);
         NodeCapabilities capabilities = node.Capabilities;
         bool folder = FeedList.IsFolderLike(node);
+        bool writable = _sources.AllowsModify(node);
+        bool children = folder && capabilities.HasFlag(NodeCapabilities.AddChildren);
         return new FeedListMenu(
             Update: capabilities.HasFlag(NodeCapabilities.Update) || capabilities.HasFlag(NodeCapabilities.UpdateChildren),
             UpdateIsFolder: folder,
-            New: folder && capabilities.HasFlag(NodeCapabilities.AddChildren),
+            NewSubscription: children && _sources.CanAddFeed(node),
+            NewFolder: children && _sources.CanAddFolder(node),
+            NewLocal: children && _sources.CanAddLocalNodes(node),
+            SortFeeds: folder && writable && _sources.CanAddLocalNodes(node) && node.Children.Count > 0,
             MarkAllRead: true,
             ExportItems: capabilities.HasFlag(NodeCapabilities.ExportItems),
             Rebuild: node.SearchFolder is not null,
-            Delete: true,
-            Properties: true);
+            Delete: writable,
+            Properties: writable,
+            ConvertToLocal: _sources.CanConvertToLocal(node));
     }
 
     /// <summary>
-    /// Whether a node may be dropped there (liferea's feed list DnD rules): never onto itself or
-    /// into its own subtree, "into" only for folders.
+    /// Whether a node may be dropped there (liferea's ui_dnd rules): never onto itself or into its
+    /// own subtree, "into" only for folders, and only where its list allows it (<see cref="NodeSources.CanDrop"/>).
     /// </summary>
     /// <param name="dragged">The dragged node.</param>
     /// <param name="target">The row it is over.</param>
     /// <param name="position">Before, into or after the target.</param>
     /// <returns>Whether the drop is allowed.</returns>
-    public static bool CanDrop(Node dragged, Node target, DropPosition position)
+    public bool CanDrop(Node dragged, Node target, DropPosition position)
     {
         ArgumentNullException.ThrowIfNull(dragged);
         ArgumentNullException.ThrowIfNull(target);
-        if (dragged == target || dragged.IsAncestorOf(target))
+        if (dragged == target || dragged.IsAncestorOf(target) || (position == DropPosition.Into && !FeedList.IsFolderLike(target)))
         {
             return false;
         }
 
-        return position != DropPosition.Into || FeedList.IsFolderLike(target);
+        return _sources.CanDrop(dragged, position == DropPosition.Into ? target : target.Parent ?? _feedList.Root);
     }
 
     /// <summary>Drops a node (liferea's feedlist_node_was_moved).</summary>
@@ -250,13 +272,13 @@ public sealed partial class FeedListViewModel : ObservableObject
 
         if (position == DropPosition.Into)
         {
-            _feedList.Move(dragged, target, -1);
+            _sources.Move(dragged, target, -1);
             return true;
         }
 
         Node parent = target.Parent ?? _feedList.Root;
         int index = IndexOf(parent, target);
-        _feedList.Move(dragged, parent, position == DropPosition.Before ? index : index + 1);
+        _sources.Move(dragged, parent, position == DropPosition.Before ? index : index + 1);
         return true;
     }
 

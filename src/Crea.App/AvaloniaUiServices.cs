@@ -102,6 +102,18 @@ public sealed class AvaloniaUiServices : IUiServices
     }
 
     /// <inheritdoc />
+    public async Task<string?> PickOpenFileAsync(string title, string fileTypeName, IReadOnlyList<string> patterns)
+    {
+        IReadOnlyList<IStorageFile> files = await Window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = title,
+            AllowMultiple = false,
+            FileTypeFilter = [new FilePickerFileType(fileTypeName) { Patterns = [.. patterns] }, FilePickerFileTypes.All],
+        }).ConfigureAwait(true);
+        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+    }
+
+    /// <inheritdoc />
     public Task ShowErrorAsync(string message) => MessageDialog.ShowAsync(Window, AppText.Get("AppTitle"), message);
 
     /// <inheritdoc />

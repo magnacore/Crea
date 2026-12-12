@@ -1,6 +1,5 @@
 using System.Text;
 using Crea.Core.Model;
-using Crea.Core.Threading;
 using Crea.Net;
 using Crea.Parsing;
 using Crea.Services;
@@ -15,6 +14,9 @@ internal sealed class FakeServer : IUpdateFetcher
     private readonly Dictionary<string, Func<UpdateRequest, UpdateResult>> _routes = new(StringComparer.Ordinal);
 
     public List<UpdateRequest> Requests { get; } = [];
+
+    /// <summary>Answers requests no route matches (null for 404).</summary>
+    public Func<UpdateRequest, UpdateResult?>? Fallback { get; set; }
 
     public List<string> Requested
     {
@@ -53,7 +55,7 @@ internal sealed class FakeServer : IUpdateFetcher
             _routes.TryGetValue(request.Source, out route);
         }
 
-        return Task.FromResult(route?.Invoke(request) ?? new UpdateResult { Source = request.Source, HttpStatus = 404, Data = [] });
+        return Task.FromResult(route?.Invoke(request) ?? Fallback?.Invoke(request) ?? new UpdateResult { Source = request.Source, HttpStatus = 404, Data = [] });
     }
 }
 
@@ -65,15 +67,15 @@ internal sealed class SourceFixture : IAsyncDisposable
     public SourceFixture(params NodeSourceType[] types)
     {
         Queue = new UpdateQueue(Server, 4, H.Clock);
-        Updater = new SubscriptionUpdater(Queue, new FeedParser(), InlineModelDispatcher.Instance, new UpdatePreferences { DefaultUpdateInterval = 60 }, Network, H.Clock);
-        Sources = new NodeSources(H.FeedList, Updater, Queue, H.ItemState, InlineModelDispatcher.Instance, H.Clock, Directory);
+        Updater = new SubscriptionUpdater(Queue, new FeedParser(), Dispatcher, new UpdatePreferences { DefaultUpdateInterval = 60 }, Network, H.Clock);
+        Sources = new NodeSources(H.FeedList, Updater, Queue, H.ItemState, Dispatcher, H.Clock, Directory);
         foreach (NodeSourceType type in types)
         {
             Sources.Register(type);
         }
 
-        Updates = new FeedUpdates(H.FeedList, Updater, Network, InlineModelDispatcher.Instance, H.Clock, Sources);
-        Merging = new ItemMerging(H.FeedList, H.Items, H.Nodes, H.SearchFolders, InlineModelDispatcher.Instance, () => 100, Sources.SyncsItemState);
+        Updates = new FeedUpdates(H.FeedList, Updater, Network, Dispatcher, H.Clock, Sources);
+        Merging = new ItemMerging(H.FeedList, H.Items, H.Nodes, H.SearchFolders, Dispatcher, () => 100, Sources.SyncsItemState);
         Updater.Updated += (_, update) =>
         {
             lock (_merges)
@@ -87,6 +89,9 @@ internal sealed class SourceFixture : IAsyncDisposable
     }
 
     public Harness H { get; } = new();
+
+    /// <summary>Runs model work one piece at a time, as the UI thread does (inline dispatching let callbacks of parallel requests change the tree at once).</summary>
+    public SerialDispatcher Dispatcher { get; } = new();
 
     public FakeServer Server { get; } = new();
 

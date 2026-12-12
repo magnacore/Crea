@@ -87,6 +87,13 @@ public interface IUiServices
     /// <returns>The path, or null when cancelled.</returns>
     Task<string?> PickSaveFileAsync(string title, string suggestedName, string fileTypeName, IReadOnlyList<string> patterns);
 
+    /// <summary>Asks for a file to open (liferea's ui_choose_file): one filter, plus "All Files".</summary>
+    /// <param name="title">The chooser's title.</param>
+    /// <param name="fileTypeName">The file type's name.</param>
+    /// <param name="patterns">The file type's patterns, e.g. <c>*.opml</c>.</param>
+    /// <returns>The path, or null when cancelled.</returns>
+    Task<string?> PickOpenFileAsync(string title, string fileTypeName, IReadOnlyList<string> patterns);
+
     /// <summary>Shows an error message.</summary>
     /// <param name="message">The message.</param>
     /// <returns>Completes when closed.</returns>

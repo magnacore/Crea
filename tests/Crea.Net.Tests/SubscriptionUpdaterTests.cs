@@ -476,6 +476,25 @@ public sealed class SubscriptionUpdaterTests : IAsyncDisposable
 
     /// <summary>A fetcher answering with a script, recording requests.</summary>
     [Fact]
+    public async Task MetadataChangedDuringTheDownloadIsKept()
+    {
+        Subscription subscription = Feed();
+        subscription.Metadata.Set("sync-time", "1");
+        subscription.Metadata.Set("dropped", "x");
+        _fetcher.Respond = _ =>
+        {
+            subscription.Metadata.Set("sync-time", "2"); // a node source records its sync meanwhile
+            subscription.Metadata.SetValues("dropped", []);
+            return Ok(Rss);
+        };
+
+        await _updater.UpdateAsync(subscription, UpdateFlags.None);
+
+        Assert.Equal("2", subscription.Metadata.Get("sync-time"));
+        Assert.Null(subscription.Metadata.Get("dropped"));
+    }
+
+    [Fact]
     public async Task AFeedOfAnAccountThatIsNotLoggedInWaitsSilently()
     {
         Subscription subscription = Feed();
@@ -571,6 +590,21 @@ public sealed class SubscriptionUpdaterTests : IAsyncDisposable
         Assert.Single(_authRequests);
     }
 
+    [Fact]
+    public async Task ATypeCanTakeOverAnUnauthorizedAnswer()
+    {
+        Subscription subscription = Feed();
+        RecordingType type = new() { HandlesUnauthorized = true };
+        _updater.Policy = new Policy { Type = type };
+        _fetcher.Respond = request => new UpdateResult { Source = request.Source, HttpStatus = 401 };
+
+        await _updater.UpdateAsync(subscription, UpdateFlags.None);
+
+        Assert.Equal(1, type.Unauthorized);
+        Assert.Equal(FetchError.Auth, subscription.Error);
+        Assert.Empty(_authRequests);
+    }
+
     private sealed class Policy : ISubscriptionPolicy
     {
         public bool LoggedIn { get; init; } = true;
@@ -597,6 +631,16 @@ public sealed class SubscriptionUpdaterTests : IAsyncDisposable
         UpdateRequest? ISubscriptionType.Prepare(Subscription subscription, UpdateRequest request) => Prepare(request);
 
         public FeedParseResult? Result { get; init; }
+
+        public bool HandlesUnauthorized { get; init; }
+
+        public int Unauthorized { get; private set; }
+
+        bool ISubscriptionType.Unauthorized(Subscription subscription)
+        {
+            Unauthorized++;
+            return HandlesUnauthorized;
+        }
 
         public FeedParseResult? Process(Subscription subscription, UpdateResult result, UpdateFlags flags)
         {

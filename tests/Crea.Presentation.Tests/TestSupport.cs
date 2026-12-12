@@ -217,6 +217,10 @@ internal sealed class FakeUi : IUiServices
         return Task.CompletedTask;
     }
 
+    public string? OpenFile { get; set; }
+
+    public Task<string?> PickOpenFileAsync(string title, string fileTypeName, IReadOnlyList<string> patterns) => Task.FromResult(OpenFile);
+
     public Task ShowInfoAsync(string message)
     {
         Infos.Add(message);
@@ -278,6 +282,7 @@ internal sealed class Shell : IAsyncDisposable
             Environment = static _ => null,
             PluginDirectories = [],
             DisablePlugins = true,
+            NodeSourceTypes = [TestSourceType.Account, TestSourceType.List],
         });
     }
 
@@ -326,5 +331,49 @@ internal sealed class Shell : IAsyncDisposable
         await Runtime.DisposeAsync();
         Network.Dispose();
         Directory.Delete(_home, recursive: true);
+    }
+}
+
+/// <summary>Node source types for UI tests: an online account and a read-only list from a location.</summary>
+internal sealed class TestSourceType(string id, NodeSourceCapabilities capabilities, Crea.Services.Sources.NodeSourceSetup setup, string? serverUrl = null) : Crea.Services.Sources.NodeSourceType
+{
+    public static TestSourceType Account { get; } = new(
+        "fl_test_account",
+        NodeSourceCapabilities.DynamicCreation | NodeSourceCapabilities.CanLogin | NodeSourceCapabilities.WritableFeedList
+        | NodeSourceCapabilities.AddFeed | NodeSourceCapabilities.ConvertToLocal,
+        Crea.Services.Sources.NodeSourceSetup.Account);
+
+    public static TestSourceType List { get; } = new("fl_test_list", NodeSourceCapabilities.DynamicCreation, Crea.Services.Sources.NodeSourceSetup.Location);
+
+    public override string Id => id;
+
+    public override string Name => "Test " + id;
+
+    public override string DefaultTitle => "Default " + id;
+
+    public override string? AddInfo => "Your <b>test</b> account &amp; more.";
+
+    public override string? ServerUrl => serverUrl;
+
+    public override NodeSourceCapabilities Capabilities => capabilities;
+
+    public override Crea.Services.Sources.NodeSourceSetup Setup => setup;
+
+    public override Crea.Services.Sources.NodeSource Create(Node root, Crea.Services.Sources.NodeSources sources) => new Source(this, root, sources);
+
+    /// <summary>Logs in at once, or fails asking for credentials when the user name is "fail".</summary>
+    private sealed class Source(Crea.Services.Sources.NodeSourceType type, Node root, Crea.Services.Sources.NodeSources sources) : Crea.Services.Sources.NodeSource(type, root, sources)
+    {
+        protected override void Login(Crea.Net.UpdateFlags flags)
+        {
+            if (Subscription?.UpdateOptions.Username == "fail")
+            {
+                SetAuthFailed(challenge: true);
+            }
+            else
+            {
+                SetActive();
+            }
+        }
     }
 }

@@ -177,6 +177,10 @@ public abstract class NodeSource : IDisposable
     /// <param name="flags">The update flags.</param>
     protected void Update(Subscription subscription, UpdateFlags flags) => Sources.SubmitUpdate(subscription, flags);
 
+    /// <summary>Shows an error to the user (liferea's ui_show_error_box).</summary>
+    /// <param name="message">The message.</param>
+    protected void ShowError(string message) => Sources.ShowError(message);
+
     /// <summary>The server ended the session: the next update logs in again (liferea never did).</summary>
     protected void ResetLogin()
     {

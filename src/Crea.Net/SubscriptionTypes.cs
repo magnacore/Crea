@@ -29,6 +29,14 @@ public interface ISubscriptionType
     /// <param name="flags">The update flags.</param>
     /// <returns>Items to merge into the subscription's node (raised with <see cref="SubscriptionUpdater.Updated"/>), or null.</returns>
     FeedParseResult? Process(Subscription subscription, UpdateResult result, UpdateFlags flags);
+
+    /// <summary>
+    /// The server answered 401. Return true when the type deals with it (an account whose token
+    /// expired logs in again); false asks the user for credentials, as for a plain feed. Model thread.
+    /// </summary>
+    /// <param name="subscription">The subscription.</param>
+    /// <returns>Whether the credentials dialog is to be skipped.</returns>
+    bool Unauthorized(Subscription subscription) => false;
 }
 
 /// <summary>What the node sources decide about each subscription's updates.</summary>

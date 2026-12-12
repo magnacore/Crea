@@ -678,4 +678,36 @@ Licensed under the GNU General Public License, version 2 or later.</value>
   <data name="AboutWebsite" xml:space="preserve">
     <value>Website</value>
   </data>
+  <data name="SortFeedsTools" xml:space="preserve">
+    <value>_Sort Feeds</value>
+    <comment>Tools menu (liferea string).</comment>
+  </data>
+  <data name="SortFeeds" xml:space="preserve">
+    <value>Sort Feeds</value>
+    <comment>Feed list menu (liferea string).</comment>
+  </data>
+  <data name="ConvertToLocal" xml:space="preserve">
+    <value>Convert To Local Subscriptions...</value>
+    <comment>Feed list menu for node sources (liferea string).</comment>
+  </data>
+  <data name="SourceTypes" xml:space="preserve">
+    <value>Source type</value>
+    <comment>Accessible name of the node source type list.</comment>
+  </data>
+  <data name="AccountTitle" xml:space="preserve">
+    <value>Title in feed list</value>
+    <comment>New Account dialog field (liferea string).</comment>
+  </data>
+  <data name="Server" xml:space="preserve">
+    <value>Server</value>
+    <comment>New Account dialog field (liferea string).</comment>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Location</value>
+    <comment>New OPML Source dialog field (liferea string).</comment>
+  </data>
+  <data name="SelectOpmlFile" xml:space="preserve">
+    <value>_Select File</value>
+    <comment>New OPML Source dialog button (liferea string).</comment>
+  </data>
 </root>

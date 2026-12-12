@@ -118,6 +118,7 @@ public sealed class NodeSourcesTests : IAsyncDisposable
         | NodeSourceCapabilities.ItemStateSync | NodeSourceCapabilities.ConvertToLocal;
 
     private readonly Harness _h = new();
+    private readonly SerialDispatcher _dispatcher = new();
     private readonly string _directory = Directory.CreateTempSubdirectory("crea-sources-").FullName;
     private readonly RoutedFetcher _fetcher = new();
     private readonly NetworkMonitor _network = new(watchSystem: false);
@@ -134,11 +135,11 @@ public sealed class NodeSourcesTests : IAsyncDisposable
     public NodeSourcesTests()
     {
         _queue = new UpdateQueue(_fetcher, 2, _h.Clock);
-        _updater = new SubscriptionUpdater(_queue, new FeedParser(), InlineModelDispatcher.Instance, new UpdatePreferences { DefaultUpdateInterval = 60 }, _network, _h.Clock);
-        _sources = new NodeSources(_h.FeedList, _updater, _queue, _h.ItemState, InlineModelDispatcher.Instance, _h.Clock, _directory);
+        _updater = new SubscriptionUpdater(_queue, new FeedParser(), _dispatcher, new UpdatePreferences { DefaultUpdateInterval = 60 }, _network, _h.Clock);
+        _sources = new NodeSources(_h.FeedList, _updater, _queue, _h.ItemState, _dispatcher, _h.Clock, _directory);
         _sources.Register(_list);
         _sources.Register(_account);
-        _updates = new FeedUpdates(_h.FeedList, _updater, _network, InlineModelDispatcher.Instance, _h.Clock, _sources);
+        _updates = new FeedUpdates(_h.FeedList, _updater, _network, _dispatcher, _h.Clock, _sources);
         _sources.ErrorShown += (_, message) => _errors.Add(message);
         _sources.InfoShown += (_, message) => _infos.Add(message);
         _sources.AuthRequired += (_, e) => _authRequests.Add(e.Subscription);

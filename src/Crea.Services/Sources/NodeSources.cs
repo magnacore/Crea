@@ -552,6 +552,10 @@ public sealed class NodeSources : ISubscriptionPolicy, IDisposable
     /// <param name="subscription">The subscription.</param>
     internal void AutoUpdateSubscription(Subscription subscription) => RequireUpdates().AutoUpdateSubscription(subscription);
 
+    /// <summary>Shows an error to the user.</summary>
+    /// <param name="message">The message.</param>
+    internal void ShowError(string message) => ErrorShown?.Invoke(this, message);
+
     /// <summary>Updates a node and everything below it whose feed allows an update now.</summary>
     /// <param name="node">The node.</param>
     /// <param name="flags">The update flags.</param>

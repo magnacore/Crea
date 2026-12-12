@@ -1,5 +1,8 @@
 using Crea.Services.Sources;
+using Crea.Sources.GoogleReader;
 using Crea.Sources.Opml;
+using Crea.Sources.TinyTinyRss;
+using Crea.Sources.WebDav;
 
 namespace Crea.Sources;
 
@@ -11,5 +14,11 @@ public static class BuiltInSources
     public static IReadOnlyList<NodeSourceType> Create() =>
     [
         new OpmlSourceType(),
+        new GoogleReaderSourceType(GoogleReaderFlavor.Google),
+        new GoogleReaderSourceType(GoogleReaderFlavor.Reedah),
+        new TtrssSourceType(),
+        new GoogleReaderSourceType(GoogleReaderFlavor.TheOldReader),
+        new WebDavSourceType(),
+        new GoogleReaderSourceType(GoogleReaderFlavor.Miniflux),
     ];
 }

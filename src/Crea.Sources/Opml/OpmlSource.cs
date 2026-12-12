@@ -33,7 +33,7 @@ public sealed class OpmlSourceType : NodeSourceType
     public override NodeSourceSetup Setup => NodeSourceSetup.Location;
 
     /// <summary>The title of a new OPML source until the document names itself (liferea's OPML_SOURCE_DEFAULT_TITLE).</summary>
-    public static string DefaultTitle => SourcesText.Get("OpmlSourceDefaultTitle");
+    public override string DefaultTitle => SourcesText.Get("OpmlSourceDefaultTitle");
 
     /// <inheritdoc />
     public override NodeSource Create(Node root, NodeSources sources) => new OpmlSource(this, root, sources);
@@ -125,7 +125,7 @@ public sealed class OpmlSource : NodeSource, ISubscriptionType
     private void TakeTitle(XElement opml)
     {
         // The default title in any language: liferea compared with the current translation only.
-        if (Root.Title != OpmlSourceType.DefaultTitle && Root.Title != SourcesText.Invariant("OpmlSourceDefaultTitle"))
+        if (Root.Title != Type.DefaultTitle && Root.Title != SourcesText.Invariant("OpmlSourceDefaultTitle"))
         {
             return;
         }

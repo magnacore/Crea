@@ -347,4 +347,28 @@
     <value>Only web addresses can be subscribed to from a page: {0}</value>
     <comment>{0} the address.</comment>
   </data>
+  <data name="SelectSourceTitle" xml:space="preserve">
+    <value>Select source</value>
+    <comment>Title of the dialog choosing a node source type (liferea string).</comment>
+  </data>
+  <data name="NewAccountTitle" xml:space="preserve">
+    <value>New Account</value>
+    <comment>Title of the dialog adding an online account (liferea string).</comment>
+  </data>
+  <data name="NewOpmlSourceTitle" xml:space="preserve">
+    <value>New OPML Source</value>
+    <comment>Title of the dialog adding an OPML source (liferea string).</comment>
+  </data>
+  <data name="OpmlSourcePrompt" xml:space="preserve">
+    <value>Please specify a local file or an URL pointing to a valid OPML feed list.</value>
+    <comment>OPML source dialog text (liferea string).</comment>
+  </data>
+  <data name="ChooseOpmlFile" xml:space="preserve">
+    <value>Choose OPML File</value>
+    <comment>File chooser title (liferea string).</comment>
+  </data>
+  <data name="OpmlFiles" xml:space="preserve">
+    <value>OPML Files</value>
+    <comment>File chooser filter (liferea string).</comment>
+  </data>
 </root>

@@ -192,7 +192,7 @@ public sealed class SubscriptionUpdater
         Task followUp = Task.CompletedTask;
         await _dispatcher.InvokeAsync(() =>
         {
-            if (EndRun(subscription, run) && Apply(subscription, request, result, parse, flags, type))
+            if (EndRun(subscription, run) && Apply(subscription, request, result, parse, flags, type, metadata))
             {
                 followUp = UpdateAsync(subscription, UpdateFlags.ResetTitle);
             }
@@ -251,6 +251,22 @@ public sealed class SubscriptionUpdater
             AllowCommands = true,
         };
 
+    /// <summary>
+    /// The parse started from the metadata as it was before the download; keys changed meanwhile
+    /// (a node source's sync state) keep their new values instead of being reset by the parse.
+    /// liferea copied the metadata after the download, so it had no such window.
+    /// </summary>
+    private static void KeepChangesMadeMeanwhile(MetadataList before, MetadataList now, MetadataList parsed)
+    {
+        foreach (string key in now.Keys.Concat(before.Keys).Distinct(StringComparer.Ordinal).ToList())
+        {
+            if (!now.GetValues(key).SequenceEqual(before.GetValues(key), StringComparer.Ordinal))
+            {
+                parsed.SetValues(key, now.GetValues(key));
+            }
+        }
+    }
+
     private static bool IsProcessable(UpdateResult result) =>
         result.HttpStatus is not 304 and < 400 && result.Data is not null && result.FilterErrors is null && result.UpdateError is null;
 
@@ -273,7 +289,7 @@ public sealed class SubscriptionUpdater
 
     /// <summary>Applies a download to the subscription (liferea's subscription_process_update_result). Model thread.</summary>
     /// <returns>Whether a discovered feed link is to be updated next.</returns>
-    private bool Apply(Subscription subscription, UpdateRequest request, UpdateResult result, FeedParseResult? parse, UpdateFlags flags, ISubscriptionType? type)
+    private bool Apply(Subscription subscription, UpdateRequest request, UpdateResult result, FeedParseResult? parse, UpdateFlags flags, ISubscriptionType? type, MetadataList before)
     {
         Node? node = subscription.Node;
         int status = result.HttpStatus;
@@ -298,7 +314,10 @@ public sealed class SubscriptionUpdater
             if (status == 401)
             {
                 subscription.Error = FetchError.Auth;
-                AuthRequired?.Invoke(this, new SubscriptionEventArgs(subscription, flags));
+                if (type?.Unauthorized(subscription) != true)
+                {
+                    AuthRequired?.Invoke(this, new SubscriptionEventArgs(subscription, flags));
+                }
             }
 
             if (status == 410)
@@ -334,6 +353,7 @@ public sealed class SubscriptionUpdater
             }
             else if (parse is not null)
             {
+                KeepChangesMadeMeanwhile(before, subscription.Metadata, parse.Metadata);
                 follow = ApplyParse(subscription, node, parse, flags);
                 toMerge = !follow && parse.Success ? parse : null;
             }

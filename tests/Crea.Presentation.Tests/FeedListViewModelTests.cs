@@ -10,7 +10,7 @@ public sealed class FeedListViewModelTests : IAsyncDisposable
 
     public FeedListViewModelTests()
     {
-        _vm = new FeedListViewModel(_shell.Runtime.FeedList, _shell.Runtime.FaviconStore, _shell.Runtime.SearchFolders);
+        _vm = new FeedListViewModel(_shell.Runtime.FeedList, _shell.Runtime.FaviconStore, _shell.Runtime.SearchFolders, _shell.Runtime.Sources);
     }
 
     public ValueTask DisposeAsync() => _shell.DisposeAsync();
@@ -142,11 +142,11 @@ public sealed class FeedListViewModelTests : IAsyncDisposable
     [Fact]
     public void NodesCannotBeDroppedIntoThemselvesOrIntoFeeds()
     {
-        Assert.False(FeedListViewModel.CanDrop(_shell.Folder, _shell.A, DropPosition.Before));
-        Assert.False(FeedListViewModel.CanDrop(_shell.A, _shell.A, DropPosition.After));
-        Assert.False(FeedListViewModel.CanDrop(_shell.C, _shell.A, DropPosition.Into));
-        Assert.True(FeedListViewModel.CanDrop(_shell.C, _shell.Folder, DropPosition.Into));
-        Assert.True(FeedListViewModel.CanDrop(_shell.C, _shell.A, DropPosition.After));
+        Assert.False(_vm.CanDrop(_shell.Folder, _shell.A, DropPosition.Before));
+        Assert.False(_vm.CanDrop(_shell.A, _shell.A, DropPosition.After));
+        Assert.False(_vm.CanDrop(_shell.C, _shell.A, DropPosition.Into));
+        Assert.True(_vm.CanDrop(_shell.C, _shell.Folder, DropPosition.Into));
+        Assert.True(_vm.CanDrop(_shell.C, _shell.A, DropPosition.After));
     }
 
     [Fact]
@@ -167,19 +167,19 @@ public sealed class FeedListViewModelTests : IAsyncDisposable
     [Fact]
     public void TheMenuOffersWhatTheNodeCanDo()
     {
-        FeedListMenu feed = FeedListViewModel.MenuFor(_shell.A);
+        FeedListMenu feed = _vm.MenuFor(_shell.A);
         Assert.True(feed.Update);
         Assert.False(feed.UpdateIsFolder);
         Assert.False(feed.New);
         Assert.False(feed.Rebuild);
 
-        FeedListMenu folder = FeedListViewModel.MenuFor(_shell.Folder);
+        FeedListMenu folder = _vm.MenuFor(_shell.Folder);
         Assert.True(folder.Update);
         Assert.True(folder.UpdateIsFolder);
         Assert.True(folder.New);
 
         Node search = _shell.Runtime.FeedList.Registry.Create(NodeProviders.SearchFolder);
         search.SearchFolder = new SearchFolderDefinition();
-        Assert.True(FeedListViewModel.MenuFor(search).Rebuild);
+        Assert.True(_vm.MenuFor(search).Rebuild);
     }
 }
