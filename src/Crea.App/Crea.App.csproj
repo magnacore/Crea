@@ -37,6 +37,10 @@
     <ProjectReference Include="../Crea.Sources/Crea.Sources.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.App.Tests" />
+  </ItemGroup>
+
   <!-- Chromium on Linux and Windows reads icudtl.dat, the .pak files and locales/ from the
        directory that holds libcef, but the cef.runtime packages put them in Resources/.
        Copy them up beside libcef after build and after publish so every Chromium process finds them.

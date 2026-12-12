@@ -39,6 +39,7 @@ public sealed class CefWebContentView : IWebContentView
         _browser.LifeSpanHandler = new PopupHandler(this);
         _browser.ContextMenuHandler = new MenuHandler(this);
         _browser.KeyboardHandler = new KeyHandler(this);
+        _browser.FocusHandler = new FocusPolicy();
         _browser.BrowserInitialized += () => Dispatcher.UIThread.Post(ApplyZoom);
         _browser.TitleChanged += (_, title) => Dispatcher.UIThread.Post(() => TitleChanged?.Invoke(this, title));
         _browser.AddressChanged += (_, address) => Dispatcher.UIThread.Post(() => AddressChanged?.Invoke(this, address));
@@ -378,6 +379,26 @@ public sealed class CefWebContentView : IWebContentView
 
             Dispatcher.UIThread.Post(() => owner.KeyPressed?.Invoke(owner, (key, modifiers)));
             return true;
+        }
+    }
+
+    /// <summary>
+    /// Chromium never takes the keyboard focus by itself. Loading a page asked for it (focus source
+    /// "navigation"), so selecting an item with the mouse moved the focus into the item view and the
+    /// arrow keys no longer moved through the item list; liferea's WebKit view did not do that. A click
+    /// into a page still gives it the focus.
+    /// </summary>
+    internal sealed class FocusPolicy : FocusHandler
+    {
+        /// <summary>Whether Chromium may take the focus for a reason (the decision <see cref="OnSetFocus"/> makes).</summary>
+        /// <param name="source">Why Chromium wants the focus.</param>
+        /// <returns>True to let it.</returns>
+        public static bool Allows(CefFocusSource source) => source != CefFocusSource.Navigation;
+
+        /// <inheritdoc />
+        protected override bool OnSetFocus(CefBrowser browser, CefFocusSource source)
+        {
+            return !Allows(source);
         }
     }
 
