@@ -27,6 +27,7 @@ public sealed class ItemMerging
     private readonly SearchFolders _searchFolders;
     private readonly IModelDispatcher _dispatcher;
     private readonly Func<int> _defaultMaxItems;
+    private readonly Func<Node, bool> _syncsItemState;
 
     /// <summary>Creates the service.</summary>
     /// <param name="feedList">The feed list.</param>
@@ -35,8 +36,10 @@ public sealed class ItemMerging
     /// <param name="searchFolders">Search folder membership.</param>
     /// <param name="dispatcher">Runs work on the model thread.</param>
     /// <param name="defaultMaxItems">Reads the <c>maxitemcount</c> setting.</param>
-    public ItemMerging(FeedList feedList, ItemRepository items, FeedListRepository nodes, SearchFolders searchFolders, IModelDispatcher dispatcher, Func<int> defaultMaxItems)
+    /// <param name="syncsItemState">Whether a node belongs to a node source that syncs read and flag state (its downloads may change them); none when null.</param>
+    public ItemMerging(FeedList feedList, ItemRepository items, FeedListRepository nodes, SearchFolders searchFolders, IModelDispatcher dispatcher, Func<int> defaultMaxItems, Func<Node, bool>? syncsItemState = null)
     {
+        _syncsItemState = syncsItemState ?? (static _ => false);
         _feedList = feedList ?? throw new ArgumentNullException(nameof(feedList));
         _items = items ?? throw new ArgumentNullException(nameof(items));
         _nodes = nodes ?? throw new ArgumentNullException(nameof(nodes));
@@ -75,7 +78,7 @@ public sealed class ItemMerging
             MergeOptions options = new(
                 CacheLimit.MaxItems(subscription.CacheLimit, _defaultMaxItems(), parse.Items.Count),
                 AllowUpdates: parse.IsValidXml,
-                AllowStateChanges: false, // remote sources that sync item state arrive with phase 11
+                AllowStateChanges: _syncsItemState(node), // liferea's NODE_SOURCE_CAPABILITY_ITEM_STATE_SYNC
                 MarkAsRead: subscription.MarkAsRead);
             SearchFolderSnapshot snapshot = _searchFolders.Snapshot();
             string nodeId = node.Id;

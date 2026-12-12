@@ -29,6 +29,32 @@ public sealed class FeedListTests : IDisposable
     }
 
     [Fact]
+    public void SortFeedsOrdersOneFolderByTitleIgnoringCase()
+    {
+        Node folder = _h.AddFolder("Folder");
+        Node b = _h.AddFeed("Banana", folder);
+        Node a = _h.AddFeed("apple", folder);
+        Node inner = _h.AddFolder("cherry", folder);
+        Node deep = _h.AddFeed("Zebra", inner);
+        Node deeper = _h.AddFeed("aardvark", inner);
+        List<Node> moved = [];
+        _h.FeedList.NodeMoved += (_, node) => moved.Add(node);
+        int saves = _h.Saves;
+
+        _h.FeedList.SortChildren(folder);
+
+        Assert.Equal([a, b, inner], folder.Children);
+        Assert.Equal([deep, deeper], inner.Children); // not recursive
+        Assert.Equal([a, b, inner], moved);
+        _h.Clock.Advance(FeedList.SaveDelay);
+        Assert.Equal(saves + 1, _h.Saves);
+
+        moved.Clear();
+        _h.FeedList.SortChildren(folder);
+        Assert.Empty(moved);
+    }
+
+    [Fact]
     public void AddingANodeStoresItAndSchedulesASave()
     {
         List<Node> added = [];

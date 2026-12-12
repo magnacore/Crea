@@ -475,6 +475,181 @@ public sealed class SubscriptionUpdaterTests : IAsyncDisposable
     }
 
     /// <summary>A fetcher answering with a script, recording requests.</summary>
+    [Fact]
+    public async Task MetadataChangedDuringTheDownloadIsKept()
+    {
+        Subscription subscription = Feed();
+        subscription.Metadata.Set("sync-time", "1");
+        subscription.Metadata.Set("dropped", "x");
+        _fetcher.Respond = _ =>
+        {
+            subscription.Metadata.Set("sync-time", "2"); // a node source records its sync meanwhile
+            subscription.Metadata.SetValues("dropped", []);
+            return Ok(Rss);
+        };
+
+        await _updater.UpdateAsync(subscription, UpdateFlags.None);
+
+        Assert.Equal("2", subscription.Metadata.Get("sync-time"));
+        Assert.Null(subscription.Metadata.Get("dropped"));
+    }
+
+    [Fact]
+    public async Task AFeedOfAnAccountThatIsNotLoggedInWaitsSilently()
+    {
+        Subscription subscription = Feed();
+        _updater.Policy = new Policy { LoggedIn = false };
+        _fetcher.Respond = _ => Ok(Rss);
+
+        await _updater.UpdateAsync(subscription, UpdateFlags.PriorityHigh);
+
+        Assert.Empty(_fetcher.Requests);
+        Assert.Empty(_notifications);
+        Assert.Empty(_updates);
+    }
+
+    [Fact]
+    public async Task ServerProvidedSubscriptionsMayNotUseLocalSources()
+    {
+        Subscription mine = Feed();
+        Subscription theirs = Feed(source: "https://example.com/other.xml");
+        _updater.Policy = new Policy { Untrusted = theirs };
+        _fetcher.Respond = request => Ok(Rss, request.Source);
+
+        await _updater.UpdateAsync(mine, UpdateFlags.None);
+        await _updater.UpdateAsync(theirs, UpdateFlags.None);
+
+        Assert.Equal([true, false], _fetcher.Requests.Select(request => request.AllowLocalSources));
+        Assert.Equal([true, false], _fetcher.Requests.Select(request => request.AllowCommands));
+    }
+
+    [Fact]
+    public async Task ASubscriptionTypePreparesTheRequestAndProcessesTheDownload()
+    {
+        Subscription subscription = Feed();
+        RecordingType type = new() { Prepare = request => request with { Source = "https://example.com/api", Method = "POST" } };
+        _updater.Policy = new Policy { Type = type };
+        subscription.Error = FetchError.Net;
+        _fetcher.Respond = request => Ok("{\"not\": \"a feed\"}", request.Source);
+
+        await _updater.UpdateAsync(subscription, UpdateFlags.PriorityHigh);
+
+        UpdateRequest request = Assert.Single(_fetcher.Requests);
+        Assert.Equal("https://example.com/api", request.Source);
+        Assert.Equal("POST", request.Method);
+        (Subscription processed, UpdateResult result, UpdateFlags flags) = Assert.Single(type.Processed);
+        Assert.Same(subscription, processed);
+        Assert.Equal("{\"not\": \"a feed\"}", Encoding.UTF8.GetString(result.Data!));
+        Assert.Equal(UpdateFlags.PriorityHigh, flags);
+        Assert.True(type.ProcessedOnModelThread);
+        Assert.Equal(FetchError.None, subscription.Error); // not a parse error: nothing was parsed as a feed
+        Assert.Null(Assert.Single(_updates).Parse);
+        Assert.Equal("\"e2\"", subscription.UpdateState.ETag);
+    }
+
+    [Fact]
+    public async Task ItemsATypeReadIsHandedOnForMerging()
+    {
+        Subscription subscription = Feed();
+        FeedParseResult items = new FeedParser().Parse(new FeedParseRequest(Rss, Source, new MetadataList()));
+        _updater.Policy = new Policy { Type = new RecordingType { Result = items } };
+        _fetcher.Respond = request => Ok("{}", request.Source);
+
+        await _updater.UpdateAsync(subscription, UpdateFlags.None);
+
+        Assert.Same(items, Assert.Single(_updates).Parse);
+        Assert.Equal("My title", subscription.Node!.Title); // the feed's own fields are the type's business
+        Assert.Null(subscription.FeedFormat);
+    }
+
+    [Fact]
+    public async Task ASubscriptionTypeCanSkipTheUpdate()
+    {
+        Subscription subscription = Feed();
+        _updater.Policy = new Policy { Type = new RecordingType { Prepare = _ => null } };
+
+        await _updater.UpdateAsync(subscription, UpdateFlags.None);
+
+        Assert.Empty(_fetcher.Requests);
+        Assert.False(_updater.IsUpdating(subscription));
+        Assert.Empty(_updates);
+    }
+
+    [Fact]
+    public async Task ASubscriptionTypeIsNotGivenFailedDownloads()
+    {
+        Subscription subscription = Feed();
+        RecordingType type = new();
+        _updater.Policy = new Policy { Type = type };
+        _fetcher.Respond = request => new UpdateResult { Source = request.Source, HttpStatus = 401 };
+
+        await _updater.UpdateAsync(subscription, UpdateFlags.None);
+
+        Assert.Empty(type.Processed);
+        Assert.Equal(FetchError.Auth, subscription.Error);
+        Assert.Single(_authRequests);
+    }
+
+    [Fact]
+    public async Task ATypeCanTakeOverAnUnauthorizedAnswer()
+    {
+        Subscription subscription = Feed();
+        RecordingType type = new() { HandlesUnauthorized = true };
+        _updater.Policy = new Policy { Type = type };
+        _fetcher.Respond = request => new UpdateResult { Source = request.Source, HttpStatus = 401 };
+
+        await _updater.UpdateAsync(subscription, UpdateFlags.None);
+
+        Assert.Equal(1, type.Unauthorized);
+        Assert.Equal(FetchError.Auth, subscription.Error);
+        Assert.Empty(_authRequests);
+    }
+
+    private sealed class Policy : ISubscriptionPolicy
+    {
+        public bool LoggedIn { get; init; } = true;
+
+        public Subscription? Untrusted { get; init; }
+
+        public ISubscriptionType? Type { get; init; }
+
+        public bool MayUpdate(Subscription subscription) => LoggedIn;
+
+        public bool IsTrusted(Subscription subscription) => !ReferenceEquals(subscription, Untrusted);
+
+        public ISubscriptionType? TypeOf(Subscription subscription) => Type;
+    }
+
+    private sealed class RecordingType : ISubscriptionType
+    {
+        public Func<UpdateRequest, UpdateRequest?> Prepare { get; init; } = request => request;
+
+        public List<(Subscription Subscription, UpdateResult Result, UpdateFlags Flags)> Processed { get; } = [];
+
+        public bool ProcessedOnModelThread { get; private set; }
+
+        UpdateRequest? ISubscriptionType.Prepare(Subscription subscription, UpdateRequest request) => Prepare(request);
+
+        public FeedParseResult? Result { get; init; }
+
+        public bool HandlesUnauthorized { get; init; }
+
+        public int Unauthorized { get; private set; }
+
+        bool ISubscriptionType.Unauthorized(Subscription subscription)
+        {
+            Unauthorized++;
+            return HandlesUnauthorized;
+        }
+
+        public FeedParseResult? Process(Subscription subscription, UpdateResult result, UpdateFlags flags)
+        {
+            ProcessedOnModelThread = ModelThread.IsCurrent;
+            Processed.Add((subscription, result, flags));
+            return Result;
+        }
+    }
+
     private sealed class ScriptedFetcher : IUpdateFetcher
     {
         public List<UpdateRequest> Requests { get; } = [];

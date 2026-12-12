@@ -81,6 +81,22 @@ public sealed class LocalFetcherTests : IDisposable
     }
 
     [Fact]
+    public async Task ServerProvidedSourcesNeverRunCommandsOrReadFiles()
+    {
+        string path = Path.Combine(_directory, "secret.xml");
+        File.WriteAllText(path, "<rss>secret</rss>");
+
+        foreach (string source in (string[])["|" + Script("test-feed-script.sh"), path, new Uri(path).AbsoluteUri])
+        {
+            UpdateResult result = await Fetch(new UpdateRequest(source) { AllowCommands = true, AllowLocalSources = false });
+            Assert.Null(result.Data);
+            Assert.StartsWith("Only web addresses can be fetched", result.UpdateError, StringComparison.Ordinal);
+        }
+
+        Assert.Equal("<rss>http</rss>", Text(await Fetch(new UpdateRequest("https://a.example/feed") { AllowLocalSources = false })));
+    }
+
+    [Fact]
     public async Task Command_TimeoutIs504()
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "POSIX shell.");

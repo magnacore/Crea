@@ -25,7 +25,7 @@ public sealed class Node
     public string Id { get; internal set; }
 
     /// <summary>The node kind.</summary>
-    public INodeProvider Provider { get; }
+    public INodeProvider Provider { get; private set; }
 
     /// <summary>What this node supports.</summary>
     public NodeCapabilities Capabilities => Provider.Capabilities;
@@ -61,6 +61,9 @@ public sealed class Node
 
     /// <summary>The search folder's rules and options; set only for search folders.</summary>
     public SearchFolderDefinition? SearchFolder { get; set; }
+
+    /// <summary>How far this node of an online account is in sync (only used inside node sources).</summary>
+    public NodeSyncState SyncState { get; set; }
 
     /// <summary>The node source type id (e.g. "fl_ttrss"); set only for node sources.</summary>
     public string? SourceType { get; set; }
@@ -173,6 +176,32 @@ public sealed class Node
 
         Subscription = subscription;
         subscription.Node = this;
+    }
+
+    /// <summary>
+    /// Turns a node source root into a plain folder (liferea's node_source_convert_to_local): the
+    /// source's subscription is detached and its type forgotten; id, title and children stay.
+    /// </summary>
+    /// <returns>The detached subscription, or null.</returns>
+    /// <exception cref="InvalidOperationException">The node is not a node source.</exception>
+    public Subscription? ConvertToFolder()
+    {
+        if (!ReferenceEquals(Provider, NodeProviders.Source))
+        {
+            throw new InvalidOperationException($"Node {Id} is not a node source.");
+        }
+
+        Subscription? detached = Subscription;
+        if (detached is not null)
+        {
+            detached.Node = null;
+            Subscription = null;
+        }
+
+        Provider = NodeProviders.Folder;
+        SourceType = null;
+        SyncState = NodeSyncState.InSync;
+        return detached;
     }
 
     /// <inheritdoc />

@@ -103,6 +103,32 @@ public sealed class MetadataList
         }
     }
 
+    /// <summary>Replaces all values of <paramref name="key"/> with <paramref name="values"/>, unchecked; none removes the key.</summary>
+    /// <param name="key">The metadata key.</param>
+    /// <param name="values">The values, in order.</param>
+    public void SetValues(string key, IEnumerable<string> values)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(key);
+        ArgumentNullException.ThrowIfNull(values);
+        List<string> list = [.. values];
+        int index = _pairs.FindIndex(pair => string.Equals(pair.Key, key, StringComparison.Ordinal));
+        if (index >= 0)
+        {
+            if (list.Count == 0)
+            {
+                _pairs.RemoveAt(index);
+            }
+            else
+            {
+                _pairs[index] = (key, list);
+            }
+        }
+        else if (list.Count > 0)
+        {
+            _pairs.Add((key, list));
+        }
+    }
+
     /// <summary>Replaces all values of <paramref name="key"/> with <paramref name="value"/>, unchecked.</summary>
     /// <param name="key">The metadata key.</param>
     /// <param name="value">The value.</param>

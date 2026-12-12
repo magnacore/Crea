@@ -2,6 +2,7 @@ using System.Globalization;
 using Crea.Core.Model;
 using Crea.Opml;
 using Crea.Services.Resources;
+using Crea.Services.Sources;
 using Crea.Storage;
 
 namespace Crea.Services;
@@ -11,7 +12,8 @@ namespace Crea.Services;
 /// <param name="NodesToUpdate">Subscriptions new to Crea, to update right away (liferea's needsUpdate).</param>
 /// <param name="Problems">Outlines that could not be read.</param>
 /// <param name="UsedDefault">Whether the bundled default feed list was loaded because there was none.</param>
-public sealed record FeedListLoadResult(Node Root, IReadOnlyList<Node> NodesToUpdate, IReadOnlyList<string> Problems, bool UsedDefault);
+/// <param name="UnreadableSourceTrees">Node sources whose tree file exists but could not be read: neither overwritten nor cleaned up after.</param>
+public sealed record FeedListLoadResult(Node Root, IReadOnlyList<Node> NodesToUpdate, IReadOnlyList<string> Problems, bool UsedDefault, IReadOnlySet<Node> UnreadableSourceTrees);
 
 /// <summary>The feed list file exists but cannot be read; Crea must not start over it.</summary>
 /// <param name="message">What went wrong, and where the backup is.</param>
@@ -21,7 +23,9 @@ public sealed class FeedListLoadException(string message) : Exception(message);
 /// Loads the feed list at startup (liferea's node_source_setup_root and node_source_import_feedlist):
 /// the trusted <c>feedlist.opml</c>, backed up as <c>feedlist.opml.backup</c> once it has been read,
 /// or the bundled default feed list for the user's language when there is none; then the stored
-/// state of every subscription and node, and the removal of stored nodes that are gone.
+/// state of every subscription and node, and the removal of stored nodes that are gone. The tree
+/// below each node source comes from its own file (<see cref="NodeSourceFiles"/>), read before the
+/// cleanup so its nodes keep their items.
 /// </summary>
 public static class FeedListLoader
 {
@@ -30,9 +34,10 @@ public static class FeedListLoader
     /// <param name="registry">The node registry to create nodes in.</param>
     /// <param name="nodes">Node and subscription storage.</param>
     /// <param name="culture">The UI culture, choosing the default feed list.</param>
+    /// <param name="sourceTreeDirectory">Where node source tree files are (Crea's data folder); null reads none.</param>
     /// <returns>The loaded tree.</returns>
     /// <exception cref="FeedListLoadException">The feed list file exists but cannot be read.</exception>
-    public static FeedListLoadResult Load(string feedListPath, NodeRegistry registry, FeedListRepository nodes, CultureInfo culture)
+    public static FeedListLoadResult Load(string feedListPath, NodeRegistry registry, FeedListRepository nodes, CultureInfo culture, string? sourceTreeDirectory = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(feedListPath);
         ArgumentNullException.ThrowIfNull(registry);
@@ -63,6 +68,24 @@ public static class FeedListLoader
             usedDefault = true;
         }
 
+        List<Node> toUpdate = [.. imported.NodesToUpdate];
+        List<string> problems = [.. imported.Errors];
+        HashSet<Node> unreadable = [];
+        if (sourceTreeDirectory is not null)
+        {
+            foreach (Node source in Descendants(root).Where(static node => ReferenceEquals(node.Provider, NodeProviders.Source)).ToList())
+            {
+                SourceTreeLoad tree = NodeSourceFiles.Import(sourceTreeDirectory, registry, source);
+                toUpdate.AddRange(tree.NodesToUpdate);
+                problems.AddRange(tree.Problems);
+                if (tree.Unreadable)
+                {
+                    unreadable.Add(source);
+                    problems.Add(ServicesText.Get("SourceTreeUnreadable", NodeSourceFiles.PathOf(sourceTreeDirectory, source)));
+                }
+            }
+        }
+
         foreach (Node node in Descendants(root))
         {
             if (node.Subscription is not null)
@@ -73,8 +96,13 @@ public static class FeedListLoader
             nodes.SaveNode(node);
         }
 
-        nodes.RemoveNodesNotIn(root);
-        return new FeedListLoadResult(root, imported.NodesToUpdate, imported.Errors, usedDefault);
+        // Without a tree that could not be read, its stored nodes and items would look stale.
+        if (unreadable.Count == 0)
+        {
+            nodes.RemoveNodesNotIn(root);
+        }
+
+        return new FeedListLoadResult(root, toUpdate, problems, usedDefault, unreadable);
     }
 
     /// <summary>

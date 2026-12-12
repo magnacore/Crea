@@ -161,4 +161,8 @@
     <value>"{0}" is discontinued. Crea won't update it anymore!</value>
     <comment>Notification after an HTTP 410 answer.</comment>
   </data>
+  <data name="NotAWebSource" xml:space="preserve">
+    <value>Only web addresses can be fetched for this subscription: {0}</value>
+    <comment>Refusal of a command or local file that a server provided. {0} the source.</comment>
+  </data>
 </root>

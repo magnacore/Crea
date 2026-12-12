@@ -19,6 +19,7 @@ public sealed class ContentView
     private readonly ItemEnrichment _enrichment;
     private readonly IModelDispatcher _dispatcher;
     private readonly Func<PageOptions> _options;
+    private readonly Func<Node, NodeSourceFacts?> _nodeSourceFacts;
     private readonly List<Task> _work = [];
     private long _currentItemId;
     private string? _currentNodeId;
@@ -32,8 +33,10 @@ public sealed class ContentView
     /// <param name="enrichment">Fetches comment feeds.</param>
     /// <param name="dispatcher">Runs work on the model thread.</param>
     /// <param name="options">The current theme and viewport.</param>
-    public ContentView(FeedList feedList, ItemList itemList, ItemState itemState, ItemRepository items, ItemEnrichment enrichment, IModelDispatcher dispatcher, Func<PageOptions> options)
+    /// <param name="nodeSourceFacts">What the node page says about a node's node source; nothing when null.</param>
+    public ContentView(FeedList feedList, ItemList itemList, ItemState itemState, ItemRepository items, ItemEnrichment enrichment, IModelDispatcher dispatcher, Func<PageOptions> options, Func<Node, NodeSourceFacts?>? nodeSourceFacts = null)
     {
+        _nodeSourceFacts = nodeSourceFacts ?? (static _ => null);
         _feedList = feedList ?? throw new ArgumentNullException(nameof(feedList));
         _items = items ?? throw new ArgumentNullException(nameof(items));
         _enrichment = enrichment ?? throw new ArgumentNullException(nameof(enrichment));
@@ -199,7 +202,7 @@ public sealed class ContentView
         PageOptions options = _options();
 
         // Node pages are small; rendered here, where the node may be read safely.
-        RenderedPage page = NodePage.Render(new NodeView(node, node.BaseUrl), options);
+        RenderedPage page = NodePage.Render(new NodeView(node, node.BaseUrl, _nodeSourceFacts(node)), options);
         await Deliver(page, generation, update).ConfigureAwait(false);
     }
 

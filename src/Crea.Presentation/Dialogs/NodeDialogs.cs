@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Crea.Core.Model;
 using Crea.Presentation.Resources;
 using Crea.Services;
+using Crea.Services.Sources;
 
 namespace Crea.Presentation.Dialogs;
 
@@ -35,13 +36,19 @@ public sealed partial class NameDialogViewModel : DialogViewModel
     [ObservableProperty]
     private string _name;
 
-    /// <summary>"New Folder": adds a folder where new nodes go and selects it.</summary>
-    /// <param name="feedList">The feed list.</param>
+    /// <summary>"New Folder": adds a folder where new nodes go (through the node source the selection is in) and selects it.</summary>
+    /// <param name="sources">The node sources, which hold the feed list.</param>
     /// <returns>The dialog.</returns>
-    public static NameDialogViewModel NewFolder(FeedList feedList)
+    public static NameDialogViewModel NewFolder(NodeSources sources)
     {
-        ArgumentNullException.ThrowIfNull(feedList);
-        return new NameDialogViewModel(PresentationText.Get("NewFolderTitle"), PresentationText.Get("FolderName"), PresentationText.Get("AcceptCreate"), string.Empty, name => feedList.Selected = feedList.AddFolder(name));
+        ArgumentNullException.ThrowIfNull(sources);
+        return new NameDialogViewModel(PresentationText.Get("NewFolderTitle"), PresentationText.Get("FolderName"), PresentationText.Get("AcceptCreate"), string.Empty, name =>
+        {
+            if (sources.AddFolder(name) is Node folder)
+            {
+                sources.FeedList.Selected = folder;
+            }
+        });
     }
 
     /// <summary>"Rename": a folder's title.</summary>

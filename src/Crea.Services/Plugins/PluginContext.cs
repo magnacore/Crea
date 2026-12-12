@@ -114,7 +114,7 @@ internal sealed class PluginContext : IPluginContext, IFeedListApi, IItemListApi
 
     public Node? Find(string id) => _host.FeedList.Find(id);
 
-    public Node Subscribe(string url) => _host.Updates.AddSubscription(new Subscription(url));
+    public Node? Subscribe(string url) => _host.Updates.AddSubscription(new Subscription(url));
 
     public void Update(Node node) => _host.Updates.Update(node, UpdateFlags.PriorityHigh);
 

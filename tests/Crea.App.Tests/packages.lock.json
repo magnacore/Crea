@@ -448,7 +448,8 @@
           "Avalonia.Desktop": "[11.3.23, )",
           "Avalonia.Themes.Fluent": "[11.3.23, )",
           "CefGlue.Next.Avalonia": "[156.8078.80, )",
-          "Crea.Presentation": "[0.1.0, )"
+          "Crea.Presentation": "[0.1.0, )",
+          "Crea.Sources": "[0.1.0, )"
         }
       },
       "crea.core": {
@@ -519,6 +520,12 @@
           "Crea.Rendering": "[0.1.0, )",
           "Crea.Sdk": "[0.1.0, )",
           "Crea.Storage": "[0.1.0, )"
+        }
+      },
+      "crea.sources": {
+        "type": "Project",
+        "dependencies": {
+          "Crea.Services": "[0.1.0, )"
         }
       },
       "crea.storage": {

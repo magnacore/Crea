@@ -44,7 +44,7 @@ public sealed class FileBitmapConverter : IValueConverter
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
-/// <summary>The icon of a node type (feed, folder, search folder, news bin) from the window's geometry resources.</summary>
+/// <summary>The icon of a node type (feed, folder, search folder, news bin, node source) from the window's geometry resources.</summary>
 public sealed class NodeKindIconConverter : IValueConverter
 {
     /// <inheritdoc />
@@ -55,6 +55,7 @@ public sealed class NodeKindIconConverter : IValueConverter
             "folder" => "IconFolder",
             "vfolder" => "IconSearch",
             "newsbin" => "IconNewsBin",
+            "source" => "IconSource",
             _ => "IconFeed",
         };
         return Application.Current?.TryFindResource(key, out object? geometry) == true ? geometry as Geometry : null;

@@ -157,7 +157,7 @@ public sealed class FeedUpdatesTests : IAsyncDisposable
         Node folder = _h.AddFolder("Folder");
         _h.FeedList.Selected = folder;
 
-        Node feed = _updates.AddSubscription(new Subscription("https://new.example/feed"));
+        Node feed = Assert.IsType<Node>(_updates.AddSubscription(new Subscription("https://new.example/feed")));
         Assert.Equal("New Subscription", feed.Title);
         Assert.Equal(folder, feed.Parent);
         await _updates.WhenIdleAsync();

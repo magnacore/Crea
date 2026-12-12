@@ -8,7 +8,8 @@ namespace Crea.Rendering;
 /// <param name="Title">The source's title.</param>
 /// <param name="Type">The source type id ("fl_dummy", "fl_ttrss", ...).</param>
 /// <param name="LoginState">The login state, for sources that log in; null otherwise.</param>
-public sealed record NodeSourceFacts(string Title, string Type, int? LoginState);
+/// <param name="StoredType">For "fl_dummy", the unknown type id the feed list names; null otherwise.</param>
+public sealed record NodeSourceFacts(string Title, string Type, int? LoginState, string? StoredType = null);
 
 /// <summary>
 /// The JSON documents liferea handed to its pages (item_to_json, node_to_json), with liferea's

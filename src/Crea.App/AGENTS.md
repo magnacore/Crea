@@ -10,7 +10,7 @@ The desktop application: the Avalonia window that draws `Crea.Presentation`, Cre
 - `HeadlinesPage.axaml(.cs)` — item list (Normal/Wide row templates, gestures, item menu) and the item view.
 - `Web/` — `IWebContentView` (Crea's web view abstraction), `CefWebContentView`, `HeadlinesWebView` (two browsers: Crea's pages with scripts, web pages per `disable-javascript`), `CreaSchemes` (`crea:`, `gopher:`, `feed:`).
 - `Dialogs/` — `DialogWindow` (every modal dialog: the view model's template from `SimpleDialogViews.axaml`, `SearchDialogViews.axaml`, `PropertiesDialogView.axaml`, merged in `App.axaml`; Cancel and accept), `PreferencesWindow`, `AboutWindow`, `MessageDialog` (confirmations, messages), `ShortcutsWindow`.
-- `AvaloniaUiServices`, `WindowShell` (plugins' `IShell`), `AvaloniaModelDispatcher`, `AvaloniaColorSchemeMonitor` (Windows, macOS), `Converters.cs`, `Resources/AppStrings.resx`.
+- `AvaloniaUiServices`, `WindowShell` (plugins' `IShell`), `AvaloniaModelDispatcher`, `AvaloniaColorSchemeMonitor` (Windows, macOS), `Converters.cs` (incl. the node kind icons), `Resources/AppStrings.resx`. `App` hands `Crea.Sources.BuiltInSources` to `CreaRuntimeOptions.NodeSourceTypes`.
 
 ## Local Contracts
 - **Chromium subprocesses:** Chromium re-runs `crea` with `--type=...` for renderer/GPU/utility processes. `Main` must hand those runs to `CefSubProcess.Run` before any other work, and only those: calling it from the main process aborts (SIGTRAP, "Invalid file descriptor to ICU data").

@@ -260,7 +260,7 @@ public sealed class DialogTests : IAsyncDisposable
     public async Task ANewFolderIsAddedAndSelected()
     {
         _shell.Runtime.FeedList.Selected = _shell.Folder;
-        NameDialogViewModel dialog = NameDialogViewModel.NewFolder(_shell.Runtime.FeedList);
+        NameDialogViewModel dialog = NameDialogViewModel.NewFolder(_shell.Runtime.Sources);
 
         Assert.False(await dialog.AcceptAsync());
         dialog.Name = " Inner ";

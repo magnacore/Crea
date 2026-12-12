@@ -89,6 +89,7 @@
                 <MenuItem Name="ToolsMenu">
                   <MenuItem Click="OnMenu" Tag="DiscoverFeeds" />
                   <MenuItem Click="OnMenu" Tag="UpdateMonitor" />
+                  <MenuItem Click="OnMenu" Tag="SortFeedsTools" />
                   <Separator />
                   <MenuItem Click="OnMenu" Tag="Preferences" />
                   <Separator />

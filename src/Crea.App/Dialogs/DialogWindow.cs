@@ -98,6 +98,9 @@ public sealed class DialogWindow : Window
             SearchFolderViewModel => "SearchFolder",
             AdvancedSearchViewModel => "AdvancedSearch",
             AuthViewModel => "Auth",
+            SourceTypeChooserViewModel => "SourceTypeChooser",
+            SourceAccountViewModel => "SourceAccount",
+            OpmlSourceViewModel => "OpmlSource",
             _ => throw new ArgumentOutOfRangeException(nameof(dialog), dialog.GetType().Name, "No view for this dialog."),
         };
         return Application.Current?.TryFindResource(key, out object? template) == true && template is IDataTemplate found

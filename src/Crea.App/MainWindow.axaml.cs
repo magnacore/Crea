@@ -242,6 +242,9 @@ public sealed partial class MainWindow : Window
             case "Quit":
                 await _vm.ExecuteAsync(AppAction.Quit).ConfigureAwait(true);
                 break;
+            case "SortFeedsTools":
+                _vm.SortFeeds();
+                break;
             case "DiscoverFeeds":
                 _vm.DiscoverFeeds();
                 break;
@@ -765,7 +768,7 @@ public sealed partial class MainWindow : Window
 
     private void OnFeedTreeDragOver(object? sender, DragEventArgs e)
     {
-        e.DragEffects = DropOf(e) is (Node dragged, Node target, DropPosition position) && FeedListViewModel.CanDrop(dragged, target, position)
+        e.DragEffects = DropOf(e) is (Node dragged, Node target, DropPosition position) && _vm.FeedList.CanDrop(dragged, target, position)
             ? DragDropEffects.Move
             : DragDropEffects.None;
     }
@@ -786,7 +789,7 @@ public sealed partial class MainWindow : Window
         }
 
         Node node = row.Node;
-        FeedListMenu menu = FeedListViewModel.MenuFor(node);
+        FeedListMenu menu = _vm.FeedList.MenuFor(node);
         List<object> entries = [];
         if (menu.Update)
         {
@@ -795,18 +798,31 @@ public sealed partial class MainWindow : Window
 
         if (menu.New)
         {
-            entries.Add(new MenuItem
+            List<object> news = [];
+            if (menu.NewSubscription)
             {
-                Header = AppText.Get("New"),
-                ItemsSource = new object[]
-                {
-                    Entry("NodeNewSubscription", () => _vm.ShowDialog(DialogKind.NewSubscription, node)),
-                    Entry("NodeNewFolder", () => _vm.ShowDialog(DialogKind.NewFolder, node)),
-                    Entry("NodeNewSearchFolder", () => _vm.ShowDialog(DialogKind.NewSearchFolder, node)),
-                    Entry("NodeNewSource", () => _vm.ShowDialog(DialogKind.NewSource, node)),
-                    Entry("NodeNewNewsBin", () => _vm.ShowDialog(DialogKind.NewNewsBin, node)),
-                },
-            });
+                news.Add(Entry("NodeNewSubscription", () => _vm.ShowDialog(DialogKind.NewSubscription, node)));
+            }
+
+            if (menu.NewFolder)
+            {
+                news.Add(Entry("NodeNewFolder", () => _vm.ShowDialog(DialogKind.NewFolder, node)));
+            }
+
+            if (menu.NewLocal)
+            {
+                news.Add(Entry("NodeNewSearchFolder", () => _vm.ShowDialog(DialogKind.NewSearchFolder, node)));
+                news.Add(Entry("NodeNewSource", () => _vm.ShowDialog(DialogKind.NewSource, node)));
+                news.Add(Entry("NodeNewNewsBin", () => _vm.ShowDialog(DialogKind.NewNewsBin, node)));
+            }
+
+            entries.Add(new MenuItem { Header = AppText.Get("New"), ItemsSource = news });
+        }
+
+        if (menu.SortFeeds)
+        {
+            entries.Add(new Separator());
+            entries.Add(Entry("SortFeeds", () => _vm.SortFeeds(node)));
         }
 
         entries.Add(new Separator());
@@ -834,6 +850,12 @@ public sealed partial class MainWindow : Window
         if (menu.Properties)
         {
             entries.Add(Entry("Properties", () => _vm.ShowDialog(DialogKind.Properties, node)));
+        }
+
+        if (menu.ConvertToLocal)
+        {
+            entries.Add(new Separator());
+            entries.Add(Entry("ConvertToLocal", () => _vm.ConvertToLocal(node)));
         }
 
         new ContextMenu { ItemsSource = entries }.Open(FeedTree);

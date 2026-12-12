@@ -98,11 +98,14 @@ public sealed class DialogWindowTests(HeadlessSession headless)
         DialogViewModel[] dialogs =
         [
             new SimpleSubscriptionViewModel(static _ => Task.FromResult<Node?>(null)),
-            NameDialogViewModel.NewFolder(shell.Runtime.FeedList),
+            NameDialogViewModel.NewFolder(shell.Runtime.Sources),
             NameDialogViewModel.Rename(shell.Runtime.FeedList, shell.Folder),
             new NewsBinViewModel(shell.Runtime.FeedList, shell.Runtime.NewsBins, null),
             new AuthViewModel(shell.Runtime.Updates, shell.Runtime.Plugins, shell.A.Subscription!),
             new AdvancedSearchViewModel("query", static (_, _) => Task.CompletedTask, static _ => Task.CompletedTask, static () => { }),
+            new SourceTypeChooserViewModel(Crea.Sources.BuiltInSources.Create()),
+            new SourceAccountViewModel(shell.Runtime.Sources, new Crea.Sources.TinyTinyRss.TtrssSourceType()),
+            new OpmlSourceViewModel(shell.Runtime.Sources, new Crea.Sources.Opml.OpmlSourceType(), new FakeUi()),
         ];
         foreach (DialogViewModel dialog in dialogs)
         {

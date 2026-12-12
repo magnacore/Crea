@@ -420,6 +420,12 @@
           "Crea.Storage": "[0.1.0, )"
         }
       },
+      "crea.sources": {
+        "type": "Project",
+        "dependencies": {
+          "Crea.Services": "[0.1.0, )"
+        }
+      },
       "crea.storage": {
         "type": "Project",
         "dependencies": {
