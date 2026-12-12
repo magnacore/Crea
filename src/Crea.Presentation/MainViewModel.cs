@@ -75,6 +75,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(CanGoNext));
         };
         runtime.Updater.AuthRequired += (_, e) => _ = AskForCredentialsAsync(e.Subscription);
+        runtime.Sources.AuthRequired += (_, e) => _ = AskForCredentialsAsync(e.Subscription);
+        runtime.Sources.ErrorShown += (_, message) => _ = _ui.ShowErrorAsync(message);
+        runtime.Sources.InfoShown += (_, message) => _ = _ui.ShowInfoAsync(message);
         SyncPluginActions();
     }
 
@@ -481,7 +484,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        _runtime.FeedList.Remove(node);
+        _runtime.Sources.Remove(node);
     }
 
     /// <summary>Rebuilds a search folder (the feed list's Rebuild entry).</summary>
@@ -516,7 +519,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 await NewSubscriptionAsync().ConfigureAwait(true);
                 break;
             case DialogKind.NewFolder:
-                await _ui.ShowDialogAsync(Dialogs.NameDialogViewModel.NewFolder(feedList)).ConfigureAwait(true);
+                await _ui.ShowDialogAsync(Dialogs.NameDialogViewModel.NewFolder(_runtime.Sources)).ConfigureAwait(true);
                 break;
             case DialogKind.NewSearchFolder:
                 Node searchFolder = feedList.Registry.Create(NodeProviders.SearchFolder);

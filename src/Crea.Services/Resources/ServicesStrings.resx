@@ -37,4 +37,16 @@
     <value>Only web addresses can be fetched: {0}</value>
     <comment>Error shown instead of comments when a feed names a file or command as its comment feed.</comment>
   </data>
+  <data name="SourceTreeUnreadable" xml:space="preserve">
+    <value>The subscriptions of a node source could not be read from {0}. The file is kept as it is; stored items are not cleaned up until it can be read.</value>
+    <comment>Feed list load problem.</comment>
+  </data>
+  <data name="LoginNotCompleted" xml:space="preserve">
+    <value>Login for '{0}' has not yet completed! Please wait until login is done.</value>
+    <comment>Error box when the user changes a node source that is still logging in (liferea string).</comment>
+  </data>
+  <data name="ConvertedToLocal" xml:space="preserve">
+    <value>The '{0}' subscription was successfully converted to local feeds!</value>
+    <comment>Info box after "Convert To Local Subscriptions..." (liferea string).</comment>
+  </data>
 </root>

@@ -180,6 +180,22 @@ public sealed class FeedList
             position = IndexOf(parent, _selected) + 1;
         }
 
+        AddNode(node, parent, position);
+    }
+
+    /// <summary>Adds a new node at a given place (liferea's node_set_parent and feedlist_node_imported), then saves it.</summary>
+    /// <param name="node">A registered node without a parent.</param>
+    /// <param name="parent">The new parent.</param>
+    /// <param name="position">The index among the parent's children, or -1 for the end.</param>
+    public void AddNode(Node node, Node parent, int position = -1)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        ArgumentNullException.ThrowIfNull(parent);
+        if (node.Parent is not null)
+        {
+            throw new InvalidOperationException($"Node {node.Id} is already in the feed list.");
+        }
+
         parent.InsertChild(node, position);
         if (node.Subscription is not null)
         {
@@ -211,11 +227,22 @@ public sealed class FeedList
     /// caller updates <see cref="OpmlImportResult.NodesToUpdate"/>.
     /// </summary>
     /// <param name="path">The OPML file.</param>
+    /// <param name="parent">Where the folder goes; null for <see cref="ParentForNewNodes"/>.</param>
     /// <returns>What was imported.</returns>
-    public OpmlImportResult ImportFeedList(string path)
+    public OpmlImportResult ImportFeedList(string path, Node? parent = null)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
-        Node folder = AddFolder(ServicesText.Get("ImportedFeedList"));
+        Node folder = Registry.Create(NodeProviders.Folder);
+        folder.Title = ServicesText.Get("ImportedFeedList");
+        if (parent is null)
+        {
+            AddNode(folder);
+        }
+        else
+        {
+            AddNode(folder, parent);
+        }
+
         OpmlImportResult result = new OpmlImporter(Registry).ImportFile(path, folder, OpmlTrust.Untrusted);
         if (!result.Success)
         {
@@ -304,6 +331,46 @@ public sealed class FeedList
         {
             NodeWasUpdated(newParent);
         }
+    }
+
+    /// <summary>
+    /// Sorts the children of a folder by title, ignoring case (liferea's feed_list_view_sort_folder,
+    /// which 2.0.4 never reached); not recursive. Each child is announced as moved, then the list is saved.
+    /// </summary>
+    /// <param name="folder">The folder or root.</param>
+    public void SortChildren(Node folder)
+    {
+        ArgumentNullException.ThrowIfNull(folder);
+        List<Node> sorted = [.. folder.Children.OrderBy(static child => child.Title.ToLowerInvariant(), StringComparer.Ordinal)];
+        if (sorted.SequenceEqual(folder.Children))
+        {
+            return;
+        }
+
+        for (int index = 0; index < sorted.Count; index++)
+        {
+            folder.InsertChild(sorted[index], index);
+            NodeMoved?.Invoke(this, sorted[index]);
+        }
+
+        NodeWasUpdated(folder);
+    }
+
+    /// <summary>
+    /// Turns a node source root into a folder holding its tree (liferea's
+    /// node_source_convert_to_local): the source's subscription is deleted, the node kept.
+    /// </summary>
+    /// <param name="root">The node source root.</param>
+    public void ConvertToFolder(Node root)
+    {
+        ArgumentNullException.ThrowIfNull(root);
+        if (root.ConvertToFolder() is not null)
+        {
+            _nodes.RemoveSubscription(root.Id);
+        }
+
+        _nodes.SaveNode(root);
+        NodeWasUpdated(root);
     }
 
     /// <summary>A node's title or settings changed (liferea's feedlist_node_was_updated): recount, save, tell.</summary>

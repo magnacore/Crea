@@ -34,6 +34,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Crea.Presentation/Crea.Presentation.csproj" />
+    <ProjectReference Include="../Crea.Sources/Crea.Sources.csproj" />
   </ItemGroup>
 
   <!-- Chromium on Linux and Windows reads icudtl.dat, the .pak files and locales/ from the

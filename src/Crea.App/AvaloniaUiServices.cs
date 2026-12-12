@@ -105,6 +105,9 @@ public sealed class AvaloniaUiServices : IUiServices
     public Task ShowErrorAsync(string message) => MessageDialog.ShowAsync(Window, AppText.Get("AppTitle"), message);
 
     /// <inheritdoc />
+    public Task ShowInfoAsync(string message) => MessageDialog.ShowAsync(Window, AppText.Get("AppTitle"), message);
+
+    /// <inheritdoc />
     public void StartProcess(System.Diagnostics.ProcessStartInfo start)
     {
         ArgumentNullException.ThrowIfNull(start);

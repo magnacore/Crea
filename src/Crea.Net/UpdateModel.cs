@@ -15,6 +15,9 @@ public enum UpdateFlags
 
     /// <summary>Not a feed (favicons, blogrolls): not counted in the "Updating (n / m)" status.</summary>
     NoFeed = 1 << 2,
+
+    /// <summary>A node source updates only its subscription list, not each feed in it (liferea's NODE_SOURCE_UPDATE_ONLY_LIST).</summary>
+    OnlyList = 1 << 16,
 }
 
 /// <summary>
@@ -26,6 +29,13 @@ public sealed record UpdateRequest(string Source)
 {
     /// <summary>The HTTP method.</summary>
     public string Method { get; init; } = "GET";
+
+    /// <summary>
+    /// Whether the source may be a command or a local file. False for subscriptions an online
+    /// account or a remote OPML list created: their addresses come from a server and must stay web
+    /// addresses.
+    /// </summary>
+    public bool AllowLocalSources { get; init; } = true;
 
     /// <summary>A request body (node source APIs), or null.</summary>
     public string? PostData { get; init; }

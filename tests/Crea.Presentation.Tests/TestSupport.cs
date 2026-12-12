@@ -197,6 +197,8 @@ internal sealed class FakeUi : IUiServices
 
     public List<string> Errors { get; } = [];
 
+    public List<string> Infos { get; } = [];
+
     public List<System.Diagnostics.ProcessStartInfo> Started { get; } = [];
 
     public async Task<bool> ShowDialogAsync(Crea.Presentation.Dialogs.DialogViewModel dialog)
@@ -212,6 +214,12 @@ internal sealed class FakeUi : IUiServices
     public Task ShowErrorAsync(string message)
     {
         Errors.Add(message);
+        return Task.CompletedTask;
+    }
+
+    public Task ShowInfoAsync(string message)
+    {
+        Infos.Add(message);
         return Task.CompletedTask;
     }
 

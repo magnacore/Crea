@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Node sources: feed lists Crea keeps in step with somewhere else (liferea's
+       src/node_sources/): an OPML document, TinyTiny RSS, the Google Reader API family
+       (Miniflux, The Old Reader, Reedah) and WebDAV. The framework they plug into is
+       Crea.Services.Sources. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Sources</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Crea.Services/Crea.Services.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Sources.Tests" />
+  </ItemGroup>
+</Project>

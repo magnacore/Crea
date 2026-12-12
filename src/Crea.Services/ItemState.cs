@@ -3,6 +3,11 @@ using Crea.Storage;
 
 namespace Crea.Services;
 
+/// <summary>A read or flag state the user set on an item.</summary>
+/// <param name="Item">The item, already stored with the new state.</param>
+/// <param name="Value">The new state: read, or flagged.</param>
+public sealed record ItemStateChange(Item Item, bool Value);
+
 /// <summary>
 /// Changes to items made by the user (liferea's item_state.c and the state half of itemlist.c):
 /// read and flag state, deleting items, and marking whole nodes read. Every change is stored with
@@ -32,6 +37,16 @@ public sealed class ItemState
 
     /// <summary>Raised after an item's state or content changed and was stored.</summary>
     public event EventHandler<Item>? ItemUpdated;
+
+    /// <summary>
+    /// Raised after the user's action changed an item's read state, once per item (copies and
+    /// "Mark All As Read" included): node sources that sync item state send it on (liferea's
+    /// node_source_item_mark_read). Downloads that bring a state never raise it.
+    /// </summary>
+    public event EventHandler<ItemStateChange>? ReadChanged;
+
+    /// <summary>Raised after the user flagged or unflagged an item (liferea's node_source_item_set_flag).</summary>
+    public event EventHandler<ItemStateChange>? FlagChanged;
 
     /// <summary>Raised after an item was deleted.</summary>
     public event EventHandler<Item>? ItemRemoved;
@@ -76,6 +91,7 @@ public sealed class ItemState
 
         item.IsRead = read;
         StoreState(item);
+        ReadChanged?.Invoke(this, new ItemStateChange(item, read));
         if (read && item.HasValidGuid && item.SourceId is string guid)
         {
             foreach (long duplicateId in _items.FindIdsByGuid(guid))
@@ -102,6 +118,7 @@ public sealed class ItemState
 
         item.IsFlagged = flagged;
         StoreState(item);
+        FlagChanged?.Invoke(this, new ItemStateChange(item, flagged));
     }
 
     /// <summary>Toggles the read state (liferea's itemlist_toggle_read_status).</summary>

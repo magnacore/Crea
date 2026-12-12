@@ -157,8 +157,8 @@ public interface IFeedListApi
 
     /// <summary>Subscribes to a feed where new nodes go, as the user would.</summary>
     /// <param name="url">The feed address.</param>
-    /// <returns>The new feed node.</returns>
-    Node Subscribe(string url);
+    /// <returns>The new feed node, or null when the selected node source adds it later or is not logged in.</returns>
+    Node? Subscribe(string url);
 
     /// <summary>Updates a node and everything below it, as the user would.</summary>
     /// <param name="node">The node.</param>

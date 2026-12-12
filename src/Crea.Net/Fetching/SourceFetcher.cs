@@ -103,6 +103,12 @@ public sealed class SourceFetcher(HttpFetcher http, TimeSpan commandTimeout) : I
     private Task<UpdateResult> FetchRawAsync(UpdateRequest request, CancellationToken cancellationToken)
     {
         string source = request.Source;
+        if (!request.AllowLocalSources && (source.StartsWith('|') || FileFetcher.Handles(source)))
+        {
+            // A server-provided address (online account, remote OPML list) must never run a command or read a local file.
+            return Task.FromResult(new UpdateResult { Source = source, UpdateError = NetText.Get("NotAWebSource", source) });
+        }
+
         if (source.StartsWith('|'))
         {
             return CommandFetcher.FetchAsync(request, commandTimeout, cancellationToken);

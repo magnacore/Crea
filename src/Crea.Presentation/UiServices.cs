@@ -92,6 +92,11 @@ public interface IUiServices
     /// <returns>Completes when closed.</returns>
     Task ShowErrorAsync(string message);
 
+    /// <summary>Shows an information message (liferea's ui_show_info_box).</summary>
+    /// <param name="message">The message.</param>
+    /// <returns>Completes when closed.</returns>
+    Task ShowInfoAsync(string message);
+
     /// <summary>Starts a program (the manual browser command).</summary>
     /// <param name="start">What to start; never through a shell.</param>
     void StartProcess(System.Diagnostics.ProcessStartInfo start);

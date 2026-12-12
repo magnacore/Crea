@@ -11,6 +11,7 @@ using Crea.Platform;
 using Crea.Presentation;
 using Crea.Rendering;
 using Crea.Services;
+using Crea.Sources;
 
 namespace Crea.App;
 
@@ -54,7 +55,7 @@ public sealed class App : Application
         CreaRuntime runtime;
         try
         {
-            runtime = CreaRuntime.Start(directories, Dispatcher, CultureInfo.CurrentUICulture);
+            runtime = CreaRuntime.Start(directories, Dispatcher, CultureInfo.CurrentUICulture, new CreaRuntimeOptions { NodeSourceTypes = BuiltInSources.Create() });
         }
         catch (FeedListLoadException exception)
         {

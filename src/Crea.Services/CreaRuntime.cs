@@ -10,6 +10,7 @@ using Crea.Platform;
 using Crea.Rendering;
 using Crea.Sdk;
 using Crea.Services.Plugins;
+using Crea.Services.Sources;
 using Crea.Storage;
 using Crea.Storage.Settings;
 
@@ -35,6 +36,9 @@ public sealed class CreaRuntimeOptions
 
     /// <summary>Whether no plugin is loaded (the <c>--disable-plugins</c> option).</summary>
     public bool DisablePlugins { get; init; }
+
+    /// <summary>The node source types to offer, in the order of the "Select source" dialog (the app passes Crea.Sources'); none when null.</summary>
+    public IReadOnlyList<NodeSourceType>? NodeSourceTypes { get; init; }
 }
 
 /// <summary>
@@ -69,8 +73,8 @@ public sealed class CreaRuntime : IAsyncDisposable
         Items = new ItemRepository(Database);
 
         NodeRegistry registry = new();
-        _load = FeedListLoader.Load(directories.FeedListFile, registry, nodes, culture);
-        FeedList = new FeedList(registry, _load.Root, nodes, Items, root => OpmlExporter.ExportFile(root, directories.FeedListFile, OpmlTrust.Trusted), dispatcher, time);
+        _load = FeedListLoader.Load(directories.FeedListFile, registry, nodes, culture, directories.Data);
+        FeedList = new FeedList(registry, _load.Root, nodes, Items, root => SaveFeedList(root, directories.FeedListFile), dispatcher, time);
         FeedList.RecountAll();
 
         ApplySettings();
@@ -87,14 +91,21 @@ public sealed class CreaRuntime : IAsyncDisposable
 
         SearchFolders = new SearchFolders(FeedList, nodes, Items, dispatcher);
         ItemState = new ItemState(FeedList, Items, nodes, SearchFolders);
-        Merging = new ItemMerging(FeedList, Items, nodes, SearchFolders, dispatcher, () => Settings.MaxItemCount);
+        Sources = new NodeSources(FeedList, Updater, Queue, ItemState, dispatcher, time, directories.Data, _load.UnreadableSourceTrees, () => Settings.MaxItemCount);
+        foreach (NodeSourceType type in options.NodeSourceTypes ?? [])
+        {
+            Sources.Register(type);
+        }
+
+        Sources.AttachAll();
+        Merging = new ItemMerging(FeedList, Items, nodes, SearchFolders, dispatcher, () => Settings.MaxItemCount, Sources.SyncsItemState);
         Enrichment = new ItemEnrichment(FeedList, Queue, parser, ItemState, dispatcher);
         NewsBins = new NewsBins(FeedList, ItemState);
-        Updates = new FeedUpdates(FeedList, Updater, Network, dispatcher, time);
+        Updates = new FeedUpdates(FeedList, Updater, Network, dispatcher, time, Sources);
         ItemList = new ItemList(FeedList, ItemState, Merging, Settings, SearchFolders);
         Assets = new RenderingAssets(directories.Config);
         Assets.EnsureUserFiles();
-        ContentView = new ContentView(FeedList, ItemList, ItemState, Items, Enrichment, dispatcher, () => PageOptions);
+        ContentView = new ContentView(FeedList, ItemList, ItemState, Items, Enrichment, dispatcher, () => PageOptions, Sources.FactsOf);
         ItemList.ItemSelected += (_, item) =>
         {
             if (item is not null)
@@ -191,6 +202,9 @@ public sealed class CreaRuntime : IAsyncDisposable
 
     /// <summary>When subscriptions update.</summary>
     public FeedUpdates Updates { get; }
+
+    /// <summary>The node sources (OPML documents and online accounts) in the feed list.</summary>
+    public NodeSources Sources { get; }
 
     /// <summary>Search folders.</summary>
     public SearchFolders SearchFolders { get; }
@@ -292,7 +306,7 @@ public sealed class CreaRuntime : IAsyncDisposable
     /// <returns>What was imported; on failure nothing was added.</returns>
     public OpmlImportResult ImportFeedList(string path)
     {
-        OpmlImportResult result = FeedList.ImportFeedList(path);
+        OpmlImportResult result = FeedList.ImportFeedList(path, Sources.LocalParentForNewNodes());
         Updates.UpdateNew(result.NodesToUpdate);
         return result;
     }
@@ -300,7 +314,7 @@ public sealed class CreaRuntime : IAsyncDisposable
     /// <summary>What the update monitor shows now (liferea's feedlist_to_json, refreshed every second).</summary>
     /// <returns>The data.</returns>
     public UpdateMonitorData UpdateMonitor() =>
-        UpdateMonitorData.Collect(FeedList.Nodes(), Updater.IsUpdating, Queue.Snapshot(), Settings.DefaultUpdateInterval, _time.GetUtcNow());
+        UpdateMonitorData.Collect(FeedList.Nodes(), Updater.IsUpdating, Queue.Snapshot(), Settings.DefaultUpdateInterval, _time.GetUtcNow(), Sources.RootOf, Sources.Monitored());
 
     /// <summary>Hands changed settings to the parts that read them on every request.</summary>
     public void ApplySettings()
@@ -358,7 +372,7 @@ public sealed class CreaRuntime : IAsyncDisposable
                 work = [.. _work];
             }
 
-            Task updates = Updates.WhenIdleAsync();
+            Task updates = Task.WhenAll(Updates.WhenIdleAsync(), Sources.WhenIdleAsync());
             if (work.Length == 0 && updates.IsCompleted)
             {
                 await updates.ConfigureAwait(false);
@@ -383,6 +397,7 @@ public sealed class CreaRuntime : IAsyncDisposable
         Updates.Dispose();
         await Queue.DisposeAsync().ConfigureAwait(false);
         FeedList.SaveNow();
+        Sources.Dispose();
         Settings.LastNodeSelected = FeedList.Selected?.Id ?? string.Empty;
         _settingsStore.Save(Settings);
         if (_ownsNetwork && Network is IDisposable network)
@@ -391,6 +406,15 @@ public sealed class CreaRuntime : IAsyncDisposable
         }
 
         Database.Dispose();
+    }
+
+    /// <summary>Writes the feed list and the tree of every node source (liferea's feedlist save with node_source_export).</summary>
+    private void SaveFeedList(Node root, string path)
+    {
+        OpmlExporter.ExportFile(root, path, OpmlTrust.Trusted);
+
+        // Saves are timed; the node sources exist before the first one.
+        Sources?.ExportAll();
     }
 
     private void Track(Task task)

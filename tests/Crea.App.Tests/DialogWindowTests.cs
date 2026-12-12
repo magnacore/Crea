@@ -98,7 +98,7 @@ public sealed class DialogWindowTests(HeadlessSession headless)
         DialogViewModel[] dialogs =
         [
             new SimpleSubscriptionViewModel(static _ => Task.FromResult<Node?>(null)),
-            NameDialogViewModel.NewFolder(shell.Runtime.FeedList),
+            NameDialogViewModel.NewFolder(shell.Runtime.Sources),
             NameDialogViewModel.Rename(shell.Runtime.FeedList, shell.Folder),
             new NewsBinViewModel(shell.Runtime.FeedList, shell.Runtime.NewsBins, null),
             new AuthViewModel(shell.Runtime.Updates, shell.Runtime.Plugins, shell.A.Subscription!),

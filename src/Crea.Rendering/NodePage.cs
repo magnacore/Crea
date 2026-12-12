@@ -110,7 +110,7 @@ public static class NodePage
 
         if (source.Type == "fl_dummy")
         {
-            Error(body, "<p>" + PageShell.Encode(RenderingText.Get("UnknownAccountType", source.Type)) + "</p>");
+            Error(body, "<p>" + PageShell.Encode(RenderingText.Get("UnknownAccountType", source.StoredType ?? source.Type)) + "</p>");
         }
 
         string title = source.Title;

@@ -122,11 +122,15 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - Owed by phase 11 (node sources): the node source chooser ("New Source...") and node source properties.
 - Owed by phase 13 (bundled plugins): the social bookmark site in Preferences → Headlines.
 
-## Phase 11 — Remote node sources (`Crea.Sources`)
-- [ ] OPML source, dummy source
-- [ ] JSON API mapper; Google Reader API family (Google Reader, Miniflux, TheOldReader, Reedah)
-- [ ] TT-RSS
-- [ ] WebDAV sync
+## Phase 11 — Remote node sources (`Crea.Services.Sources`, `Crea.Sources`)
+References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `node-source-google-reader.md`, `node-source-webdav.md`.
+- [x] Step 1 — framework: `NodeSourceCapabilities`/`NodeSourceLoginState`/`NodeSyncState` (Core); `ISubscriptionType`/`ISubscriptionPolicy` in `SubscriptionUpdater` (Net); `NodeSources` (types, instances, login state machine, `feedlist_<id>.opml` trees in the data folder, update and auto-update routing, add/remove/move/folder hooks, read/flag sync, convert to local, sort feeds, monitor and node page facts); dummy source for unknown types; `FeedListLoader` reads the trees before its cleanup
+- [x] Step 2 — OPML source (`fl_opml`, `Crea.Sources`): mirror the document (moves, redirects, quotes), no commands or local files from it, feeds on their own interval
+- [ ] Step 3 — TT-RSS (`fl_ttrss`): ports of liferea's 13 tests
+- [ ] Step 4 — Google Reader family (`fl_google_reader`, `fl_miniflux`, `fl_theoldreader`, `fl_reedah`) with the JSON API mapper: ports of liferea's tests
+- [ ] Step 5 — WebDAV sync (`fl_webdav`): ports of liferea's 15 tests
+- [ ] Step 6 — UI: "New Source..." chooser, account dialog, OPML source dialog (no empty location); feed list menu and drag and drop from `NodeSources` (`AllowsModify`, `CanAddFeed`/`CanAddFolder`/`CanAddLocalNodes`, `CanDrag`/`CanDrop`, `Move`, `CanConvertToLocal`); the Delete keys respect `AllowsModify`; "Convert To Local Subscriptions..."; "Sort Feeds" (popup and Tools menu, `FeedList.SortChildren`); node source icons
+- [ ] Mutation controls, docs, divergences
 
 ## Phase 12 — Platform integration (`Crea.Platform`)
 - [ ] D-Bus `org.gnome.feed.Reader` (Linux), single instance, command-line options from `main.c`

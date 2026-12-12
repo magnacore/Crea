@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-visible strings of Crea.Sources. Translations go in SourcesStrings.<culture>.resx. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="OpmlSourceName" xml:space="preserve">
+    <value>Planet, BlogRoll, OPML</value>
+    <comment>Node source type in the "Select source" dialog (liferea string).</comment>
+  </data>
+  <data name="OpmlSourceDefaultTitle" xml:space="preserve">
+    <value>New OPML Subscription</value>
+    <comment>Title of a new OPML source until the document names itself (liferea string).</comment>
+  </data>
+  <data name="OpmlUnreadable" xml:space="preserve">
+    <value>Cannot parse downloaded OPML document! {0}</value>
+    <comment>Parse error of an OPML source's document.</comment>
+  </data>
+  <data name="OpmlCommandSkipped" xml:space="preserve">
+    <value>Skipped a subscription that would run a command: {0}</value>
+    <comment>An OPML source's document listed a command as a feed.</comment>
+  </data>
+</root>

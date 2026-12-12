@@ -41,8 +41,10 @@ public sealed record UpdateMonitorData(IReadOnlyList<MonitoredSubscription> Subs
     /// <param name="queue">The update queue's state.</param>
     /// <param name="defaultUpdateInterval">The <c>default-update-interval</c> setting.</param>
     /// <param name="now">The current time.</param>
+    /// <param name="sourceRootOf">The node source root a node belongs to (null outside sources); none when null.</param>
+    /// <param name="nodeSources">The node sources and their login states.</param>
     /// <returns>The data.</returns>
-    public static UpdateMonitorData Collect(IEnumerable<Node> nodes, Func<Subscription, bool> isUpdating, UpdateQueueSnapshot queue, int defaultUpdateInterval, DateTimeOffset now)
+    public static UpdateMonitorData Collect(IEnumerable<Node> nodes, Func<Subscription, bool> isUpdating, UpdateQueueSnapshot queue, int defaultUpdateInterval, DateTimeOffset now, Func<Node, Node?>? sourceRootOf = null, IReadOnlyList<MonitoredNodeSource>? nodeSources = null)
     {
         ArgumentNullException.ThrowIfNull(nodes);
         ArgumentNullException.ThrowIfNull(isUpdating);
@@ -60,11 +62,13 @@ public sealed record UpdateMonitorData(IReadOnlyList<MonitoredSubscription> Subs
                     age,
                     UpdatePolicy.CanUpdateNow(subscription, now),
                     isUpdating(subscription),
-                    subscription.Error != FetchError.None));
+                    subscription.Error != FetchError.None,
+                    (int)node.SyncState,
+                    sourceRootOf?.Invoke(node)?.Id));
             }
         }
 
-        return new UpdateMonitorData(subscriptions, [], queue);
+        return new UpdateMonitorData(subscriptions, nodeSources ?? [], queue);
     }
 
     /// <summary>The JSON liferea's update monitor page received (feedlist_to_json with the queue).</summary>
