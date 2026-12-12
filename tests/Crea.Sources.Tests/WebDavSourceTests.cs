@@ -529,4 +529,77 @@ public sealed class WebDavSourceTests : IAsyncDisposable
         Assert.Same(root, folder.Parent); // liferea deleted it
         Assert.Contains("Mine", _dav.Index);
     }
+
+    [Fact]
+    public async Task ATrailingSlashInTheAddressIsFine()
+    {
+        Node root = _f.Sources.Create(Type, "WebDAV", FakeDav.Base + "/", "user", "pass");
+        await _f.IdleAsync();
+
+        Assert.Equal(NodeSourceLoginState.Active, Source(root).LoginState);
+        Assert.True(_dav.HasCollection(FakeDav.Collection));
+    }
+
+    [Fact]
+    public async Task AFeedNeverSharedIsKeptAndShared()
+    {
+        _dav.SetIndex(string.Empty);
+        Node local = NewFeed("unshared", "Unshared", NodeSyncState.InSync);
+        Node root = Loaded(local);
+
+        await UpdateAsync(root);
+
+        Assert.Same(root, local.Parent); // no shared time: not removed elsewhere, just not uploaded yet
+    }
+
+    [Fact]
+    public async Task IndexFoldersNeverTakeNodesOfOtherLists()
+    {
+        Node localFolder = _f.H.Registry.Create(NodeProviders.Folder);
+        _f.H.Registry.TryChangeId(localFolder, "taken");
+        localFolder.Title = "Local folder";
+        _f.H.FeedList.AddNode(localFolder, _f.H.Root);
+        _dav.SetIndex(FakeDav.FolderEntry("taken", "Remote folder"));
+
+        await StartAsync();
+
+        Assert.Same(_f.H.Root, localFolder.Parent); // liferea looked ids up everywhere
+        Assert.Equal("Local folder", localFolder.Title);
+    }
+
+    [Fact]
+    public async Task ARemoteFolderRenameIsAnnounced()
+    {
+        _dav.SetIndex(FakeDav.FolderEntry("folder1", "folder1"));
+        Node root = await StartAsync();
+        Node folder = ById(root, "folder1")!;
+        List<Node> updated = [];
+        _f.H.FeedList.NodeUpdated += (_, node) => updated.Add(node);
+
+        _dav.SetIndex(FakeDav.FolderEntry("folder1", "Renamed"));
+        await UpdateAsync(root);
+
+        Assert.Contains(folder, updated);
+    }
+
+    [Fact]
+    public async Task StateThatArrivesBeforeTheItemsIsAppliedLater()
+    {
+        _f.Server.Serve(FakeDav.Feed, "not yet", 404);
+        _dav.SetIndex(FakeDav.FeedEntry("feed1", "Feed 1", null, _remoteTime));
+        _dav.Files[FakeDav.Collection + "/feed1/state.json"] = "{\"urn:1\":{\"read\":true,\"flagged\":false}}";
+        Node root = await StartAsync();
+        Node feed = ById(root, "feed1")!;
+        Assert.Null(feed.Subscription!.Metadata.Get(WebDavSourceType.StateTimeKey)); // liferea stored it and never applied it
+
+        _f.Server.Serve(FakeDav.Feed, """
+            <feed xmlns="http://www.w3.org/2005/Atom"><id>urn:feed</id><title>Test feed</title><updated>2026-01-01T00:00:00Z</updated>
+            <entry><id>urn:1</id><title>One</title><updated>2026-01-01T00:00:00Z</updated></entry></feed>
+            """);
+        _f.Updates.UpdateNow(feed.Subscription, UpdateFlags.PriorityHigh);
+        await _f.IdleAsync();
+        await UpdateAsync(root);
+
+        Assert.True(_f.H.Items.Load(Assert.Single(_f.H.Items.LoadIds(feed.Id)))!.IsRead);
+    }
 }

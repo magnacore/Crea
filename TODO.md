@@ -126,11 +126,11 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `node-source-google-reader.md`, `node-source-webdav.md`.
 - [x] Step 1 — framework: `NodeSourceCapabilities`/`NodeSourceLoginState`/`NodeSyncState` (Core); `ISubscriptionType`/`ISubscriptionPolicy` in `SubscriptionUpdater` (Net); `NodeSources` (types, instances, login state machine, `feedlist_<id>.opml` trees in the data folder, update and auto-update routing, add/remove/move/folder hooks, read/flag sync, convert to local, sort feeds, monitor and node page facts); dummy source for unknown types; `FeedListLoader` reads the trees before its cleanup
 - [x] Step 2 — OPML source (`fl_opml`, `Crea.Sources`): mirror the document (moves, redirects, quotes), no commands or local files from it, feeds on their own interval
-- [ ] Step 3 — TT-RSS (`fl_ttrss`): ports of liferea's 13 tests
-- [ ] Step 4 — Google Reader family (`fl_google_reader`, `fl_miniflux`, `fl_theoldreader`, `fl_reedah`) with the JSON API mapper: ports of liferea's tests
-- [ ] Step 5 — WebDAV sync (`fl_webdav`): ports of liferea's 15 tests
-- [ ] Step 6 — UI: "New Source..." chooser, account dialog, OPML source dialog (no empty location); feed list menu and drag and drop from `NodeSources` (`AllowsModify`, `CanAddFeed`/`CanAddFolder`/`CanAddLocalNodes`, `CanDrag`/`CanDrop`, `Move`, `CanConvertToLocal`); the Delete keys respect `AllowsModify`; "Convert To Local Subscriptions..."; "Sort Feeds" (popup and Tools menu, `FeedList.SortChildren`); node source icons
-- [ ] Mutation controls, docs, divergences
+- [x] Step 3 — TT-RSS (`fl_ttrss`): liferea's 13 tests plus the fixed bugs
+- [x] Step 4 — Google Reader family (`fl_google_reader`, `fl_miniflux`, `fl_theoldreader`, `fl_reedah`): liferea's tests per service plus the fixed bugs
+- [x] Step 5 — WebDAV sync (`fl_webdav`): liferea's 15 tests plus the fixed bugs
+- [x] Step 6 — UI: "New Source..." chooser, account dialog, OPML source dialog; feed list menu and drag and drop from `NodeSources`; Delete keys respect read-only lists; "Convert To Local Subscriptions..."; "Sort Feeds" (popup and Tools menu); node source icon
+- [x] Mutation controls (framework, OPML, TT-RSS, Google Reader family, WebDAV, UI: every one caught or equivalent), docs, divergences
 
 ## Phase 12 — Platform integration (`Crea.Platform`)
 - [ ] D-Bus `org.gnome.feed.Reader` (Linux), single instance, command-line options from `main.c`
