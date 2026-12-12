@@ -79,6 +79,10 @@ public interface IUiServices
     /// <param name="preferences">The preferences.</param>
     void ShowPreferences(Dialogs.PreferencesViewModel preferences);
 
+    /// <summary>Shows and raises the main window, or hides it (liferea's shell "visibility").</summary>
+    /// <param name="visible">True to show.</param>
+    void SetWindowVisible(bool visible);
+
     /// <summary>Asks for a file to save to (the file chooser asks before overwriting).</summary>
     /// <param name="title">The chooser's title.</param>
     /// <param name="suggestedName">The suggested file name.</param>

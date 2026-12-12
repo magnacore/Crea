@@ -133,12 +133,16 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - [x] Mutation controls (framework, OPML, TT-RSS, Google Reader family, WebDAV, UI: every one caught or equivalent), docs, divergences
 
 ## Phase 12 — Platform integration (`Crea.Platform`)
-- [ ] D-Bus `org.gnome.feed.Reader` (Linux), single instance, command-line options from `main.c`
-- [ ] Tray icon with close-to-tray, notifications, credential store
-- [ ] OS theme readers behind `Crea.Platform`: freedesktop portal `color-scheme` (0 none, 1 dark, 2 light) on Linux, Windows and macOS equivalents; "none" or unreadable → dark
+- [x] Command line from `liferea_application.c`/`main.c` (`StartupOptions`): `-w/--mainwindow-state` (liferea ignored it; Crea applies it), `-v`, `-a/--add-feed`, `-p/--disable-plugins` (now reaches the runtime), `--debug-*` (update messages and the update monitor, HTML dumps), GLib help options, addresses as arguments; SIGTERM/SIGINT shut down cleanly (Chromium's own handlers are replaced back)
+- [x] Single instance (`InstanceChannel`: user-only local socket, stale sockets replaced): later starts hand over window state and addresses
+- [x] D-Bus `org.gnome.feed.Reader` on Linux (`FeedReaderBus`, `FeedReaderCommands`); addresses from outside are web addresses (and local files from the command line only)
+- [x] OS theme readers: freedesktop portal on Linux, Avalonia's platform settings on Windows and macOS; "none" or unreadable → dark
 
-## Phase 13 — Bundled plugins
-- [ ] download-manager, keyring, notifications, add-bookmark-site, open-website, getfocus, tray icon
+## Phase 13 — Bundled plugins and the platform services they use
+- [ ] Tray icon plugin (liferea's C trayicon plugin): Show / Hide, "Minimize to tray on close" (`close-to-tray`, default true), Quit, click toggles; Avalonia `TrayIcon` behind an SDK shell service
+- [ ] Notifications plugin (libnotify.py): one "Feed Updates" notification listing updated feeds; `org.freedesktop.Notifications` on Linux behind a Platform interface, exposed through the SDK
+- [ ] Keyring plugin (gnome-keyring.py): credentials in the Secret Service on Linux behind a Platform credential store, exposed through the SDK (Windows Credential Manager and macOS Keychain in phase 15)
+- [ ] download-manager, add-bookmark-site, open-website, getfocus
 - [ ] Python console: record divergence
 
 ## Phase 14 — i18n, help, packaging

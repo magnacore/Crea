@@ -1,5 +1,8 @@
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Avalonia;
+using Crea.Platform;
+using Crea.Presentation;
 using Xilium.CefGlue;
 using Xilium.CefGlue.BrowserProcess;
 using Xilium.CefGlue.Common;
@@ -27,13 +30,45 @@ public static class Program
             return 0;
         }
 
-        // liferea's -v/--version: print "<name> <version>" and exit before any UI or Chromium work.
-        // build.sh publish relies on this to check that the published binary starts at all.
-        if (args.Any(static arg => arg is "-v" or "--version"))
+        // liferea's command line: errors, help and -v/--version are answered before any UI or
+        // Chromium work. build.sh publish relies on --version to check that the binary starts.
+        StartupOptions options = StartupOptions.Parse(args);
+        if (options.Error is string error)
+        {
+            Console.Error.WriteLine("crea: " + error);
+            Console.Error.WriteLine(StartupOptions.ErrorHint("crea"));
+            return 1;
+        }
+
+        if (options.Help is StartupHelp help)
+        {
+            Console.Write(StartupOptions.HelpText(help));
+            return 0;
+        }
+
+        if (options.ShowVersion)
         {
             Console.WriteLine($"Crea {ProductVersion}");
             return 0;
         }
+
+        // One Crea per user: a later start hands its command line to the running one and exits.
+        if (!TryBecomePrimary(options, out InstanceChannel? channel))
+        {
+            return 0;
+        }
+
+        using InstanceChannel? instance = channel;
+
+        App.Options = options;
+
+        // SIGTERM and SIGINT end Crea the normal way, saving everything (liferea's main.c). The
+        // handlers .NET installs for these registrations are taken before Chromium replaces them
+        // with its own, which ended the process on the spot; App puts them back.
+        using PosixSignalRegistration? terminate = OperatingSystem.IsWindows() ? null : PosixSignalRegistration.Create(PosixSignal.SIGTERM, ShutDownOnSignal);
+        using PosixSignalRegistration? interrupt = OperatingSystem.IsWindows() ? null : PosixSignalRegistration.Create(PosixSignal.SIGINT, ShutDownOnSignal);
+        using SignalHandlers? signalHandlers = SignalHandlers.Capture(SignalHandlers.Interrupt, SignalHandlers.Terminate);
+        App.SignalHandlers = signalHandlers;
 
         string cachePath = Path.Combine(Path.GetTempPath(), "crea-cef", Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
         CefSettings settings = new()
@@ -71,6 +106,49 @@ public static class Program
         DeleteOwnCache(cachePath);
         return exitCode;
     }
+
+    private static void ShutDownOnSignal(PosixSignalContext context)
+    {
+        context.Cancel = true;
+        App.RequestShutdown();
+    }
+
+    /// <summary>
+    /// Hands the command line to a running Crea, or becomes the running one (liferea's unique
+    /// GApplication).
+    /// </summary>
+    /// <param name="options">The command line.</param>
+    /// <param name="channel">The channel later starts reach this one through; null when it could not listen.</param>
+    /// <returns>False when another Crea took the command line and this start ends.</returns>
+    private static bool TryBecomePrimary(StartupOptions options, out InstanceChannel? channel)
+    {
+        AppDirectories directories = AppDirectories.ForCurrentUser();
+        directories.EnsureCreated();
+        string path = InstanceChannel.PathFor(App.CurrentOperatingSystem, directories.Data, Environment.GetEnvironmentVariable);
+        InstanceMessage message = new(options.WindowState?.ToString().ToLowerInvariant(), options.Subscriptions, Environment.CurrentDirectory);
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            if (InstanceChannel.TrySendAsync(path, message, InstanceTimeout).GetAwaiter().GetResult())
+            {
+                channel = null;
+                return false;
+            }
+
+            channel = InstanceChannel.Listen(path, App.OnInstanceMessageAsync);
+            if (channel is not null)
+            {
+                return true;
+            }
+        }
+
+        // Neither reachable nor free: start anyway, without the channel, rather than not at all.
+        Console.Error.WriteLine("Crea: could not reach or replace the running instance at " + path);
+        channel = null;
+        return true;
+    }
+
+    /// <summary>How long a later start waits for the running Crea to take its command line.</summary>
+    private static readonly TimeSpan InstanceTimeout = TimeSpan.FromSeconds(10);
 
     /// <summary>How long saving and closing may take at exit before Crea quits anyway.</summary>
     private static readonly TimeSpan ShutdownTimeout = TimeSpan.FromSeconds(15);

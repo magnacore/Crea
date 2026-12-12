@@ -14,6 +14,9 @@ The main window's logic without a UI toolkit (liferea's `liferea_shell.c`, `feed
 - `WebContentServer` — what the web views' `crea://app/`, `crea://page/` and `gopher://` addresses return.
 - `Dialogs/` — dialog logic (liferea's dialogs), each a `DialogViewModel` whose `AcceptAsync` applies it and says whether it closes: `SimpleSubscriptionViewModel`, `SubscriptionPropertiesViewModel` (+ `SubscriptionSource`: building and reading sources), `NameDialogViewModel` (new folder, rename), `NewsBinViewModel`, `SearchFolderViewModel`, `AdvancedSearchViewModel`, `RuleEditorViewModel`/`RuleRowViewModel`/`RuleTypes`, `AuthViewModel`, the node source dialogs (`SourceTypeChooserViewModel`, `SourceAccountViewModel`, `OpmlSourceViewModel`); `PreferencesViewModel` (instant apply) with `PluginRowViewModel`; `Intervals` (value and unit).
 - `UiServices.cs` — `IUiServices` (confirmations, dialogs, file choosers, errors and information, processes, external handler, clipboard, full screen, quit) and `IHeadlinesView`, implemented by `Crea.App`.
+- `StartupOptions` (+ `StartupWindowState`, `DebugTopics`, `StartupHelp`) — liferea's command line in GLib's forms, help texts.
+- `ExternalRequests.cs` — `ExternalAddress` (what may be subscribed to from outside: web addresses; local files only from the command line) and `FeedReaderCommands` (the D-Bus methods on the window's model, via `MainViewModel.OnModelThreadAsync`). `MainViewModel.ActivateAsync` handles a later start, `SubscribeFromOutsideAsync` an outside address.
+- `DebugOutput` — `--debug-update` lines on standard error, `--debug-html` page dumps to `output.html` in the cache folder.
 - `Resources/PresentationStrings.resx` — user-visible strings, liferea's wording.
 
 ## Local Contracts

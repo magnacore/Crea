@@ -219,6 +219,11 @@ internal sealed class FakeUi : IUiServices
 
     public string? OpenFile { get; set; }
 
+    /// <summary>Every show (true) and hide (false) of the main window, in order.</summary>
+    public List<bool> WindowVisibility { get; } = [];
+
+    public void SetWindowVisible(bool visible) => WindowVisibility.Add(visible);
+
     public Task<string?> PickOpenFileAsync(string title, string fileTypeName, IReadOnlyList<string> patterns) => Task.FromResult(OpenFile);
 
     public Task ShowInfoAsync(string message)

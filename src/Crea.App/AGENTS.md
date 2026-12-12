@@ -4,8 +4,8 @@
 The desktop application: the Avalonia window that draws `Crea.Presentation`, Crea's web view over bundled Chromium, and the `crea` executable (`AssemblyName` `crea`).
 
 ## Ownership
-- `Program.cs` — process entry, Chromium subprocess dispatch, CEF initialization with Crea's schemes, shutdown (runtime, browsers, Chromium, cache).
-- `App.axaml(.cs)` — composition root: starts `CreaRuntime` on the UI thread, opens the window, follows the OS colour scheme, starts plugins, then updates; shared icon geometries.
+- `Program.cs` — process entry: Chromium subprocess dispatch, the command line (`StartupOptions`: errors, help, version answered first), the single-instance hand-over (`InstanceChannel`), SIGTERM/SIGINT registrations and the capture of their handlers before Chromium starts, CEF initialization with Crea's schemes, shutdown (runtime, browsers, Chromium, cache).
+- `App.axaml(.cs)` — composition root: starts `CreaRuntime` on the UI thread (`--disable-plugins`), opens the window (hidden for `--mainwindow-state=hidden`), restores the signal handlers Chromium took, follows the OS colour scheme, starts plugins, then updates; then the command line's addresses, the hand-overs that arrived meanwhile (`OnInstanceMessageAsync`), `--debug-*` output and, on Linux, the `org.gnome.feed.Reader` D-Bus service; `RequestShutdown` for signals; shared icon geometries.
 - `MainWindow.axaml(.cs)` — header bar, menus, feed list (context menu, middle click, drag and drop), content notebook (tabs, location bar, update monitor refresh), layout and pane persistence, key routing.
 - `HeadlinesPage.axaml(.cs)` — item list (Normal/Wide row templates, gestures, item menu) and the item view.
 - `Web/` — `IWebContentView` (Crea's web view abstraction), `CefWebContentView`, `HeadlinesWebView` (two browsers: Crea's pages with scripts, web pages per `disable-javascript`), `CreaSchemes` (`crea:`, `gopher:`, `feed:`).

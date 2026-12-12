@@ -870,6 +870,76 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         return _runtime.Updates.AddSubscription(subscription);
     }
 
+    /// <summary>The running Crea (for the platform services the window starts).</summary>
+    public CreaRuntime Runtime => _runtime;
+
+    /// <summary>Shows and raises the main window (liferea_shell_show_window).</summary>
+    public void ShowWindow() => _ui.SetWindowVisible(true);
+
+    /// <summary>Runs work on the model thread and hands back its result (requests from other threads: D-Bus).</summary>
+    /// <typeparam name="T">The result type.</typeparam>
+    /// <param name="work">The work.</param>
+    /// <returns>Its result.</returns>
+    public async Task<T> OnModelThreadAsync<T>(Func<Task<T>> work)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        TaskCompletionSource<T> done = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        await _runtime.Dispatcher.InvokeAsync(async () =>
+        {
+            try
+            {
+                done.SetResult(await work().ConfigureAwait(true));
+            }
+            catch (Exception exception)
+            {
+                done.SetException(exception);
+            }
+        }).ConfigureAwait(false);
+        return await done.Task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Subscribes to an address handed in from outside (<see cref="ExternalAddress.Accept"/>):
+    /// refused ones are said in a toast.
+    /// </summary>
+    /// <param name="argument">The address or, from the command line, a file.</param>
+    /// <param name="workingDirectory">The folder relative file names are in.</param>
+    /// <param name="allowFiles">Whether a local file may be subscribed to.</param>
+    /// <returns>Whether the address was taken.</returns>
+    public async Task<bool> SubscribeFromOutsideAsync(string argument, string workingDirectory, bool allowFiles)
+    {
+        ArgumentNullException.ThrowIfNull(argument);
+        if (ExternalAddress.Accept(argument, workingDirectory, allowFiles, File.Exists) is not string address)
+        {
+            if (argument.Trim().Length > 0)
+            {
+                ShowToast(PresentationText.Get("NotSubscribable", argument));
+            }
+
+            return false;
+        }
+
+        await SubscribeAsync(address).ConfigureAwait(true);
+        return true;
+    }
+
+    /// <summary>
+    /// A later start of Crea handed over its command line (liferea's GApplication activate and
+    /// open): the window is shown, or hidden for <c>--mainwindow-state=hidden</c>, and its addresses
+    /// are subscribed to.
+    /// </summary>
+    /// <param name="message">The command line.</param>
+    /// <returns>Completes when done.</returns>
+    public async Task ActivateAsync(InstanceMessage message)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        _ui.SetWindowVisible(message.WindowState != "hidden");
+        foreach (string argument in message.Subscriptions)
+        {
+            await SubscribeFromOutsideAsync(argument, message.WorkingDirectory, allowFiles: true).ConfigureAwait(true);
+        }
+    }
+
     /// <summary>
     /// Subscribes to an address a page offered (the <c>feed:</c> scheme, "Subscribe..."): web
     /// addresses only. liferea subscribed to whatever followed <c>feed:</c>, so a page could add a

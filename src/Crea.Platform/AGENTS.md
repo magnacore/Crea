@@ -7,6 +7,9 @@ Operating system integration behind small types, so the rest of Crea never assum
 - `AppDirectories` — configuration, data and cache folders per OS and the files in them (`feedlist.opml`, `settings.json`, `crea.db`, `favicons/`); created user-only on Unix.
 - `ColorScheme.cs` (`OsColorScheme`, `IColorSchemeMonitor`, `PortalColorScheme`) and `FreedesktopColorSchemeMonitor` — the OS light/dark preference; on Linux the XDG portal's `org.freedesktop.appearance color-scheme` (0 none, 1 dark, 2 light), read once and followed through `SettingChanged`; failures leave `Unknown`.
 - `ExternalBrowser` — the manual browser command: split like a POSIX shell (`Split`), `%s` replaced or the address appended, run without a shell; the program never comes from the address.
+- `InstanceChannel` (+ `InstanceMessage`) — one Crea per user: a Unix domain socket in `$XDG_RUNTIME_DIR/crea/` (Linux) or the data folder, in a user-only folder; later starts send their command line as one JSON line and get "ok"; a socket nobody answers on is replaced; messages over 64 KiB or not JSON are dropped.
+- `FeedReaderBus` (+ `IFeedReaderCommands`, `FeedReaderReply`) — liferea's `org.gnome.feed.Reader` at `/org/gnome/feed/Reader` on the session bus (Linux): `InvokeAsync` is the tested dispatch, the Tmds handler only reads and writes the wire format; the name is taken only when free (allow replacement, do not queue).
+- `SignalHandlers` — saves and restores native signal handlers (libc `sigaction`, opaque buffers), so Chromium cannot keep SIGTERM and SIGINT from .NET's `PosixSignalRegistration`.
 - `ShellCommand` — runs a feed command or filter through `/bin/sh -c` (Unix) or `cmd.exe /d /s /c` (Windows) with input, output capture, a timeout that kills the process tree, and tolerance for commands that ignore their input.
 
 ## Local Contracts
@@ -16,7 +19,7 @@ Operating system integration behind small types, so the rest of Crea never assum
 - Only the user's own subscriptions reach `ShellCommand` (commands come from the trusted feed list, never from feed content); callers decide that, see `Crea.Net`.
 
 ## Work Guidance
-- Notifications, credentials, tray, single instance and the feed reader D-Bus interface join here in the platform phase, each behind an interface with per-OS implementations. Windows and macOS colour schemes come from Avalonia's platform settings in `Crea.App` (both systems always state light or dark).
+- Notifications and credentials join here in phase 13, each behind an interface with per-OS implementations, together with the plugins that use them. Windows and macOS colour schemes come from Avalonia's platform settings in `Crea.App` (both systems always state light or dark).
 
 ## Verification
 - `dotnet test --project tests/Crea.Platform.Tests`.
