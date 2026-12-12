@@ -1,8 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Operating system integration behind small interfaces: per-OS folders, shell commands and
-       the OS colour scheme now; notifications, credentials, tray and D-Bus in the platform phase. -->
+  <!-- Operating system integration behind small interfaces: per-OS folders, shell commands, the
+       OS colour scheme, the single-instance channel, the feed reader D-Bus interface, signal
+       handlers. -->
   <PropertyGroup>
     <RootNamespace>Crea.Platform</RootNamespace>
+    <!-- The LibraryImport generator (libc sigaction for SignalHandlers) emits unsafe code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

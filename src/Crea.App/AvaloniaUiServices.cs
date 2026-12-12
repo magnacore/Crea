@@ -102,6 +102,24 @@ public sealed class AvaloniaUiServices : IUiServices
     }
 
     /// <inheritdoc />
+    public void SetWindowVisible(bool visible)
+    {
+        if (!visible)
+        {
+            Window.Hide();
+            return;
+        }
+
+        Window.Show();
+        if (Window.WindowState == WindowState.Minimized)
+        {
+            Window.WindowState = WindowState.Normal;
+        }
+
+        Window.Activate();
+    }
+
+    /// <inheritdoc />
     public async Task<string?> PickOpenFileAsync(string title, string fileTypeName, IReadOnlyList<string> patterns)
     {
         IReadOnlyList<IStorageFile> files = await Window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions

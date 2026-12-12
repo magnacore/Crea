@@ -46,6 +46,9 @@ Crea renders item, node and web content with `CefGlue.Next.Avalonia` (CEF / open
 ## Shutdown
 - Disposing a browser closes it asynchronously. Wait until `LifeSpanHandler.OnBeforeClose` has run for every browser (count them from `OnAfterCreated`) before `CefRuntime.Shutdown()`.
 
+- Chromium installs its own SIGTERM and SIGINT handlers when the first browsers start (after `CefRuntime.Initialize`, during the window's construction) and then ends the process itself with exit 0: no saving, the database's `-wal` left, the `crea-cef` folder left. Crea creates its `PosixSignalRegistration`s in `Program.Main` before Chromium starts, captures the handlers .NET installed for them (`Crea.Platform.SignalHandlers.Capture`), and restores them when the window has opened. Capturing before the registrations exist takes the runtime's built-in handler, which also ends the process (exit 143).
+- Check it with a hidden run (`crea -w hidden` on a throwaway profile, nothing on screen), `busctl --user list | grep org.gnome.feed.Reader` for the pid, `kill -TERM <pid>`: exit 0, `settings.json` written, no `crea.db-wal`, no socket, no `crea-cef/<pid>`. Signal the pid busctl names, not a launching shell.
+
 ## Run check (after any CEF, Avalonia or window change)
 - Run against a throwaway profile, never the user's: `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and `XDG_CACHE_HOME` pointing into the scratchpad.
 - Look at Avalonia windows and dialogs headlessly first (`tests/Crea.App.Tests`, `CREA_UI_SNAPSHOTS=<folder>` saves PNGs): nothing touches the user's desktop. Chromium cannot run headless there, so pages need the real app.

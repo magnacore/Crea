@@ -22,13 +22,45 @@ namespace Crea.App;
 /// </summary>
 public sealed class App : Application
 {
+    private static readonly Lock InstanceGate = new();
+    private static readonly List<InstanceMessage> PendingMessages = [];
+    private static MainViewModel? _main;
     private IColorSchemeMonitor? _colorScheme;
+    private FeedReaderBus? _feedReaderBus;
 
     /// <summary>The model dispatcher (detached by <see cref="Program"/> after the UI loop ends).</summary>
     public static AvaloniaModelDispatcher Dispatcher { get; } = new();
 
     /// <summary>The running Crea, once started.</summary>
     public static CreaRuntime? Runtime { get; private set; }
+
+    /// <summary>.NET's termination signal handlers from before Chromium started (set by <see cref="Program"/>).</summary>
+    public static SignalHandlers? SignalHandlers { get; set; }
+
+    /// <summary>The command line (set by <see cref="Program"/> before the UI starts).</summary>
+    public static StartupOptions Options { get; set; } = StartupOptions.Parse([]);
+
+    /// <summary>
+    /// A later start handed over its command line (any thread): handled on the UI thread once the
+    /// window exists, kept until then.
+    /// </summary>
+    /// <param name="message">The command line.</param>
+    /// <returns>Completes when handed to the UI thread.</returns>
+    public static Task OnInstanceMessageAsync(InstanceMessage message)
+    {
+        MainViewModel? main;
+        lock (InstanceGate)
+        {
+            main = _main;
+            if (main is null)
+            {
+                PendingMessages.Add(message);
+                return Task.CompletedTask;
+            }
+        }
+
+        return Dispatcher.InvokeAsync(() => _ = main.ActivateAsync(message));
+    }
 
     /// <inheritdoc />
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -49,13 +81,26 @@ public sealed class App : Application
     public static OperatingSystemKind CurrentOperatingSystem =>
         OperatingSystem.IsWindows() ? OperatingSystemKind.Windows : OperatingSystem.IsMacOS() ? OperatingSystemKind.MacOs : OperatingSystemKind.Linux;
 
+    /// <summary>Ends Crea the normal way, saving everything (any thread; SIGTERM and SIGINT, liferea's main.c signal handler).</summary>
+    public static void RequestShutdown() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    {
+        if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Shutdown();
+        }
+    });
+
     private void Start(IClassicDesktopStyleApplicationLifetime desktop)
     {
         AppDirectories directories = AppDirectories.ForCurrentUser();
         CreaRuntime runtime;
         try
         {
-            runtime = CreaRuntime.Start(directories, Dispatcher, CultureInfo.CurrentUICulture, new CreaRuntimeOptions { NodeSourceTypes = BuiltInSources.Create() });
+            runtime = CreaRuntime.Start(directories, Dispatcher, CultureInfo.CurrentUICulture, new CreaRuntimeOptions
+            {
+                NodeSourceTypes = BuiltInSources.Create(),
+                DisablePlugins = Options.DisablePlugins, // liferea's -p/--disable-plugins
+            });
         }
         catch (FeedListLoadException exception)
         {
@@ -85,8 +130,18 @@ public sealed class App : Application
         WindowShell shell = new(window, ui);
         FollowColorScheme(vm);
         vm.RestoreSelection();
+        DebugOutput.Attach(runtime, Options.Debug, Console.Error);
         window.Opened += async (_, _) =>
         {
+            // Chromium took SIGTERM and SIGINT over while the window's browsers started.
+            SignalHandlers?.Restore();
+
+            // liferea accepted --mainwindow-state and never used it.
+            if (Options.WindowState == StartupWindowState.Hidden)
+            {
+                window.Hide();
+            }
+
             if (runtime.LoadProblems.Count > 0)
             {
                 await MessageDialog.ShowAsync(window, AppText.Get("AppTitle"), AppText.Get("LoadProblems", string.Join(Environment.NewLine, runtime.LoadProblems))).ConfigureAwait(true);
@@ -101,9 +156,42 @@ public sealed class App : Application
 
             runtime.ShellReady(shell);
             runtime.StartUpdating();
+            if (Options.Debug.HasFlag(DebugTopics.Update))
+            {
+                vm.ShowUpdateMonitor(); // as liferea did for --debug-update
+            }
+
+            foreach (string argument in Options.Subscriptions)
+            {
+                await vm.SubscribeFromOutsideAsync(argument, Environment.CurrentDirectory, allowFiles: true).ConfigureAwait(true);
+            }
+
+            List<InstanceMessage> pending;
+            lock (InstanceGate)
+            {
+                _main = vm;
+                pending = [.. PendingMessages];
+                PendingMessages.Clear();
+            }
+
+            foreach (InstanceMessage message in pending)
+            {
+                await vm.ActivateAsync(message).ConfigureAwait(true);
+            }
+
+            if (OperatingSystem.IsLinux())
+            {
+                _feedReaderBus = await FeedReaderBus.StartAsync(new FeedReaderCommands(vm)).ConfigureAwait(true);
+            }
         };
         desktop.Exit += (_, _) =>
         {
+            lock (InstanceGate)
+            {
+                _main = null;
+            }
+
+            _feedReaderBus?.Dispose();
             _colorScheme?.Dispose();
             vm.Dispose();
         };

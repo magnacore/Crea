@@ -371,4 +371,116 @@
     <value>OPML Files</value>
     <comment>File chooser filter (liferea string).</comment>
   </data>
+  <data name="OptionNeedsValue" xml:space="preserve">
+    <value>Missing argument for {0}</value>
+    <comment>Command line error.</comment>
+  </data>
+  <data name="BadWindowState" xml:space="preserve">
+    <value>Unknown main window state '{0}': use 'shown' or 'hidden'.</value>
+    <comment>Command line error.</comment>
+  </data>
+  <data name="UnknownOption" xml:space="preserve">
+    <value>Unknown option {0}</value>
+    <comment>Command line error (GLib wording).</comment>
+  </data>
+  <data name="HelpUsage" xml:space="preserve">
+    <value>Usage</value>
+    <comment>Command line help.</comment>
+  </data>
+  <data name="HelpSyntax" xml:space="preserve">
+    <value>[OPTION…] [URI…]</value>
+    <comment>Command line help: the program's arguments.</comment>
+  </data>
+  <data name="HelpOptions" xml:space="preserve">
+    <value>Help Options</value>
+    <comment>Command line help group (GLib).</comment>
+  </data>
+  <data name="HelpHelp" xml:space="preserve">
+    <value>Show help options</value>
+    <comment>Command line help (GLib).</comment>
+  </data>
+  <data name="HelpAll" xml:space="preserve">
+    <value>Show all help options</value>
+    <comment>Command line help (GLib).</comment>
+  </data>
+  <data name="HelpDebug" xml:space="preserve">
+    <value>Print debugging messages for the given topic</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="HelpApplicationOptions" xml:space="preserve">
+    <value>Application Options</value>
+    <comment>Command line help group (GLib).</comment>
+  </data>
+  <data name="HelpStateArg" xml:space="preserve">
+    <value>STATE</value>
+    <comment>Command line help: argument name (liferea string).</comment>
+  </data>
+  <data name="HelpWindowState" xml:space="preserve">
+    <value>Start Crea with its main window in STATE. STATE may be `shown' or `hidden'</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="HelpVersion" xml:space="preserve">
+    <value>Show version information and exit</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="HelpUriArg" xml:space="preserve">
+    <value>uri</value>
+    <comment>Command line help: argument name (liferea string).</comment>
+  </data>
+  <data name="HelpAddFeed" xml:space="preserve">
+    <value>Add a new subscription</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="HelpDisablePlugins" xml:space="preserve">
+    <value>Start with all plugins disabled</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugAll" xml:space="preserve">
+    <value>Print debugging messages of all types</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugCache" xml:space="preserve">
+    <value>Print debugging messages for the cache handling</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugConf" xml:space="preserve">
+    <value>Print debugging messages for the configuration handling</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugDb" xml:space="preserve">
+    <value>Print debugging messages of the database handling</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugGui" xml:space="preserve">
+    <value>Print debugging messages of all GUI functions</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugHtml" xml:space="preserve">
+    <value>Enables HTML rendering debugging. Each time Crea renders HTML output it will also dump the generated HTML into the cache folder as output.html</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugNet" xml:space="preserve">
+    <value>Print debugging messages of all network activity</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugParsing" xml:space="preserve">
+    <value>Print debugging messages of all parsing functions</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugUpdate" xml:space="preserve">
+    <value>Print debugging messages of the feed update processing</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugVfolder" xml:space="preserve">
+    <value>Print debugging messages of the search folder matching</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="NotSubscribable" xml:space="preserve">
+    <value>Only web addresses and local files can be subscribed to from outside Crea: {0}</value>
+    <comment>Toast for a refused --add-feed, argument, second start or D-Bus Subscribe.</comment>
+  </data>
+  <data name="HelpHint" xml:space="preserve">
+    <value>Run '{0} --help' to see a full list of available command line options.</value>
+    <comment>Command line error hint (GLib wording).</comment>
+  </data>
 </root>
