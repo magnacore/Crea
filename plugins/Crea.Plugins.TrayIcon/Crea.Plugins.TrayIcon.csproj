@@ -6,8 +6,8 @@
 
   <ItemGroup>
     <!-- The SDK and Core come from Crea at run time: reference them without copying them. -->
-    <ProjectReference Include="../../src/Crea.Sdk/Crea.Sdk.csproj" Private="false" />
-    <ProjectReference Include="../../src/Crea.Core/Crea.Core.csproj" Private="false" />
+    <ProjectReference Include="../../src/Crea.Sdk/Crea.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="../../src/Crea.Core/Crea.Core.csproj" Private="false" ExcludeAssets="runtime" />
   </ItemGroup>
 
   <ItemGroup>

@@ -33,6 +33,7 @@ Unit tests, one project per production project (`tests/<Project>.Tests`), xUnit 
 - On a headless session, give `Dispatch` a lambda that returns a value: an async lambda without one binds to the `Action` overload, becomes async void, and its failures are lost (every test passes).
 - Batch drivers wait on a process id, never `pgrep -f <pattern>`: the waiting shell's own command line contains the pattern.
 - A list control may move its selection while rows change; to pin that a view model ignores it, have the test subscribe to `CollectionChanged` and select another row the way the control would.
+- A mutation of a build file (`.csproj`, `.targets`) can leave files in `bin/` that the restored build does not remove; look for them and delete them (after reading) before trusting the next run.
 - Batch drivers give each control a timeout and then kill its whole process group (`start_new_session`); `tools/mutate.sh` restores the file when it is killed.
 
 ## Verification
