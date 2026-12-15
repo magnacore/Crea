@@ -174,4 +174,23 @@ public sealed class MainWindowTests(HeadlessSession headless)
         Dispatcher.UIThread.RunJobs();
         Assert.True(ran);
     });
+
+    [Fact]
+    public Task WithoutATrayHostPluginsGetNoTrayIcon() => headless.RunAsync(async () =>
+    {
+        await using Shell shell = new();
+        using MainViewModel vm = shell.CreateMain(new FakeUi());
+        MainWindow window = new(vm, shell.Runtime.Settings, FakeWebContentView.Create);
+        try
+        {
+            WindowShell plugins = new(window, new FakeUi(), vm, new Border()) { HasNotificationArea = false };
+
+            // No icon, so the tray plugin cannot make closing the window hide it: Crea quits.
+            Assert.Null(plugins.CreateTrayIcon("Crea"));
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
 }
