@@ -431,6 +431,18 @@
     <value>Add a new subscription</value>
     <comment>Command line help (liferea string).</comment>
   </data>
+  <data name="HelpMan" xml:space="preserve">
+    <value>Print the manual page and exit</value>
+    <comment>--man in --help.</comment>
+  </data>
+  <data name="HelpClean" xml:space="preserve">
+    <value>With --man: describe the default folders, not this machine's</value>
+    <comment>--clean in --help.</comment>
+  </data>
+  <data name="CleanNeedsMan" xml:space="preserve">
+    <value>--clean only applies to --man</value>
+    <comment>Command line error.</comment>
+  </data>
   <data name="HelpDisablePlugins" xml:space="preserve">
     <value>Start with all plugins disabled</value>
     <comment>Command line help (liferea string).</comment>
