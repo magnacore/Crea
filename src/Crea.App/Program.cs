@@ -55,6 +55,13 @@ public static class Program
             return 0;
         }
 
+        if (options.ShowManual)
+        {
+            // --clean: the default folders, so a packaged manual says nothing about the machine that built it.
+            Console.Write(ManualPage.Render(ProductVersion, options.Clean ? ManualPage.DefaultFolders(AppDirectories.CurrentSystem) : AppDirectories.ForCurrentUser()));
+            return 0;
+        }
+
         // One Crea per user: a later start hands its command line to the running one and exits.
         if (!TryBecomePrimary(options, out InstanceChannel? channel))
         {

@@ -38,14 +38,17 @@ public sealed record AppDirectories(string Config, string Data, string Cache)
     /// <summary>Cached feed icons.</summary>
     public string FaviconDirectory => Path.Combine(Cache, "favicons");
 
+    /// <summary>The operating system family Crea runs on.</summary>
+    public static OperatingSystemKind CurrentSystem =>
+        OperatingSystem.IsWindows() ? OperatingSystemKind.Windows
+        : OperatingSystem.IsMacOS() ? OperatingSystemKind.MacOs
+        : OperatingSystemKind.Linux;
+
     /// <summary>The folders for the current user on this machine.</summary>
     /// <returns>The folders.</returns>
     public static AppDirectories ForCurrentUser()
     {
-        OperatingSystemKind kind = OperatingSystem.IsWindows() ? OperatingSystemKind.Windows
-            : OperatingSystem.IsMacOS() ? OperatingSystemKind.MacOs
-            : OperatingSystemKind.Linux;
-        return Resolve(kind, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Environment.GetEnvironmentVariable);
+        return Resolve(CurrentSystem, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Environment.GetEnvironmentVariable);
     }
 
     /// <summary>The folders for a given system, home folder and environment (testable form of <see cref="ForCurrentUser"/>).</summary>

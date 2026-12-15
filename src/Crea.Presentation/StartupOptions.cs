@@ -74,6 +74,33 @@ public sealed record StartupOptions(
     DebugTopics Debug,
     string? Error)
 {
+    /// <summary>Print the manual page (roff) and exit (<c>--man</c>, Crea's own: packages generate their manual from the binary).</summary>
+    public bool ShowManual { get; init; }
+
+    /// <summary>With <see cref="ShowManual"/>: describe the default folders, not this machine's (<c>--clean</c>).</summary>
+    public bool Clean { get; init; }
+
+    /// <summary>GLib's help options: syntax and description key.</summary>
+    internal static readonly (string Syntax, string Key)[] HelpOptions =
+    [
+        ("-h, --help", "HelpHelp"),
+        ("--help-all", "HelpAll"),
+        ("--help-debug", "HelpDebug"),
+    ];
+
+    /// <summary>The application options: syntax, description key and the key of the value's name.</summary>
+    internal static readonly (string Syntax, string Key, string? ArgumentKey)[] ApplicationOptions =
+    [
+        ("-w, --mainwindow-state=", "HelpWindowState", "HelpStateArg"),
+        ("-v, --version", "HelpVersion", null),
+        ("-a, --add-feed=", "HelpAddFeed", "HelpUriArg"),
+        ("-p, --disable-plugins", "HelpDisablePlugins", null),
+        ("--man", "HelpMan", null),
+        ("--clean", "HelpClean", null),
+    ];
+
+    /// <summary>The debug options: name (without <c>--</c>) and description key.</summary>
+    internal static IEnumerable<(string Name, string Key)> DebugOptionDocs => DebugOptions.Select(static option => (option.Name, option.Key));
     private static readonly (string Name, DebugTopics Topic, string Key)[] DebugOptions =
     [
         ("debug-all", DebugTopics.All, "DebugAll"),
@@ -98,6 +125,8 @@ public sealed record StartupOptions(
         bool version = false;
         StartupHelp? help = null;
         bool noPlugins = false;
+        bool manual = false;
+        bool clean = false;
         List<string> subscriptions = [];
         DebugTopics debug = DebugTopics.None;
         bool optionsEnded = false;
@@ -182,6 +211,12 @@ public sealed record StartupOptions(
                 case "help-debug" when inline is null:
                     help = StartupHelp.Debug;
                     break;
+                case "man" when inline is null:
+                    manual = true;
+                    break;
+                case "clean" when inline is null:
+                    clean = true;
+                    break;
                 default:
                     if (inline is null && DebugOptions.Any(option => option.Name == name))
                     {
@@ -193,7 +228,12 @@ public sealed record StartupOptions(
             }
         }
 
-        return new StartupOptions(state, version, help, noPlugins, subscriptions, debug, null);
+        if (clean && !manual)
+        {
+            return Failed(PresentationText.Get("CleanNeedsMan"));
+        }
+
+        return new StartupOptions(state, version, help, noPlugins, subscriptions, debug, null) { ShowManual = manual, Clean = clean };
     }
 
     /// <summary>What GLib prints after a command line error.</summary>
@@ -212,9 +252,11 @@ public sealed record StartupOptions(
         text.Append("  ").Append(program).Append(' ').AppendLine(PresentationText.Get("HelpSyntax"));
         text.AppendLine();
         text.Append(PresentationText.Get("HelpOptions")).AppendLine(":");
-        Line(text, "-h, --help", PresentationText.Get("HelpHelp"));
-        Line(text, "--help-all", PresentationText.Get("HelpAll"));
-        Line(text, "--help-debug", PresentationText.Get("HelpDebug"));
+        foreach ((string syntax, string key) in HelpOptions)
+        {
+            Line(text, syntax, PresentationText.Get(key));
+        }
+
         text.AppendLine();
         if (help is StartupHelp.Debug or StartupHelp.All)
         {
@@ -230,10 +272,11 @@ public sealed record StartupOptions(
         if (help is StartupHelp.Application or StartupHelp.All)
         {
             text.Append(PresentationText.Get("HelpApplicationOptions")).AppendLine(":");
-            Line(text, "-w, --mainwindow-state=" + PresentationText.Get("HelpStateArg"), PresentationText.Get("HelpWindowState"));
-            Line(text, "-v, --version", PresentationText.Get("HelpVersion"));
-            Line(text, "-a, --add-feed=" + PresentationText.Get("HelpUriArg"), PresentationText.Get("HelpAddFeed"));
-            Line(text, "-p, --disable-plugins", PresentationText.Get("HelpDisablePlugins"));
+            foreach ((string syntax, string key, string? argument) in ApplicationOptions)
+            {
+                Line(text, syntax + (argument is null ? string.Empty : PresentationText.Get(argument)), PresentationText.Get(key));
+            }
+
             text.AppendLine();
         }
 

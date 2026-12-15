@@ -18,4 +18,10 @@ internal static class PresentationText
             ?? throw new MissingManifestResourceException($"Missing presentation string '{name}'.");
         return args.Length == 0 ? format : string.Format(CultureInfo.CurrentCulture, format, args);
     }
+
+    /// <summary>A string in English, Crea's own language, whatever the user's (the manual page).</summary>
+    /// <param name="name">The resource name.</param>
+    /// <returns>The string.</returns>
+    public static string English(string name) =>
+        Manager.GetString(name, CultureInfo.InvariantCulture) ?? throw new MissingManifestResourceException($"Missing presentation string '{name}'.");
 }

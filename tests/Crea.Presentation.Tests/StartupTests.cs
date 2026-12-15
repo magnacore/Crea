@@ -78,7 +78,91 @@ public sealed class StartupOptionsTests
         Assert.Contains("--debug-vfolder", debug);
         Assert.DoesNotContain("--add-feed", debug);
         Assert.Equal("Run 'crea --help' to see a full list of available command line options.", StartupOptions.ErrorHint());
+        Assert.Contains("--man ", application);
+        Assert.Contains("--clean ", application);
     }
+
+    [Fact]
+    public void TheManualIsAskedForWithManAndCleanOnlyGoesWithIt()
+    {
+        StartupOptions manual = StartupOptions.Parse(["--man"]);
+        Assert.True(manual.ShowManual);
+        Assert.False(manual.Clean);
+        Assert.Null(manual.Error);
+
+        StartupOptions clean = StartupOptions.Parse(["--clean", "--man"]);
+        Assert.True(clean.ShowManual && clean.Clean);
+
+        Assert.Equal("--clean only applies to --man", StartupOptions.Parse(["--clean"]).Error);
+        Assert.NotNull(StartupOptions.Parse(["--man=yes"]).Error);
+        Assert.False(StartupOptions.Parse(["https://a.example/feed"]).ShowManual);
+    }
+}
+
+/// <summary>Crea's manual page (crea --man): liferea's liferea.1, generated from the command line's own table.</summary>
+public sealed class ManualPageTests
+{
+    private static readonly Crea.Platform.AppDirectories Defaults = ManualPage.DefaultFolders(Crea.Platform.OperatingSystemKind.Linux);
+
+    [Fact]
+    public void ThePageHasTheVersionAndNoDate()
+    {
+        string page = ManualPage.Render("1.2.3", Defaults);
+
+        Assert.StartsWith(".TH CREA 1 \"\" \"Crea 1.2.3\" \"User Commands\"\n", page.ReplaceLineEndings("\n"), StringComparison.Ordinal);
+        Assert.Equal(page, ManualPage.Render("1.2.3", Defaults)); // the same binary prints the same page
+    }
+
+    [Fact]
+    public void EveryOptionOfTheCommandLineIsDocumented()
+    {
+        string page = ManualPage.Render("1.0", Defaults);
+
+        foreach (string option in (string[])["\\-h, \\-\\-help", "\\-\\-help\\-all", "\\-\\-help\\-debug", "\\-\\-mainwindow\\-state=", "\\-v, \\-\\-version", "\\-\\-add\\-feed=", "\\-\\-disable\\-plugins", "\\-\\-man", "\\-\\-clean", "\\-\\-debug\\-all", "\\-\\-debug\\-update", "\\-\\-debug\\-vfolder"])
+        {
+            Assert.Contains(option, page, StringComparison.Ordinal);
+        }
+
+        Assert.Contains(".BI \"\\-a, \\-\\-add\\-feed=\" \"uri\"", page, StringComparison.Ordinal); // the value's name follows without a space
+        Assert.Contains("Start with all plugins disabled.", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void CleanNamesTheDefaultFoldersNotThisMachines()
+    {
+        Assert.Equal(System.IO.Path.Combine("~", ".config", "crea"), Defaults.Config);
+        string clean = ManualPage.Render("1.0", Defaults);
+        Crea.Platform.AppDirectories mine = new("/home/someone/conf/crea", "/home/someone/data/crea", "/home/someone/cache/crea");
+        string personal = ManualPage.Render("1.0", mine);
+
+        Assert.Contains("~/.config/crea/feedlist.opml", clean, StringComparison.Ordinal);
+        Assert.Contains("~/.local/share/crea/crea.db", clean, StringComparison.Ordinal);
+        Assert.DoesNotContain("someone", clean, StringComparison.Ordinal);
+        Assert.Contains("/home/someone/conf/crea/settings.json", personal, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TheManualIsEnglishWhateverTheUsersLanguage()
+    {
+        System.Globalization.CultureInfo before = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("de");
+            Assert.Equal(ManualPage.Render("1.0", Defaults), ManualPage.Render("1.0", Defaults));
+            Assert.Contains("Start with all plugins disabled.", ManualPage.Render("1.0", Defaults), StringComparison.Ordinal);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = before;
+        }
+    }
+
+    [Theory]
+    [InlineData("a-b", "a\\-b")]
+    [InlineData(".start", "\\&.start")]
+    [InlineData("'quote", "\\&'quote")]
+    [InlineData("back\\slash", "back\\eslash")]
+    public void TextIsEscapedForRoff(string text, string expected) => Assert.Equal(expected, ManualPage.Escape(text));
 }
 
 /// <summary>Addresses from outside Crea (liferea's on_app_open and dbus Subscribe).</summary>

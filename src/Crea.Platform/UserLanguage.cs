@@ -75,10 +75,7 @@ public static class UserLanguage
     /// </summary>
     public static void ApplyForCurrentUser()
     {
-        OperatingSystemKind kind = OperatingSystem.IsWindows() ? OperatingSystemKind.Windows
-            : OperatingSystem.IsMacOS() ? OperatingSystemKind.MacOs
-            : OperatingSystemKind.Linux;
-        if (Resolve(kind, Environment.GetEnvironmentVariable, static culture => Directory.Exists(Path.Combine(AppContext.BaseDirectory, culture.Name))) is CultureInfo chosen)
+        if (Resolve(AppDirectories.CurrentSystem, Environment.GetEnvironmentVariable, static culture => Directory.Exists(Path.Combine(AppContext.BaseDirectory, culture.Name))) is CultureInfo chosen)
         {
             CultureInfo.DefaultThreadCurrentUICulture = chosen;
             CultureInfo.CurrentUICulture = chosen;
