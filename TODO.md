@@ -155,6 +155,7 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - [x] Manual page: `crea --man` from the command line's own table; `--clean` for packages
 - [x] `./build.sh appimage` and `./build.sh release [--dry-run]` with every AGENT.md refusal (lessons from Canger's build.sh: AppRun with `readlink -f`, validated desktop entry, icon, fuse3, manual from the packaged binary)
 - [x] Mutation controls (every one caught)
+- [ ] **Resume here:** re-run `./build.sh appimage` to the end (it was stopped after the image was written; the image runs `--version`), then `./build.sh release --dry-run` in a scratch clone with a local `v0.1.0` tag (never pushed) to exercise every check; then report phase 14 done. Tagging and releasing for real are the user's call.
 
 ## Phase 15 — Later
 - [ ] Windows zip and macOS .app packaging; CI on Linux, Windows and macOS
