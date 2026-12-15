@@ -21,7 +21,7 @@ Crea renders item, node and web content with `CefGlue.Next.Avalonia` (CEF / open
 - Chromium on Linux/Windows reads `icudtl.dat`, `*.pak`, `v8_context_snapshot.bin` and `locales/` from the folder holding `libcef`. `ResourcesDirPath` does **not** cover `icudtl.dat`, and helper processes ignore it for `.pak` files. The packages put these in `Resources/`; the `FlattenCefResources` / `FlattenCefResourcesOnPublish` targets copy them up. Symptom when missing: the ICU abort above, or `Failed to load .../resources.pak`.
 - CEF's copy target runs only when `OutputType` is exactly `Exe` (Linux) and a `RuntimeIdentifier` is set. Hence `Exe` (not `WinExe`) outside Windows and the default RID `$(NETCoreSdkPortableRuntimeIdentifier)`. Symptom: no `libcef.so` in `bin/`.
 - CEF copies only into `$(TargetDir)`. For publish, `Crea.App.csproj` sets `CefRedist<Rid>TargetDir` to `$(PublishDir)` when `_IsPublishing` is true. Symptom: published folder without `libcef.so`.
-- macOS runtime packages copy only for a `net10.0-macos` target framework; solve this in the macOS packaging phase.
+- macOS runtime packages copy only for a `net10.0-macos` target framework; solve this in the macOS packaging phase. For an ordinary macOS build their `CefRedistOSX*CopyResources` step looks for `CEF/osx-arm64/Chromium Embedded Framework`, which the package lacks (MSB3030); `Crea.App.csproj` redefines those targets empty so tests build on macOS.
 
 ## Threading
 - CefGlue raises events (`TitleChanged`, `LoadEnd`, `AddressChanged`, ...) on Chromium's thread. Touch Avalonia objects only via `Dispatcher.UIThread.Post`. Symptom: `InvalidOperationException: Call from invalid thread`, process aborts.

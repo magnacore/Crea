@@ -15,6 +15,19 @@ public sealed partial class HelpTests
     private static partial Regex Reference();
 
     [Fact]
+    public void EveryAssetIsEmbeddedUnderAForwardSlashName()
+    {
+        // MSBuild's %(RecursiveDir) wrote backslashes on Windows, where then nothing was found.
+        string[] names = typeof(RenderingAssets).Assembly.GetManifestResourceNames();
+
+        Assert.DoesNotContain(names, static name => name.Contains('\\', StringComparison.Ordinal));
+        foreach (string expected in (string[])["Assets/css/crea.css", "Assets/js/crea.js", "Assets/user/user.css", "Assets/user/user.js", "Assets/help/topics_en.html", "Assets/help/reference.css", "Assets/help/help_folder.png"])
+        {
+            Assert.Contains(expected, names);
+        }
+    }
+
+    [Fact]
     public void TheTopicsOpenInTheUsersLanguageElseEnglish()
     {
         Assert.Contains("Endnutzerdokumentation", Text(RenderingAssets.Help("topics.html", CultureInfo.GetCultureInfo("de-AT"))!));

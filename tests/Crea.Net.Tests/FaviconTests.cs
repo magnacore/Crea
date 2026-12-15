@@ -103,7 +103,8 @@ public sealed class FaviconTests : IAsyncDisposable
         Assert.NotNull(path);
         using SKBitmap stored = SKBitmap.Decode(path);
         Assert.Equal((32, 32), (stored.Width, stored.Height));
-        Assert.Equal(SKEncodedImageFormat.Png, SKCodec.Create(path).EncodedFormat);
+        using SKCodec codec = SKCodec.Create(path); // disposed: Windows cannot delete a file still open
+        Assert.Equal(SKEncodedImageFormat.Png, codec.EncodedFormat);
     }
 
     [Fact]

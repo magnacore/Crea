@@ -168,4 +168,5 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - [ ] Windows toast notifications: need an AppUserModelID registered for an unpackaged app (Start menu shortcut or registry) and WinRT; do it with a Windows machine to test on
 
 ## Releases
+- v0.1.1: Windows fixes from CI's first run: embedded files were not found on Windows (the 0.1.0 zip could not start Crea), plugin files stayed locked, test files are checked out LF; macOS tests build.
 - v0.1.0: first release. Linux AppImage (tested: starts, manual checked); Windows zip as a preview (cross-built, version checked, not yet started on Windows; CI's Windows job starts it). No macOS package.

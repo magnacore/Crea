@@ -3,10 +3,13 @@ namespace Crea.Platform.Tests;
 /// <summary>The user's downloads folder (GLib's G_USER_DIRECTORY_DOWNLOAD).</summary>
 public sealed class UserFoldersTests
 {
+    /// <summary>The downloads folder for a Unix home, with / separators (Windows joins with \).</summary>
     private static string Downloads(OperatingSystemKind os, string? userDirs, bool downloadsExists = true, string? configHome = null) =>
         UserFolders.Downloads(os, "/home/u", name => name == "XDG_CONFIG_HOME" ? configHome : null,
-            path => path == (configHome ?? "/home/u/.config") + "/user-dirs.dirs" ? userDirs : null,
-            path => downloadsExists && path == "/home/u/Downloads");
+            path => U(path) == (configHome ?? "/home/u/.config") + "/user-dirs.dirs" ? userDirs : null,
+            path => downloadsExists && U(path) == "/home/u/Downloads").Replace('\\', '/');
+
+    private static string U(string path) => path.Replace('\\', '/');
 
     [Theory]
     [InlineData("XDG_DOWNLOAD_DIR=\"$HOME/Téléchargements\"", "/home/u/Téléchargements")]

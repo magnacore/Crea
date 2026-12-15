@@ -324,7 +324,7 @@ public sealed class PluginManager : IDisposable
         List<IPlugin> instances;
         try
         {
-            Assembly assembly = loadContext.LoadFromAssemblyPath(assemblyPath);
+            Assembly assembly = loadContext.LoadFromFile(assemblyPath);
             instances = [.. assembly.GetExportedTypes()
                 .Where(static type => typeof(IPlugin).IsAssignableFrom(type) && type is { IsAbstract: false, IsInterface: false } && type.GetConstructor(Type.EmptyTypes) is not null)
                 .Select(static type => (IPlugin)Activator.CreateInstance(type)!)];
