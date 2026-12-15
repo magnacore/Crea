@@ -131,14 +131,15 @@ public sealed class ManualPageTests
     public void CleanNamesTheDefaultFoldersNotThisMachines()
     {
         Assert.Equal(System.IO.Path.Combine("~", ".config", "crea"), Defaults.Config);
-        string clean = ManualPage.Render("1.0", Defaults).Replace('\\', '/'); // Unix folders; Windows joins with \
+        string clean = ManualPage.Render("1.0", Defaults);
         Crea.Platform.AppDirectories mine = new("/home/someone/conf/crea", "/home/someone/data/crea", "/home/someone/cache/crea");
-        string personal = ManualPage.Render("1.0", mine).Replace('\\', '/');
+        string personal = ManualPage.Render("1.0", mine);
 
-        Assert.Contains("~/.config/crea/feedlist.opml", clean, StringComparison.Ordinal);
-        Assert.Contains("~/.local/share/crea/crea.db", clean, StringComparison.Ordinal);
+        Assert.Contains(ManualPage.Escape(System.IO.Path.Combine("~", ".config", "crea", "feedlist.opml")), clean, StringComparison.Ordinal); // ~/.config/crea/feedlist.opml on Unix
+        Assert.Contains(ManualPage.Escape(System.IO.Path.Combine("~", ".local", "share", "crea", "crea.db")), clean, StringComparison.Ordinal);
+        Assert.DoesNotContain("\r", clean, StringComparison.Ordinal); // roff lines end in \n everywhere
         Assert.DoesNotContain("someone", clean, StringComparison.Ordinal);
-        Assert.Contains("/home/someone/conf/crea/settings.json", personal, StringComparison.Ordinal);
+        Assert.Contains(ManualPage.Escape(mine.SettingsFile), personal, StringComparison.Ordinal);
     }
 
     [Fact]

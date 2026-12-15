@@ -76,7 +76,7 @@ public static class ManualPage
         Paragraph(page, "The help topics in Crea (Help > Help Topics, F1). The project: https://github.com/magnacore/Crea");
         page.AppendLine(".SH AUTHORS");
         Paragraph(page, "Crea contributors. Based on Liferea's manual page by Lars Windolf and Lorenzo L. Ancora.");
-        return page.ToString();
+        return page.ToString().ReplaceLineEndings("\n"); // a roff page is a Unix file, on Windows too
     }
 
     /// <summary>The folders a manual names for <c>--clean</c>: the defaults of this system for a user with no overrides (<c>~</c> for the home folder).</summary>
