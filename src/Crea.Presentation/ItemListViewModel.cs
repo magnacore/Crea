@@ -152,6 +152,7 @@ public sealed partial class ItemListViewModel : ObservableObject
     private readonly FeedList _feedList;
     private readonly FaviconStore _favicons;
     private readonly Dictionary<long, ItemRowViewModel> _rows = [];
+    private readonly Action<Action> _afterInput;
     private bool _syncing;
 
     /// <summary>Creates the pane model and follows the item list.</summary>
@@ -159,8 +160,10 @@ public sealed partial class ItemListViewModel : ObservableObject
     /// <param name="itemState">Item state.</param>
     /// <param name="feedList">The feed list (saving sort choices).</param>
     /// <param name="favicons">The favicon cache.</param>
-    public ItemListViewModel(ItemList itemList, ItemState itemState, FeedList feedList, FaviconStore favicons)
+    /// <param name="afterInput">Runs work once the current input event is handled (<see cref="IUiServices.Post"/>); at once when null.</param>
+    public ItemListViewModel(ItemList itemList, ItemState itemState, FeedList feedList, FaviconStore favicons, Action<Action>? afterInput = null)
     {
+        _afterInput = afterInput ?? (static action => action());
         _itemList = itemList ?? throw new ArgumentNullException(nameof(itemList));
         _itemState = itemState ?? throw new ArgumentNullException(nameof(itemState));
         _feedList = feedList ?? throw new ArgumentNullException(nameof(feedList));
@@ -302,12 +305,27 @@ public sealed partial class ItemListViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// A row the user selected becomes the selected item once the list has finished handling the
+    /// click: selecting reads the item, which may hide the previous one (a folder hiding read items)
+    /// or move rows (sorting by state), and changing the rows inside the list's own selection change
+    /// crashed Avalonia when the removed row was the last one.
+    /// </summary>
     partial void OnSelectedChanged(ItemRowViewModel? value)
     {
-        if (!_syncing && value is not null && _itemState.Load(value.Id) is Item item)
+        if (_syncing || value is null)
         {
-            _itemList.Select(item);
+            return;
         }
+
+        _afterInput(() =>
+        {
+            // Another row may have been chosen meanwhile; only the latest choice counts.
+            if (Selected == value && _itemState.Load(value.Id) is Item item)
+            {
+                _itemList.Select(item);
+            }
+        });
     }
 
     partial void OnIsWideChanged(bool value) => Resort();

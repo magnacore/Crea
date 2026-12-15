@@ -238,6 +238,11 @@ internal sealed class FakeUi : IUiServices
 
     public void CopyToClipboard(string text) => Copied.Add(text);
 
+    /// <summary>How <see cref="Post"/> runs work: at once (view model tests have no UI loop); the App's window tests post to Avalonia's dispatcher, as the App does.</summary>
+    public Action<Action> Posting { get; set; } = static action => action();
+
+    public void Post(Action action) => Posting(action);
+
     public void ToggleFullscreen() => FullscreenToggles++;
 
     public void Quit() => Quits++;

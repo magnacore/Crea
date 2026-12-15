@@ -60,6 +60,13 @@ public sealed record ConfirmResult(bool Accepted, bool DontAskAgain = false);
 /// <summary>What the view models need from the windowing layer and the OS (implemented by the app).</summary>
 public interface IUiServices
 {
+    /// <summary>
+    /// Runs an action once the current input event is handled (the UI loop's next turn): what a
+    /// list's selection change sets off must not change the list while the list is still handling it.
+    /// </summary>
+    /// <param name="action">The action.</param>
+    void Post(Action action);
+
     /// <summary>Asks the user to confirm.</summary>
     /// <param name="request">The question.</param>
     /// <returns>The answer.</returns>

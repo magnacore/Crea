@@ -48,7 +48,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _time = time ?? throw new ArgumentNullException(nameof(time));
         OperatingSystem = os;
         FeedList = new FeedListViewModel(runtime.FeedList, runtime.FaviconStore, runtime.SearchFolders, runtime.Sources);
-        Items = new ItemListViewModel(runtime.ItemList, runtime.ItemState, runtime.FeedList, runtime.FaviconStore);
+        Items = new ItemListViewModel(runtime.ItemList, runtime.ItemState, runtime.FeedList, runtime.FaviconStore, ui.Post);
         Tabs = new BrowserTabsViewModel();
         Server = new WebContentServer(runtime.Assets, runtime.Queue, () => runtime.PageOptions);
         _viewMode = ViewModes.FromSetting(runtime.Settings.DefaultViewMode);

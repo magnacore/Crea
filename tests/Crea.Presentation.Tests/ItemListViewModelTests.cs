@@ -56,6 +56,28 @@ public sealed class ItemListViewModelTests : IAsyncDisposable
     }
 
     [Fact]
+    public void ReverseOrderIsSavedWithTheFeedListAndReadAtTheNextStart()
+    {
+        _shell.AddItem(_shell.A, "a", day: 0);
+        Show(_shell.A);
+
+        _vm.ToggleReverse(); // oldest first
+        _shell.Clock.Advance(Crea.Services.FeedList.SaveDelay + TimeSpan.FromSeconds(1));
+
+        string saved = File.ReadAllText(_shell.Runtime.Directories.FeedListFile);
+        System.Xml.Linq.XElement outline = System.Xml.Linq.XDocument.Parse(saved).Descendants("outline").Single(element => (string?)element.Attribute("id") == "feed-a");
+        Assert.Equal("false", (string?)outline.Attribute("sortReversed")); // liferea's attribute
+        NodeRegistry registry = new();
+        Node root = registry.Create(NodeProviders.Folder);
+        using (MemoryStream stream = new(System.Text.Encoding.UTF8.GetBytes(saved)))
+        {
+            new Crea.Opml.OpmlImporter(registry).Import(stream, root, Crea.Opml.OpmlTrust.Trusted);
+        }
+
+        Assert.False(registry.Find("feed-a")!.SortReversed); // what the next start reads
+    }
+
+    [Fact]
     public void TheWideViewSortsByTimeInsteadOfTitle()
     {
         _shell.AddItem(_shell.A, "b", day: 0, title: "beta");
@@ -272,5 +294,28 @@ public sealed class ItemListViewModelTests : IAsyncDisposable
         Show(_shell.A);
 
         Assert.Null(_vm.Rows.Single().FaviconPath);
+    }
+
+    [Fact]
+    public void AChosenRowIsSelectedAfterTheInputAndOnlyTheLatestChoiceCounts()
+    {
+        _shell.AddItem(_shell.A, "a", day: 0);
+        _shell.AddItem(_shell.A, "b", day: 1);
+        Queue<Action> later = [];
+        ItemListViewModel vm = new(_shell.Runtime.ItemList, _shell.Runtime.ItemState, _shell.Runtime.FeedList, _shell.Runtime.FaviconStore, later.Enqueue);
+        Show(_shell.A);
+
+        ItemRowViewModel first = vm.Rows[0];
+        ItemRowViewModel second = vm.Rows[1];
+        vm.Selected = first;
+        Assert.Equal(0, _shell.Runtime.ItemList.SelectedId); // the list is still handling the click: nothing changes yet
+        vm.Selected = second; // a second click before the first was acted on
+        while (later.TryDequeue(out Action? action))
+        {
+            action();
+        }
+
+        Assert.Equal(second.Id, _shell.Runtime.ItemList.SelectedId);
+        Assert.True(first.IsUnread); // the first choice was dropped, not read
     }
 }
