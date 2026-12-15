@@ -1002,6 +1002,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         return SubscribeAsync(url);
     }
 
+    /// <summary>
+    /// The address an outside drop on the feed list subscribes to (liferea meant URL drops to
+    /// subscribe, but its drop handler refused them): the first non-empty line of the text, when
+    /// it is a web address (with or without <c>feed:</c>).
+    /// </summary>
+    /// <param name="text">The dropped text (a link, or a URI list).</param>
+    /// <returns>The address, or null.</returns>
+    public static string? DroppedAddress(string? text)
+    {
+        string? line = text?.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault(static entry => !entry.StartsWith('#'));
+        return line is not null && Dialogs.SubscriptionSource.IsSafeFromPage(new Subscription(line).Source) ? line : null;
+    }
+
     /// <summary>Opens a link in a new tab or the external browser.</summary>
     /// <param name="url">The address.</param>
     /// <param name="target">Where.</param>

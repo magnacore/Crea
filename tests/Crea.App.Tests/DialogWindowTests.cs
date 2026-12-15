@@ -30,16 +30,12 @@ public sealed class DialogWindowTests(HeadlessSession headless)
         return errors;
     }
 
-    /// <summary>
-    /// Runs a test on the UI thread. The lambda returns a value so the task overload of Dispatch is
-    /// chosen: an async lambda without one becomes an async void Action, and its failures are lost.
-    /// </summary>
-    private Task Run(Func<Shell, Task> test) => headless.Session.Dispatch(async () =>
+    /// <summary>Runs a test on the UI thread over a temporary profile.</summary>
+    private Task Run(Func<Shell, Task> test) => headless.RunAsync(async () =>
     {
         await using Shell shell = new();
         await test(shell);
-        return true;
-    }, TestContext.Current.CancellationToken);
+    });
 
     [Fact]
     public Task TheSubscriptionPropertiesShowAndBindEveryPage() => Run(async shell =>

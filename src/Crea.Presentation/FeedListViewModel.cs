@@ -239,46 +239,69 @@ public sealed partial class FeedListViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Where a drop lands, as the tree shows it: before or after the row in its parent; into a
+    /// folder at its end (liferea appended); after an open folder with children, as its first child,
+    /// since the line under its row is drawn above that child; below every row (no target), at the
+    /// end of the top level.
+    /// </summary>
+    /// <param name="target">The row it is over, or null for the empty area below the rows.</param>
+    /// <param name="position">Before, into or after the target.</param>
+    /// <returns>The new parent and the insert position (-1 for the end).</returns>
+    public (Node Parent, int Index) DropDestination(Node? target, DropPosition position)
+    {
+        if (target is null)
+        {
+            return (_feedList.Root, -1);
+        }
+
+        if (position == DropPosition.Into)
+        {
+            return (target, -1);
+        }
+
+        if (position == DropPosition.After && FeedList.IsFolderLike(target) && target.IsExpanded && target.Children.Count > 0)
+        {
+            return (target, 0);
+        }
+
+        Node parent = target.Parent ?? _feedList.Root;
+        int index = IndexOf(parent, target);
+        return (parent, position == DropPosition.Before ? index : index + 1);
+    }
+
+    /// <summary>
     /// Whether a node may be dropped there (liferea's ui_dnd rules): never onto itself or into its
     /// own subtree, "into" only for folders, and only where its list allows it (<see cref="NodeSources.CanDrop"/>).
     /// </summary>
     /// <param name="dragged">The dragged node.</param>
-    /// <param name="target">The row it is over.</param>
+    /// <param name="target">The row it is over, or null for the empty area below the rows.</param>
     /// <param name="position">Before, into or after the target.</param>
     /// <returns>Whether the drop is allowed.</returns>
-    public bool CanDrop(Node dragged, Node target, DropPosition position)
+    public bool CanDrop(Node dragged, Node? target, DropPosition position)
     {
         ArgumentNullException.ThrowIfNull(dragged);
-        ArgumentNullException.ThrowIfNull(target);
-        if (dragged == target || dragged.IsAncestorOf(target) || (position == DropPosition.Into && !FeedList.IsFolderLike(target)))
+        if (dragged == target || (target is not null && dragged.IsAncestorOf(target)) || (position == DropPosition.Into && target is not null && !FeedList.IsFolderLike(target)))
         {
             return false;
         }
 
-        return _sources.CanDrop(dragged, position == DropPosition.Into ? target : target.Parent ?? _feedList.Root);
+        return _sources.CanDrop(dragged, DropDestination(target, position).Parent);
     }
 
     /// <summary>Drops a node (liferea's feedlist_node_was_moved).</summary>
     /// <param name="dragged">The dragged node.</param>
-    /// <param name="target">The row it was dropped on.</param>
+    /// <param name="target">The row it was dropped on, or null for the empty area below the rows.</param>
     /// <param name="position">Before, into or after the target.</param>
     /// <returns>Whether it moved.</returns>
-    public bool Drop(Node dragged, Node target, DropPosition position)
+    public bool Drop(Node dragged, Node? target, DropPosition position)
     {
         if (!CanDrop(dragged, target, position))
         {
             return false;
         }
 
-        if (position == DropPosition.Into)
-        {
-            _sources.Move(dragged, target, -1);
-            return true;
-        }
-
-        Node parent = target.Parent ?? _feedList.Root;
-        int index = IndexOf(parent, target);
-        _sources.Move(dragged, parent, position == DropPosition.Before ? index : index + 1);
+        (Node parent, int index) = DropDestination(target, position);
+        _sources.Move(dragged, parent, index);
         return true;
     }
 

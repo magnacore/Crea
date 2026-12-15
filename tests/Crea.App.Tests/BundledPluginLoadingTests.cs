@@ -26,7 +26,7 @@ public sealed class BundledPluginLoadingTests(HeadlessSession headless)
     }
 
     [Fact]
-    public Task EveryBundledPluginLoadsStartsAndStops() => headless.Session.Dispatch(async () =>
+    public Task EveryBundledPluginLoadsStartsAndStops() => headless.RunAsync(async () =>
     {
         string home = Directory.CreateTempSubdirectory("crea-bundled-").FullName;
         try
@@ -81,9 +81,7 @@ public sealed class BundledPluginLoadingTests(HeadlessSession headless)
         {
             Directory.Delete(home, recursive: true);
         }
-
-        return true;
-    }, TestContext.Current.CancellationToken);
+    });
 
     [Fact]
     public async Task ANewAccountsLoginGoesToTheKeyring()

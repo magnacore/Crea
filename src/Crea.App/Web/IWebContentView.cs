@@ -41,6 +41,12 @@ public enum WebMenuCommand
 /// <param name="LinkUrl">The link under the pointer, or null.</param>
 public sealed record WebMenuRequest(WebMenuCommand Command, string? LinkUrl);
 
+/// <summary>Creates a web view (Chromium in the app; views without a browser in headless tests).</summary>
+/// <param name="allowJavaScript">Whether pages may run scripts (fixed when the view is created).</param>
+/// <param name="loadsLinksItself">Whether the view follows links itself (browser tabs) instead of asking the window.</param>
+/// <returns>The view.</returns>
+public delegate IWebContentView WebViewFactory(bool allowJavaScript, bool loadsLinksItself);
+
 /// <summary>
 /// Crea's web view (liferea's LifereaBrowser over its web view), so the engine behind it can be
 /// swapped. Every event is raised on the UI thread.

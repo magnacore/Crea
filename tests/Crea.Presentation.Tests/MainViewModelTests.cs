@@ -656,4 +656,16 @@ public sealed class MainViewModelTests : IAsyncDisposable
         Assert.Null(_vm.HeadlinesPage);
         Assert.Equal("https://a.example/x", _vm.HeadlinesUrl);
     }
+
+    [Theory]
+    [InlineData("https://new.example/feed", "https://new.example/feed")]
+    [InlineData("  feed:https://new.example/rss  ", "feed:https://new.example/rss")]
+    [InlineData("# a comment\r\nhttps://first.example/\r\nhttps://second.example/", "https://first.example/")]
+    [InlineData("feed:|rm -rf ~", null)]
+    [InlineData("file:///etc/passwd", null)]
+    [InlineData("just some words", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void OnlyWebAddressesDroppedFromOutsideSubscribe(string? text, string? expected) =>
+        Assert.Equal(expected, MainViewModel.DroppedAddress(text));
 }
