@@ -208,7 +208,9 @@ APPRUN
     fi
 
     [[ "$("$appdir/AppRun" --version 2>/dev/null)" == "Crea $version" ]] || die "the packaged crea does not start or reports another version"
-    rm -f -- "$image"
+    # dist/ holds only the current build: AppImages of earlier versions (build output, kept on their
+    # release pages) go, so no stale package is mistaken for this one.
+    rm -f -- "$ROOT"/dist/Crea-*-"$arch".AppImage
     ARCH="$arch" appimagetool --no-appstream "$appdir" "$image" >/dev/null 2>&1 || die "appimagetool failed"
     rm -rf -- "$appdir"
 
@@ -230,7 +232,8 @@ cmd_zip() {
     name="Crea-$version-$rid"
     stage="$ROOT/dist/$name"
     archive="$ROOT/dist/$name.zip"
-    rm -rf -- "$stage" "$archive"
+    # Only the current build: zips of earlier versions go (build output, kept on their release pages).
+    rm -rf -- "$stage" "$ROOT"/dist/Crea-*-"$rid".zip
     mkdir -p "$ROOT/dist"
     cp -a "$ROOT/publish/$rid" "$stage"
     # Python's zipfile is on every CI machine (Windows has no zip command); -c keeps the top folder.
