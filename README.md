@@ -25,6 +25,8 @@ package yet.
   services, WebDAV sync, and OPML subscriptions.
 - **Reading:** a built-in Chromium view with browser tabs, reader mode, zoom (remembered),
   comments and enclosures, following the system's light or dark theme.
+- **Save Link:** a header bar button that appends the selected item's link (a YouTube video, say)
+  to a text file you choose in Preferences → Folders, one link per line.
 - **Feed list:** Liferea-compatible OPML import and export, drag and drop with a drop marker,
   and drop a link onto the feed list to subscribe.
 - **Desktop:** single instance, Liferea's `org.gnome.feed.Reader` D-Bus interface (Linux),

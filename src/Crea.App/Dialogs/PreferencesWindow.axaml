@@ -39,6 +39,12 @@
           <CheckBox Content="{app:Text FolderHideRead}" IsChecked="{Binding FolderDisplayHideRead}" Margin="24,0,0,0" />
           <TextBlock Classes="section" Text="{app:Text FeedIcons}" />
           <Button Content="{app:Text UpdateAllFavicons}" Command="{Binding UpdateAllFavicons}" />
+          <TextBlock Classes="section" Text="{app:Text SaveLinkSection}" />
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <Label Content="{app:Text SaveLinkFileLabel}" Target="SaveLinkFile" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Name="SaveLinkFile" Text="{Binding SaveLinkFile}" Watermark="~/Backups/youtube.txt" />
+            <Button Grid.Column="2" Content="{app:Text SaveLinkChoose}" Click="OnChooseSaveLinkFile" />
+          </Grid>
         </StackPanel>
       </TabItem>
       <TabItem Header="{app:Text PrefsHeadlines}">

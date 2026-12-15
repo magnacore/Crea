@@ -193,4 +193,34 @@ public sealed class MainWindowTests(HeadlessSession headless)
             window.Close();
         }
     });
+
+    [Fact]
+    public Task TheSaveLinkButtonSitsInTheHeaderAndSavesTheSelectedLink() => headless.RunAsync(async () =>
+    {
+        await using Shell shell = new();
+        string folder = Directory.CreateTempSubdirectory("crea-savelink-").FullName;
+        using MainViewModel vm = shell.CreateMain(new FakeUi { Posting = static action => Dispatcher.UIThread.Post(action) });
+        MainWindow window = new(vm, shell.Runtime.Settings, FakeWebContentView.Create) { Width = 900, Height = 700 };
+        try
+        {
+            shell.Runtime.Settings.SaveLinkFile = Path.Combine(folder, "youtube.txt");
+            shell.AddItem(shell.A, "v1", link: "https://www.youtube.com/watch?v=abc");
+            window.Show();
+            shell.Runtime.FeedList.Selected = shell.A;
+            Dispatcher.UIThread.RunJobs();
+            Click(window, Rows(window)[0]);
+
+            Button button = window.FindControl<Button>("SaveLinkButton")!;
+            Assert.Equal("Save Link", button.Content);
+            Assert.Equal(Crea.App.Resources.AppText.Get("SaveLinkTip"), ToolTip.GetTip(button));
+            button.Command!.Execute(button.CommandParameter);
+
+            Assert.Equal("https://www.youtube.com/watch?v=abc\n", File.ReadAllText(Path.Combine(folder, "youtube.txt")));
+        }
+        finally
+        {
+            window.Close();
+            Directory.Delete(folder, recursive: true);
+        }
+    });
 }

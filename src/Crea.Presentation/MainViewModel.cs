@@ -847,6 +847,34 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// "Save Link" (the header bar button, Crea's own feature): appends the link of what is shown,
+    /// the selected item or the page in the browser tab in front, to the file chosen in Preferences
+    /// → Folders, and says how it went.
+    /// </summary>
+    /// <returns>What happened.</returns>
+    public LinkFileResult SaveLinkToFile()
+    {
+        string? link = Tabs.Current.IsHeadlines
+            ? Items.Selected?.Item.MakeLink(_runtime.FeedList.Find(Items.Selected.Item.NodeId)?.BaseUrl)
+            : Tabs.Current.Url;
+        LinkFileResult result = LinkFile.Append(_runtime.Settings.SaveLinkFile, link, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        ShowToast(result.Problem switch
+        {
+            LinkFileProblem.None => PresentationText.Get("LinkSaved", Path.GetFileName(result.Path!)),
+            LinkFileProblem.NoFile => PresentationText.Get("LinkFileNotChosen"),
+            LinkFileProblem.NotAbsolute => PresentationText.Get("LinkFileNotAbsolute", result.Path!),
+            LinkFileProblem.NoFolder => PresentationText.Get("LinkFileNoFolder", Path.GetDirectoryName(result.Path!) ?? result.Path!),
+            LinkFileProblem.NoLink => PresentationText.Get("NoLinkToSave"),
+            _ => PresentationText.Get("LinkNotSaved", result.Path!, result.Error ?? string.Empty),
+        });
+        return result;
+    }
+
+    /// <summary>The Save Link button.</summary>
+    [RelayCommand]
+    private void SaveLinkButton() => SaveLinkToFile();
+
     /// <summary>Copies an item's link (Copy Item Location).</summary>
     /// <param name="row">The item.</param>
     public void CopyItemLocation(ItemRowViewModel row)

@@ -431,6 +431,30 @@
     <value>Add a new subscription</value>
     <comment>Command line help (liferea string).</comment>
   </data>
+  <data name="LinkSaved" xml:space="preserve">
+    <value>Link saved to {0}.</value>
+    <comment>Save Link: done; {0} is the file name.</comment>
+  </data>
+  <data name="LinkFileNotChosen" xml:space="preserve">
+    <value>Choose a file for saved links in Preferences → Folders.</value>
+    <comment>Save Link without a file.</comment>
+  </data>
+  <data name="LinkFileNotAbsolute" xml:space="preserve">
+    <value>The file for saved links must be a full path, not "{0}".</value>
+    <comment>Save Link: relative path; {0} is the path.</comment>
+  </data>
+  <data name="LinkFileNoFolder" xml:space="preserve">
+    <value>The folder {0} does not exist, so the link was not saved.</value>
+    <comment>Save Link: missing folder; {0} is the folder.</comment>
+  </data>
+  <data name="NoLinkToSave" xml:space="preserve">
+    <value>Select an item with a link to save it.</value>
+    <comment>Save Link with nothing selected.</comment>
+  </data>
+  <data name="LinkNotSaved" xml:space="preserve">
+    <value>The link could not be saved to {0}: {1}</value>
+    <comment>Save Link failed; {0} is the file, {1} the system's reason.</comment>
+  </data>
   <data name="HelpMan" xml:space="preserve">
     <value>Print the manual page and exit</value>
     <comment>--man in --help.</comment>

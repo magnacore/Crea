@@ -668,4 +668,44 @@ public sealed class MainViewModelTests : IAsyncDisposable
     [InlineData(null, null)]
     public void OnlyWebAddressesDroppedFromOutsideSubscribe(string? text, string? expected) =>
         Assert.Equal(expected, MainViewModel.DroppedAddress(text));
+
+    [Fact]
+    public async Task SaveLinkAppendsTheSelectedItemsLinkAndSaysSo()
+    {
+        string folder = Directory.CreateTempSubdirectory("crea-savelink-").FullName;
+        try
+        {
+            string file = Path.Combine(folder, "youtube.txt");
+            await _vm.OpenAsync(DialogKind.Preferences);
+            _ui.Preferences!.SaveLinkFile = "  " + file + "  ";
+            Assert.Equal(file, _shell.Runtime.Settings.SaveLinkFile); // kept, trimmed
+
+            _shell.AddItem(_shell.A, "v1", link: "https://www.youtube.com/watch?v=abc");
+            _shell.Runtime.FeedList.Selected = _shell.A;
+            _vm.Items.Selected = _vm.Items.Rows[0];
+
+            Assert.True(_vm.SaveLinkToFile().Saved);
+            Assert.Equal("https://www.youtube.com/watch?v=abc\n", File.ReadAllText(file));
+            Assert.Equal("Link saved to youtube.txt.", _vm.Toast);
+
+            _vm.Tabs.Open("https://www.youtube.com/@channel"); // a page in front: its address
+            _vm.SaveLinkButtonCommand.Execute(null);
+            Assert.Equal("https://www.youtube.com/watch?v=abc\nhttps://www.youtube.com/@channel\n", File.ReadAllText(file));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void SaveLinkSaysWhatIsMissing()
+    {
+        Assert.False(_vm.SaveLinkToFile().Saved);
+        Assert.Equal("Choose a file for saved links in Preferences → Folders.", _vm.Toast);
+
+        _shell.Runtime.Settings.SaveLinkFile = Path.Combine(Path.GetTempPath(), "crea-no-such-folder", "links.txt");
+        _vm.ShowToast(string.Empty);
+        Assert.Equal(Crea.Services.LinkFileProblem.NoLink, _vm.SaveLinkToFile().Problem); // nothing selected
+    }
 }
