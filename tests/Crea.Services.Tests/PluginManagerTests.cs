@@ -314,6 +314,19 @@ public sealed class PluginManagerTests : IAsyncDisposable
     }
 
     [Fact]
+    public void APluginIsLoadedFromMemorySoItsFilesStayFree()
+    {
+        string folder = Install("test-plugin", Bundled);
+        _h.Settings.ActivePlugins = ["test-plugin"];
+        using PluginManager manager = Manager();
+        manager.Start();
+
+        System.Reflection.Assembly plugin = manager.Actions.Single(action => action.Plugin.Id == "test-plugin").Action.Invoke.Method.Module.Assembly;
+        Assert.Equal(string.Empty, plugin.Location); // not mapped from its file: Windows would lock it
+        Directory.Delete(folder, recursive: true); // removable while the plugin runs
+    }
+
+    [Fact]
     public void TheSamplePluginLogsNewItemsAndKeepsItsSettings()
     {
         Install("sample", Bundled);

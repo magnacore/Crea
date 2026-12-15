@@ -24,7 +24,7 @@ internal sealed class PluginLoadContext(string mainAssemblyPath)
         }
 
         string? path = _resolver.ResolveAssemblyToPath(assemblyName);
-        return path is null ? null : LoadFromAssemblyPath(path);
+        return path is null ? null : LoadFromFile(path);
     }
 
     /// <inheritdoc />
@@ -36,4 +36,25 @@ internal sealed class PluginLoadContext(string mainAssemblyPath)
 
     private static bool IsShared(AssemblyName assemblyName) =>
         assemblyName.Name is string name && Default.Assemblies.Any(assembly => assembly.GetName().Name == name);
+
+    /// <summary>
+    /// Loads an assembly from a copy in memory, never by path: Windows keeps a file loaded by path
+    /// locked for as long as its load context lives, so a plugin could not be removed or replaced
+    /// while Crea ran. The symbols come along when they are there.
+    /// </summary>
+    /// <param name="path">The assembly file.</param>
+    /// <returns>The assembly.</returns>
+    public Assembly LoadFromFile(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        using MemoryStream image = new(File.ReadAllBytes(path));
+        string symbols = Path.ChangeExtension(path, ".pdb");
+        if (!File.Exists(symbols))
+        {
+            return LoadFromStream(image);
+        }
+
+        using MemoryStream debug = new(File.ReadAllBytes(symbols));
+        return LoadFromStream(image, debug);
+    }
 }

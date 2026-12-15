@@ -6,11 +6,14 @@ public sealed class AppDirectoriesTests
     private static Func<string, string?> Environment(params (string Name, string Value)[] variables) =>
         name => variables.FirstOrDefault(v => v.Name == name).Value;
 
+    /// <summary>A path with / separators: these cases describe Unix folders, and Windows joins with \.</summary>
+    private static string U(string path) => path.Replace('\\', '/');
+
     [Fact]
     public void Linux_UsesXdgDefaultsUnderHome()
     {
         AppDirectories directories = AppDirectories.Resolve(OperatingSystemKind.Linux, "/home/u", Environment());
-        Assert.Equal(("/home/u/.config/crea", "/home/u/.local/share/crea", "/home/u/.cache/crea"), (directories.Config, directories.Data, directories.Cache));
+        Assert.Equal(("/home/u/.config/crea", "/home/u/.local/share/crea", "/home/u/.cache/crea"), (U(directories.Config), U(directories.Data), U(directories.Cache)));
     }
 
     [Fact]
@@ -20,7 +23,7 @@ public sealed class AppDirectoriesTests
             OperatingSystemKind.Linux,
             "/home/u",
             Environment(("XDG_CONFIG_HOME", "/cfg"), ("XDG_DATA_HOME", "/data"), ("XDG_CACHE_HOME", "/cache")));
-        Assert.Equal(("/cfg/crea", "/data/crea", "/cache/crea"), (directories.Config, directories.Data, directories.Cache));
+        Assert.Equal(("/cfg/crea", "/data/crea", "/cache/crea"), (U(directories.Config), U(directories.Data), U(directories.Cache)));
     }
 
     [Fact]
@@ -28,7 +31,7 @@ public sealed class AppDirectoriesTests
     {
         // The XDG spec: relative paths are invalid and must be ignored.
         AppDirectories directories = AppDirectories.Resolve(OperatingSystemKind.Linux, "/home/u", Environment(("XDG_CONFIG_HOME", "relative/cfg"), ("XDG_DATA_HOME", "")));
-        Assert.Equal(("/home/u/.config/crea", "/home/u/.local/share/crea"), (directories.Config, directories.Data));
+        Assert.Equal(("/home/u/.config/crea", "/home/u/.local/share/crea"), (U(directories.Config), U(directories.Data)));
     }
 
     [Fact]
@@ -37,7 +40,7 @@ public sealed class AppDirectoriesTests
         AppDirectories directories = AppDirectories.Resolve(OperatingSystemKind.MacOs, "/Users/u", Environment());
         Assert.Equal(
             ("/Users/u/Library/Application Support/Crea", "/Users/u/Library/Application Support/Crea", "/Users/u/Library/Caches/Crea"),
-            (directories.Config, directories.Data, directories.Cache));
+            (U(directories.Config), U(directories.Data), U(directories.Cache)));
     }
 
     [Fact]
@@ -56,10 +59,10 @@ public sealed class AppDirectoriesTests
     public void Files_HaveLifereasLayoutWithCreasNames()
     {
         AppDirectories directories = AppDirectories.Resolve(OperatingSystemKind.Linux, "/home/u", Environment());
-        Assert.Equal("/home/u/.config/crea/feedlist.opml", directories.FeedListFile);
-        Assert.Equal("/home/u/.config/crea/settings.json", directories.SettingsFile);
-        Assert.Equal("/home/u/.local/share/crea/crea.db", directories.DatabaseFile);
-        Assert.Equal("/home/u/.cache/crea/favicons", directories.FaviconDirectory);
+        Assert.Equal("/home/u/.config/crea/feedlist.opml", U(directories.FeedListFile));
+        Assert.Equal("/home/u/.config/crea/settings.json", U(directories.SettingsFile));
+        Assert.Equal("/home/u/.local/share/crea/crea.db", U(directories.DatabaseFile));
+        Assert.Equal("/home/u/.cache/crea/favicons", U(directories.FaviconDirectory));
     }
 
     [Fact]

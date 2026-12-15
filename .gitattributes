@@ -1,0 +1,6 @@
+# Every text file is checked out with LF, Windows included: tests compare files byte for byte
+# (liferea's OPML, the manual), and git's CRLF conversion on Windows broke them.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.dll binary
