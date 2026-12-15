@@ -165,6 +165,40 @@ public sealed class FeedListViewModelTests : IAsyncDisposable
     }
 
     [Fact]
+    public void BelowEveryRowANodeGoesToTheEndOfTheTopLevel()
+    {
+        Node sub = _shell.Runtime.FeedList.Registry.Create(NodeProviders.Folder);
+        sub.Title = "Sub";
+        _shell.Runtime.FeedList.AddNode(sub, _shell.Folder);
+
+        Assert.Equal((_shell.Runtime.FeedList.Root, -1), _vm.DropDestination(null, DropPosition.After));
+        Assert.True(_vm.CanDrop(sub, null, DropPosition.After));
+        Assert.True(_vm.Drop(sub, null, DropPosition.After)); // out of its folder
+
+        Assert.Equal(["Folder", "C", "Sub"], Titles(_vm.Roots));
+        Assert.Equal(["A", "B"], Titles(_vm.Roots[0].Children));
+    }
+
+    [Fact]
+    public void AfterAnOpenFolderMeansItsFirstChildAsTheLineShows()
+    {
+        Assert.True(_shell.Folder.IsExpanded);
+        Assert.Equal((_shell.Folder, 0), _vm.DropDestination(_shell.Folder, DropPosition.After));
+        Assert.True(_vm.Drop(_shell.C, _shell.Folder, DropPosition.After));
+        Assert.Equal(["C", "A", "B"], Titles(_vm.Roots[0].Children));
+
+        _vm.Row(_shell.Folder)!.IsExpanded = false; // closed: after the whole folder
+        Assert.True(_vm.Drop(_shell.C, _shell.Folder, DropPosition.After));
+        Assert.Equal(["Folder", "C"], Titles(_vm.Roots));
+
+        Node empty = _shell.Runtime.FeedList.Registry.Create(NodeProviders.Folder);
+        empty.Title = "Empty";
+        empty.IsExpanded = true;
+        _shell.Runtime.FeedList.AddNode(empty, _shell.Runtime.FeedList.Root);
+        Assert.Equal((_shell.Runtime.FeedList.Root, 3), _vm.DropDestination(empty, DropPosition.After)); // open but empty: after it
+    }
+
+    [Fact]
     public void TheMenuOffersWhatTheNodeCanDo()
     {
         FeedListMenu feed = _vm.MenuFor(_shell.A);

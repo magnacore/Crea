@@ -117,6 +117,8 @@
 
       <!-- Feed list | content notebook. -->
       <Grid Name="MainGrid" ColumnDefinitions="260,4,*">
+        <!-- The feed list, with the drop marker drawn over it while a node is dragged. -->
+        <Panel>
         <TreeView Name="FeedTree" ItemsSource="{Binding FeedList.Roots}" SelectedItem="{Binding FeedList.Selected, Mode=TwoWay}">
           <TreeView.ItemTemplate>
             <TreeDataTemplate ItemsSource="{Binding Children}" x:DataType="vm:FeedNodeViewModel">
@@ -134,6 +136,13 @@
             </TreeDataTemplate>
           </TreeView.ItemTemplate>
         </TreeView>
+        <Canvas Name="DropOverlay" IsHitTestVisible="False" ClipToBounds="True">
+          <!-- A line where the node would go, or a frame around the folder it would go into. -->
+          <Border Name="DropMarker" IsVisible="False" CornerRadius="2"
+                  Background="{DynamicResource SystemControlHighlightAccentBrush}"
+                  BorderBrush="{DynamicResource SystemControlHighlightAccentBrush}" />
+        </Canvas>
+        </Panel>
         <GridSplitter Grid.Column="1" ResizeDirection="Columns" Name="FeedListSplitter" />
         <DockPanel Grid.Column="2">
           <ItemsControl DockPanel.Dock="Top" Name="TabStrip" ItemsSource="{Binding Tabs.Tabs}" IsVisible="{Binding Tabs.ShowTabStrip}">

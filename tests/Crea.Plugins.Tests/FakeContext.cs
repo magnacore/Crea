@@ -27,6 +27,47 @@ public sealed class HeadlessSession : IDisposable
 
     /// <inheritdoc />
     public void Dispose() => Session.Dispose();
+
+    /// <summary>
+    /// Runs a test on the UI thread and rethrows its failure here. A failure must never escape into
+    /// the session's dispatcher: that leaves it unable to shut down, so the test process reports
+    /// the failure and then hangs at exit. Use this, never <c>Session.Dispatch</c> directly.
+    /// </summary>
+    /// <param name="test">The test.</param>
+    /// <returns>Completes when the test has run.</returns>
+    public async Task RunAsync(Func<Task> test)
+    {
+        ArgumentNullException.ThrowIfNull(test);
+        Exception? failure = await Session.Dispatch(async () =>
+        {
+            try
+            {
+                await test();
+                return null;
+            }
+            catch (Exception exception)
+            {
+                return exception;
+            }
+        }, TestContext.Current.CancellationToken);
+        if (failure is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+    }
+
+    /// <summary>Runs a synchronous test on the UI thread (see <see cref="RunAsync"/>).</summary>
+    /// <param name="test">The test.</param>
+    /// <returns>Completes when the test has run.</returns>
+    public Task Run(Action test)
+    {
+        ArgumentNullException.ThrowIfNull(test);
+        return RunAsync(() =>
+        {
+            test();
+            return Task.CompletedTask;
+        });
+    }
 }
 
 /// <summary>Crea as a plugin sees it, recorded.</summary>

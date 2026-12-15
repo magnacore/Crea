@@ -245,7 +245,7 @@ public sealed class AddBookmarkSitePluginTests(HeadlessSession headless)
     }
 
     [Fact]
-    public Task TheSettingsViewShowsTheSite() => headless.Session.Dispatch(() =>
+    public Task TheSettingsViewShowsTheSite() => headless.Run(() =>
     {
         _plugin.Activate(_context);
         _plugin.Save("Mine", "https://mine.example/?u={url}");
@@ -253,15 +253,14 @@ public sealed class AddBookmarkSitePluginTests(HeadlessSession headless)
         StackPanel view = Assert.IsType<StackPanel>(_plugin.CreateConfigureView());
 
         Assert.Equal(["Mine", "https://mine.example/?u={url}"], view.Children.OfType<TextBox>().Select(static box => box.Text));
-        return true;
-    }, TestContext.Current.CancellationToken);
+    });
 }
 
 /// <summary>liferea's getfocus plugin.</summary>
 public sealed class GetFocusPluginTests(HeadlessSession headless)
 {
     [Fact]
-    public Task TheFeedListIsDimmedUntilThePointerIsOverIt() => headless.Session.Dispatch(() =>
+    public Task TheFeedListIsDimmedUntilThePointerIsOverIt() => headless.Run(() =>
     {
         FakeContext context = new();
         Border feedList = new();
@@ -283,11 +282,10 @@ public sealed class GetFocusPluginTests(HeadlessSession headless)
 
         plugin.Deactivate();
         Assert.Equal(1, feedList.Opacity, 3);
-        return true;
-    }, TestContext.Current.CancellationToken);
+    });
 
     [Fact]
-    public Task AStoredOpacityIsUsed() => headless.Session.Dispatch(() =>
+    public Task AStoredOpacityIsUsed() => headless.Run(() =>
     {
         FakeContext context = new();
         context.Set(GetFocusPlugin.OpacityKey, "0.5");
@@ -297,8 +295,7 @@ public sealed class GetFocusPluginTests(HeadlessSession headless)
         new GetFocusPlugin().Activate(context);
 
         Assert.Equal(0.5, feedList.Opacity, 3);
-        return true;
-    }, TestContext.Current.CancellationToken);
+    });
 }
 
 /// <summary>liferea's download manager.</summary>

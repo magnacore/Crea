@@ -28,6 +28,7 @@ public sealed partial class MainWindow : Window
     private readonly CreaSettings _settings;
     private readonly HeadlinesPage _headlines = new();
     private readonly HeadlinesWebView _itemView;
+    private readonly WebViewFactory _webViews;
     private readonly Dictionary<TabViewModel, (Control Root, IWebContentView View)> _tabs = [];
     private readonly DispatcherTimer _layoutTimer = new() { Interval = ViewModes.ResizeDelay };
     private readonly DispatcherTimer _monitorTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -40,14 +41,16 @@ public sealed partial class MainWindow : Window
     /// <summary>Creates the window.</summary>
     /// <param name="vm">The window model.</param>
     /// <param name="settings">Window and pane positions, <c>disable-javascript</c>.</param>
-    public MainWindow(MainViewModel vm, CreaSettings settings)
+    /// <param name="webViews">Creates the web views; Chromium when null (headless tests pass views without a browser).</param>
+    public MainWindow(MainViewModel vm, CreaSettings settings, WebViewFactory? webViews = null)
     {
         _vm = vm ?? throw new ArgumentNullException(nameof(vm));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        _webViews = webViews ?? CreateChromiumView;
         InitializeComponent();
         DataContext = vm;
 
-        _itemView = new HeadlinesWebView(new CefWebContentView(allowJavaScript: true), new CefWebContentView(allowJavaScript: vm.WebJavaScriptAllowed));
+        _itemView = new HeadlinesWebView(_webViews(allowJavaScript: true, loadsLinksItself: false), _webViews(allowJavaScript: vm.WebJavaScriptAllowed, loadsLinksItself: false));
         ConnectView(_itemView, inTab: false);
         _headlines.Attach(vm, _itemView.Control);
         vm.HeadlinesView = new HeadlinesAdapter(_itemView);
@@ -65,6 +68,7 @@ public sealed partial class MainWindow : Window
         DragDrop.SetAllowDrop(FeedTree, true);
         FeedTree.AddHandler(DragDrop.DragOverEvent, OnFeedTreeDragOver);
         FeedTree.AddHandler(DragDrop.DropEvent, OnFeedTreeDrop);
+        FeedTree.AddHandler(DragDrop.DragLeaveEvent, (_, _) => DropMarker.IsVisible = false);
 
         vm.PropertyChanged += OnViewModelChanged;
         vm.PageRefreshed += (_, page) => _itemView.ShowPage(vm.Server.Publish(page), keepScroll: true);
@@ -507,7 +511,7 @@ public sealed partial class MainWindow : Window
     /// </summary>
     private void RecreateWebViews()
     {
-        _itemView.ReplaceWeb(new CefWebContentView(allowJavaScript: _vm.WebJavaScriptAllowed));
+        _itemView.ReplaceWeb(_webViews(allowJavaScript: _vm.WebJavaScriptAllowed, loadsLinksItself: false));
         if (_vm.HeadlinesPage is null && _vm.HeadlinesUrl is string url)
         {
             _itemView.Navigate(url);
@@ -527,13 +531,16 @@ public sealed partial class MainWindow : Window
 
     private void OnSearchAdvanced(object? sender, RoutedEventArgs e) => _vm.ShowDialog(DialogKind.AdvancedSearch);
 
+    private static IWebContentView CreateChromiumView(bool allowJavaScript, bool loadsLinksItself) =>
+        new CefWebContentView(allowJavaScript) { LoadsLinksItself = loadsLinksItself };
+
     /// <summary>Creates views for new tabs and drops those of closed ones.</summary>
     private void SyncTabs()
     {
         foreach (TabViewModel tab in _vm.Tabs.Tabs.Where(tab => !_tabs.ContainsKey(tab)).ToList())
         {
             bool ownPage = tab.IsUpdateMonitor || (tab.Url?.StartsWith("crea:", StringComparison.OrdinalIgnoreCase) ?? false);
-            CefWebContentView view = new(allowJavaScript: ownPage || _vm.WebJavaScriptAllowed) { LoadsLinksItself = true };
+            IWebContentView view = _webViews(allowJavaScript: ownPage || _vm.WebJavaScriptAllowed, loadsLinksItself: true);
             ConnectView(view, inTab: true);
             view.TitleChanged += (_, title) => tab.Title = title;
             view.AddressChanged += (_, address) => tab.Url = address;
@@ -728,18 +735,23 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Where a dragged node would land: the top quarter of a row drops before it, the bottom
-    /// quarter after it, the middle into a folder (before or after a feed, by the nearer half).
+    /// Where a dragged node would land (liferea's GtkTreeView zones): the top quarter of a row drops
+    /// before it, the bottom quarter after it, the middle into a folder (before or after a feed, by
+    /// the nearer half). Below every row there is no target: the end of the top level.
     /// </summary>
-    private (Node Dragged, Node Target, DropPosition Position)? DropOf(DragEventArgs e)
+    private (Node Dragged, Node? Target, DropPosition Position, Control? Row)? DropOf(DragEventArgs e)
     {
-        if (e.DataTransfer.TryGetValue(DragFormat) is not string id || RowOf(e.Source) is not FeedNodeViewModel target || FindNode(id) is not Node dragged)
+        if (e.DataTransfer.TryGetValue(DragFormat) is not string id || FindNode(id) is not Node dragged)
         {
             return null;
         }
 
-        Control? header = (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<TreeViewItem>().FirstOrDefault()?
-            .GetVisualDescendants().OfType<Control>().FirstOrDefault(control => control.Name == "RowRoot" && control.DataContext == target);
+        if (RowOf(e.Source) is not FeedNodeViewModel target)
+        {
+            return (dragged, null, DropPosition.After, null);
+        }
+
+        Control? header = RowControl(target);
         double height = header?.Bounds.Height ?? 0;
         double y = header is null ? 0 : e.GetPosition(header).Y;
         DropPosition position = height <= 0 ? DropPosition.After
@@ -747,8 +759,45 @@ public sealed partial class MainWindow : Window
             : y > height * 3 / 4 ? DropPosition.After
             : target.IsFolder ? DropPosition.Into
             : y < height / 2 ? DropPosition.Before : DropPosition.After;
-        return (dragged, target.Node, position);
+        return (dragged, target.Node, position, header);
     }
+
+    /// <summary>The shown row of a node, if it is realized.</summary>
+    private Control? RowControl(FeedNodeViewModel row) =>
+        FeedTree.GetVisualDescendants().OfType<Control>().FirstOrDefault(control => control.Name == "RowRoot" && control.DataContext == row);
+
+    /// <summary>
+    /// Draws where a drop would land: a line above or below the row, a frame around the folder it
+    /// would go into, a line under the last row for the end of the top level; nothing when the
+    /// drop is not allowed.
+    /// </summary>
+    private void ShowDropMarker(Control? row, DropPosition position, bool allowed)
+    {
+        Control? anchor = row ?? LastRow();
+        if (!allowed || anchor is null || anchor.TranslatePoint(default, DropOverlay) is not Point origin)
+        {
+            DropMarker.IsVisible = false;
+            return;
+        }
+
+        double left = row is null ? (FirstRow()?.TranslatePoint(default, DropOverlay)?.X ?? origin.X) : origin.X;
+        double width = Math.Max(0, DropOverlay.Bounds.Width - left);
+        bool into = row is not null && position == DropPosition.Into;
+        DropMarker.Background = into ? Avalonia.Media.Brushes.Transparent : DropMarker.BorderBrush;
+        DropMarker.BorderThickness = into ? new Thickness(2) : default;
+        DropMarker.Width = into ? anchor.Bounds.Width : width;
+        DropMarker.Height = into ? anchor.Bounds.Height : 2;
+        Canvas.SetLeft(DropMarker, left);
+        Canvas.SetTop(DropMarker, into ? origin.Y : position == DropPosition.Before && row is not null ? origin.Y - 1 : origin.Y + anchor.Bounds.Height - 1);
+        DropMarker.IsVisible = true;
+    }
+
+    private IEnumerable<Control> ShownRows() =>
+        FeedTree.GetVisualDescendants().OfType<Control>().Where(static control => control.Name == "RowRoot" && control.IsEffectivelyVisible);
+
+    private Control? FirstRow() => ShownRows().MinBy(row => row.TranslatePoint(default, DropOverlay)?.Y ?? double.MaxValue);
+
+    private Control? LastRow() => ShownRows().MaxBy(row => row.TranslatePoint(default, DropOverlay)?.Y ?? double.MinValue);
 
     private Node? FindNode(string id)
     {
@@ -771,16 +820,39 @@ public sealed partial class MainWindow : Window
 
     private void OnFeedTreeDragOver(object? sender, DragEventArgs e)
     {
-        e.DragEffects = DropOf(e) is (Node dragged, Node target, DropPosition position) && _vm.FeedList.CanDrop(dragged, target, position)
-            ? DragDropEffects.Move
-            : DragDropEffects.None;
+        bool allowed = false;
+        if (DropOf(e) is { } drop)
+        {
+            allowed = _vm.FeedList.CanDrop(drop.Dragged, drop.Target, drop.Position);
+            ShowDropMarker(drop.Row, drop.Position, allowed);
+        }
+        else
+        {
+            DropMarker.IsVisible = false;
+            if (DroppedAddress(e) is not null)
+            {
+                e.DragEffects = DragDropEffects.Copy; // a link from elsewhere: subscribe
+                return;
+            }
+        }
+
+        e.DragEffects = allowed ? DragDropEffects.Move : DragDropEffects.None;
     }
+
+    /// <summary>A web address dropped from outside Crea (a link from a browser), or null.</summary>
+    private static string? DroppedAddress(DragEventArgs e) =>
+        e.DataTransfer.TryGetValue(DragFormat) is null ? MainViewModel.DroppedAddress(e.DataTransfer.TryGetText()) : null;
 
     private void OnFeedTreeDrop(object? sender, DragEventArgs e)
     {
-        if (DropOf(e) is (Node dragged, Node target, DropPosition position))
+        DropMarker.IsVisible = false;
+        if (DropOf(e) is { } drop)
         {
-            _vm.FeedList.Drop(dragged, target, position);
+            _vm.FeedList.Drop(drop.Dragged, drop.Target, drop.Position);
+        }
+        else if (DroppedAddress(e) is string address)
+        {
+            _ = _vm.SubscribeFromPageAsync(address);
         }
     }
 
