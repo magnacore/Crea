@@ -37,7 +37,7 @@ public sealed class CreaRuntimeOptions
     /// <summary>Desktop notifications for plugins; the desktop's own when null and <see cref="PlatformServices"/> is set.</summary>
     public IDesktopNotifier? Notifier { get; init; }
 
-    /// <summary>The keyring for plugins; the desktop's Secret Service when null and <see cref="PlatformServices"/> is set.</summary>
+    /// <summary>The keyring for plugins; the system's (Secret Service, Credential Manager, Keychain) when null and <see cref="PlatformServices"/> is set.</summary>
     public ISecretStorage? Secrets { get; init; }
 
     /// <summary>Whether the desktop's notification and keyring services are used (the app; tests leave them out).</summary>
@@ -67,8 +67,8 @@ public sealed class CreaRuntime : IAsyncDisposable
     private readonly bool _disablePlugins;
     private readonly TimeProvider _time;
     private readonly List<Task> _work = [];
-    private readonly FreedesktopNotifier? _ownedNotifier;
-    private readonly DBusSecretServiceBus? _ownedSecretBus;
+    private readonly IDesktopNotifier? _ownedNotifier;
+    private readonly IDisposable? _ownedSecretStore;
     private bool _disposed;
 
     private CreaRuntime(AppDirectories directories, IModelDispatcher dispatcher, CultureInfo culture, CreaRuntimeOptions options)
@@ -138,8 +138,8 @@ public sealed class CreaRuntime : IAsyncDisposable
             {
                 Merging = Merging,
                 BookmarkSites = BookmarkSites,
-                Notifier = options.Notifier ?? (options.PlatformServices ? _ownedNotifier = FreedesktopNotifier.Create() : null),
-                Secrets = options.Secrets ?? (options.PlatformServices && (_ownedSecretBus = DBusSecretServiceBus.Create()) is DBusSecretServiceBus bus ? new SecretServiceStorage(bus) : null),
+                Notifier = options.Notifier ?? (options.PlatformServices ? _ownedNotifier = DesktopServices.CreateNotifier(AppDirectories.CurrentSystem) : null),
+                Secrets = options.Secrets ?? (options.PlatformServices ? DesktopServices.CreateSecretStorage(AppDirectories.CurrentSystem, out _ownedSecretStore) : null),
                 DownloadsDirectory = options.DownloadsDirectory ?? UserFolders.DownloadsForCurrentUser(),
             },
             culture);
@@ -430,8 +430,8 @@ public sealed class CreaRuntime : IAsyncDisposable
             network.Dispose();
         }
 
-        _ownedNotifier?.Dispose();
-        _ownedSecretBus?.Dispose();
+        (_ownedNotifier as IDisposable)?.Dispose();
+        _ownedSecretStore?.Dispose();
         Database.Dispose();
     }
 

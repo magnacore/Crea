@@ -14,6 +14,7 @@ Operating system integration behind small types, so the rest of Crea never assum
 - `UserFolders` — the user's downloads folder: `XDG_DOWNLOAD_DIR` from `user-dirs.dirs` on Linux, else `~/Downloads`.
 - `DesktopNotifications.cs` (`IDesktopNotifier`, `FreedesktopNotifier`) — `org.freedesktop.Notifications` on Linux (`Notify` with replaces id, `NotificationClosed`); null where the service is missing.
 - `SecretStorage.cs` (`ISecretStorage`, `SecretServiceStorage`, `ISecretServiceBus`, `DBusSecretServiceBus`) — secrets by attributes in the Secret Service's default collection (plain session, locked items and collections unlocked through the keyring's prompt); the store logic is tested over a fake bus, the bus class only speaks the wire format.
+- `DesktopServices` — the notifier and keyring for each system: Linux freedesktop + Secret Service, Windows Credential Manager (`WindowsCredentialStorage` over `Win32Credentials`), macOS Keychain (`MacKeychainStorage` over `SecurityFrameworkKeychain`) and osascript notifications (`MacNotifier`, title and text as arguments, never script). `SecretName` turns attributes into the single name those keyrings use.
 - `ShellCommand` — runs a feed command or filter through `/bin/sh -c` (Unix) or `cmd.exe /d /s /c` (Windows) with input, output capture, a timeout that kills the process tree, and tolerance for commands that ignore their input.
 
 ## Local Contracts
@@ -23,7 +24,7 @@ Operating system integration behind small types, so the rest of Crea never assum
 - Only the user's own subscriptions reach `ShellCommand` (commands come from the trusted feed list, never from feed content); callers decide that, see `Crea.Net`.
 
 ## Work Guidance
-- Notifications and secrets exist for Linux only; Windows (toast notifications, Credential Manager) and macOS (UserNotifications, Keychain) implementations come in phase 15 behind the same interfaces. Windows and macOS colour schemes come from Avalonia's platform settings in `Crea.App` (both systems always state light or dark).
+- Native calls sit behind small interfaces (`IWindowsCredentials`, `IMacKeychain`, the notifier's process runner) so the logic is tested anywhere; the real stores are tested only on their own system (those tests skip elsewhere and run in CI). Windows and macOS colour schemes come from Avalonia's platform settings in `Crea.App` (both systems always state light or dark).
 
 ## Verification
 - `dotnet test --project tests/Crea.Platform.Tests`.

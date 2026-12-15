@@ -11,6 +11,9 @@
 #                               files (tools/import-translations.py); --check only reports.
 #   ./build.sh appimage         `publish`, then dist/Crea-<version>-<arch>.AppImage (needs
 #                               appimagetool; running the image needs fuse3)
+#   CREA_RID=win-x64 ./build.sh zip
+#                               `publish` for Windows, then dist/Crea-<version>-win-x64.zip
+#                               (works from Linux; only Windows can start the binary)
 #   ./build.sh release [--dry-run]
 #                               Check, build the AppImage, and publish it as the GitHub release
 #                               of the tag on HEAD. --dry-run does everything but publish.
@@ -214,6 +217,29 @@ APPRUN
     echo "Built $image"
 }
 
+# The Windows package: the published folder in a zip, under one top folder named like the zip.
+# Cross-published from Linux the binary cannot be started here; CI's Windows job starts it.
+cmd_zip() {
+    local version rid name stage archive python
+    version="$(product_version)"
+    rid="$(target_rid)"
+    [[ "$rid" == win-* ]] || die "zip is the Windows package; set CREA_RID=win-x64 (this machine's runtime is $rid)"
+    cmd_publish
+    [[ -f "$ROOT/publish/$rid/crea.exe" && -f "$ROOT/publish/$rid/libcef.dll" ]] || die "publish/$rid lacks crea.exe or Chromium"
+    name="Crea-$version-$rid"
+    stage="$ROOT/dist/$name"
+    archive="$ROOT/dist/$name.zip"
+    rm -rf -- "$stage" "$archive"
+    mkdir -p "$ROOT/dist"
+    cp -a "$ROOT/publish/$rid" "$stage"
+    # Python's zipfile is on every CI machine (Windows has no zip command); -c keeps the top folder.
+    python="$(command -v python3 || command -v python || true)"
+    [[ -n "$python" ]] || die "python is needed to write the zip"
+    ( cd "$ROOT/dist" && "$python" -m zipfile -c "$name.zip" "$name" ) || die "could not write $archive"
+    rm -rf -- "$stage"
+    echo "Built $archive"
+}
+
 # Publishing is not a build step: the value here is the refusals, each a mistake that ships
 # otherwise (an untagged or dirty build, a tag that is not the version, a manual from another
 # binary or machine, an image that does not start).
@@ -278,6 +304,7 @@ case "$target" in
     test) cmd_test "$@" ;;
     publish) cmd_publish "$@" ;;
     appimage) cmd_appimage "$@" ;;
+    zip) cmd_zip "$@" ;;
     translations) cmd_translations "$@" ;;
     release) cmd_release "$@" ;;
     *) exec "$DOTNET" build "$SOLUTION" "$target" "$@" ;;

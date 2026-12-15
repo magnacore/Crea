@@ -147,7 +147,7 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - [x] Bundled plugins built beside the app (`plugins/Bundled.targets`) and published to `publish/<rid>/plugins/<id>`; loaded as shipped in `Crea.App.Tests`
 - [x] Python console: not ported (divergence recorded)
 - [x] Mutation controls (36, every one caught)
-- Owed by phase 15: Windows and macOS notifications and keyring behind `IDesktopNotifier` and `ISecretStorage`.
+- Done in phase 15: keyrings on Windows and macOS, notifications on macOS (Windows toasts still open, see phase 15).
 
 ## Phase 14 — i18n, help, packaging
 - [x] Translations: liferea's 40 catalogues imported (`./build.sh translations`, `tools/import-translations.py`), plugins included; gettext's `LANGUAGE` on Linux; translator credits; every translation checked against its English string
@@ -158,7 +158,11 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - [x] Verified: `./build.sh appimage` end to end; `./build.sh release --dry-run` passes in a tagged scratch clone, and refuses a packaged manual that is not `--clean --man` (control). Tagging and publishing the real release are the user's call.
 
 ## Phase 15 — Later
-- [ ] Windows zip and macOS .app packaging; CI on Linux, Windows and macOS
-- [ ] Add every published runtime to `<RuntimeIdentifiers>` in `Directory.Build.props` (now `linux-x64` only), or each publish for another runtime rewrites the lock files
+- [x] Windows zip: `CREA_RID=win-x64 ./build.sh zip`, cross-published from Linux (`WinExe` by target runtime); `win-x64` in `<RuntimeIdentifiers>`, lock files carry it
+- [ ] macOS .app packaging (add the osx runtimes to `<RuntimeIdentifiers>` with it)
+- [x] CI on Linux, Windows and macOS (`.github/workflows/ci.yml`)
+- [ ] First CI run after the push: fix what Windows and macOS turn up (the native keyring tests, path or line-ending assumptions in tests, `crea.exe --version`)
 - [ ] macOS: CEF runtime packages copy only for a `net10.0-macos` target framework (see cefglue-avalonia skill)
-- [ ] Windows and macOS desktop notifications (toasts, UserNotifications) and keyrings (Credential Manager, Keychain) behind `IDesktopNotifier` and `ISecretStorage`
+- [x] Keyrings: Windows Credential Manager and macOS Keychain behind `ISecretStorage` (`DesktopServices`); real-store tests run on their own system in CI
+- [x] macOS notifications through osascript
+- [ ] Windows toast notifications: need an AppUserModelID registered for an unpackaged app (Start menu shortcut or registry) and WinRT; do it with a Windows machine to test on
