@@ -223,4 +223,35 @@ public sealed class MainWindowTests(HeadlessSession headless)
             Directory.Delete(folder, recursive: true);
         }
     });
+
+    [Fact]
+    public Task AToastIsItsOwnWindowAboveTheWebViewAndGoesWithTheWindow() => headless.RunAsync(async () =>
+    {
+        await using Shell shell = new();
+        using MainViewModel vm = shell.CreateMain(new FakeUi());
+        MainWindow window = new(vm, shell.Runtime.Settings, FakeWebContentView.Create) { Width = 900, Height = 700 };
+        try
+        {
+            window.Show();
+            Avalonia.Controls.Primitives.Popup toast = window.FindControl<Avalonia.Controls.Primitives.Popup>("ToastPopup")!;
+            Assert.False(toast.IsOpen);
+
+            vm.ShowToast("Link saved to youtube.txt.");
+            Dispatcher.UIThread.RunJobs();
+            // A popup, not an overlay: Chromium's native view is drawn above anything inside the window.
+            Assert.True(toast.IsOpen);
+            Assert.Equal("Link saved to youtube.txt.", toast.Child!.GetVisualDescendants().OfType<TextBlock>().Single().Text);
+
+            window.Hide(); // to the tray, say: the popup must not stay on screen alone
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(toast.IsOpen);
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(toast.IsOpen);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
 }

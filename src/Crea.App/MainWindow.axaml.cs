@@ -360,10 +360,33 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>Shows the toast while there is one and the window can be seen (a popup outlives a hidden window otherwise).</summary>
+    private void UpdateToast()
+    {
+        // Property changes arrive while the window is still being built, before the popup and the model exist.
+        if (ToastPopup is Avalonia.Controls.Primitives.Popup popup && _vm is MainViewModel vm)
+        {
+            popup.IsOpen = vm.Toast is not null && IsVisible && WindowState != WindowState.Minimized;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsVisibleProperty || change.Property == WindowStateProperty)
+        {
+            UpdateToast();
+        }
+    }
+
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
+            case nameof(MainViewModel.Toast):
+                UpdateToast();
+                break;
             case nameof(MainViewModel.HeadlinesPage) when _vm.HeadlinesPage is RenderedPage page:
                 _itemView.ShowPage(_vm.Server.Publish(page), keepScroll: false);
                 break;

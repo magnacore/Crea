@@ -41,7 +41,7 @@
     </Style>
   </Window.Styles>
 
-  <Panel>
+  <Panel Name="RootPanel">
     <DockPanel>
       <!-- Header bar: history, next unread, mark read | title, subtitle | search, menu. -->
       <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="6,4">
@@ -170,10 +170,14 @@
       </Grid>
     </DockPanel>
 
-    <!-- Toast overlay (5 s). -->
-    <Border Name="ToastBorder" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24" Padding="16,10" CornerRadius="18"
-            Background="#E0303030" IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <TextBlock Text="{Binding Toast}" Foreground="White" TextWrapping="Wrap" MaxWidth="600" />
-    </Border>
+    <!-- Toast (5 s), at the bottom centre of the window. A popup, its own window: Chromium's view is a
+         native window drawn above everything else in this one, and cut an overlay in half. Opened
+         and closed in code (UpdateToast), so it never shows while the window is hidden. -->
+    <Popup Name="ToastPopup" PlacementTarget="{Binding #RootPanel}" Placement="AnchorAndGravity"
+           PlacementAnchor="Bottom" PlacementGravity="Top" VerticalOffset="-24" IsLightDismissEnabled="False">
+      <Border Name="ToastBorder" Padding="16,10" CornerRadius="18" Background="#E0303030">
+        <TextBlock Text="{Binding Toast}" Foreground="White" TextWrapping="Wrap" MaxWidth="600" />
+      </Border>
+    </Popup>
   </Panel>
 </Window>
