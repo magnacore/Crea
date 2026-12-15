@@ -155,6 +155,7 @@ public sealed class App : Application
                 vm.ShowToast(problem);
             }
 
+            shell.HasNotificationArea = await NotificationArea.IsAvailableForCurrentUserAsync().ConfigureAwait(true);
             runtime.ShellReady(shell);
             runtime.StartUpdating();
             if (Options.Debug.HasFlag(DebugTopics.Update))
