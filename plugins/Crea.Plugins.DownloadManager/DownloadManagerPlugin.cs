@@ -1,5 +1,6 @@
 using Avalonia.Threading;
 using Crea.Sdk;
+using Crea.Plugins.DownloadManager.Resources;
 
 namespace Crea.Plugins.DownloadManager;
 
@@ -35,7 +36,7 @@ public sealed class DownloadManagerPlugin : IDownloadPlugin
         ArgumentNullException.ThrowIfNull(context);
         _context = context;
         _queue = new DownloadQueue(Handler(), () => Folder, Post);
-        context.Actions.AddToolsMenuItem(new PluginAction("DownloadManager", "Downloads", Show));
+        context.Actions.AddToolsMenuItem(new PluginAction("DownloadManager", DownloadManagerText.Get("Downloads"), Show));
     }
 
     /// <inheritdoc />

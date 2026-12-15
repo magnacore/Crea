@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Crea.Sdk;
+using Crea.Plugins.GetFocus.Resources;
 
 namespace Crea.Plugins.GetFocus;
 
@@ -88,7 +89,7 @@ public sealed class GetFocusPlugin : IShellPlugin, IConfigurablePlugin
     {
         Slider slider = new() { Minimum = 0.05, Maximum = 1, Value = Opacity, Width = 240 };
         slider.ValueChanged += (_, e) => SetOpacity(e.NewValue);
-        return new StackPanel { Spacing = 6, Children = { new TextBlock { Text = "Feed list opacity while the pointer is elsewhere:" }, slider } };
+        return new StackPanel { Spacing = 6, Children = { new Label { Content = GetFocusText.Get("Opacity"), Target = slider }, slider } };
     }
 
     private void OnEntered(object? sender, PointerEventArgs e) => Enter();

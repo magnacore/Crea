@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Crea.Sdk;
+using Crea.Plugins.AddBookmarkSite.Resources;
 
 namespace Crea.Plugins.AddBookmarkSite;
 
@@ -65,22 +66,23 @@ public sealed class AddBookmarkSitePlugin : IConfigurablePlugin
     /// <inheritdoc />
     public object CreateConfigureView()
     {
-        TextBox name = new() { Text = _context?.Settings.Get(NameKey) ?? string.Empty, Watermark = "Name" };
-        TextBox url = new() { Text = _context?.Settings.Get(UrlKey) ?? string.Empty, Watermark = "https://example.com/add?url={url}&title={title}" };
+        // liferea's add-bookmark-site.ui: a heading, the name and address fields, the note, Save.
+        TextBox name = new() { Text = _context?.Settings.Get(NameKey) ?? string.Empty };
+        TextBox url = new() { Text = _context?.Settings.Get(UrlKey) ?? string.Empty, Watermark = "https://bookmarks.org/add?u={url}&t={title}" };
         TextBlock status = new();
-        Button save = new() { Content = "_Save", HorizontalAlignment = HorizontalAlignment.Right };
-        save.Click += (_, _) => status.Text = Save(name.Text ?? string.Empty, url.Text ?? string.Empty)
-            ? "Saved."
-            : "Enter a name and an address containing {url}.";
+        Button save = new() { Content = AddBookmarkSiteText.Get("Save"), HorizontalAlignment = HorizontalAlignment.Right };
+        save.Click += (_, _) => status.Text = AddBookmarkSiteText.Get(Save(name.Text ?? string.Empty, url.Text ?? string.Empty) ? "Saved" : "Invalid");
         return new StackPanel
         {
             Spacing = 6,
             Children =
             {
-                new TextBlock { Text = "Name of the bookmark service:" },
+                new TextBlock { Text = AddBookmarkSiteText.Get("Intro"), FontWeight = Avalonia.Media.FontWeight.SemiBold },
+                new Label { Content = AddBookmarkSiteText.Get("ServiceName"), Target = name },
                 name,
-                new TextBlock { Text = "Address ({url} is replaced by the link, {title} by the item title):" },
+                new Label { Content = AddBookmarkSiteText.Get("Url"), Target = url },
                 url,
+                new TextBlock { Text = AddBookmarkSiteText.Get("Note"), TextWrapping = Avalonia.Media.TextWrapping.Wrap, Opacity = 0.8 },
                 save,
                 status,
             },

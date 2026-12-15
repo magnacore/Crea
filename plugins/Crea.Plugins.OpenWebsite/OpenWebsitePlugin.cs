@@ -1,4 +1,5 @@
 using Crea.Sdk;
+using Crea.Plugins.OpenWebsite.Resources;
 
 namespace Crea.Plugins.OpenWebsite;
 
@@ -9,7 +10,7 @@ public sealed class OpenWebsitePlugin : IShellPlugin
     public const string WebsiteUrl = "https://lwindolf.github.io/rss-finder/";
 
     /// <summary>The menu entry and tab title (liferea's).</summary>
-    public const string WebsiteTitle = "Discover Feeds";
+    public static string WebsiteTitle => OpenWebsiteText.Get("DiscoverFeeds");
 
     /// <inheritdoc />
     public void Activate(IPluginContext context)

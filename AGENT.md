@@ -169,6 +169,7 @@ This file (`AGENT.md`, imported by `../CLAUDE.md`) is the root DOX doc; child do
 - `plugins/AGENTS.md` — plugins built in this repository: the sample and liferea's bundled plugins, ported (`Bundled.targets`).
 - `tests/AGENTS.md` — test projects, fixtures and the mutation-control workflow.
 - `tools/mutate.sh` — the mutation control every fix ends with (usage in `tests/AGENTS.md`).
+- `tools/import-translations.py` — liferea's translations into the generated `<Name>Strings.<culture>.resx` files (`./build.sh translations`).
 - `.claude/skills/` — project skills distilled from hard-won lessons (`cefglue-avalonia`: hosting Chromium, keys in pages, schemes, shutdown, running the app against a throwaway profile).
 
 Root-owned files: `Crea.slnx`, `global.json`, `Directory.Build.props`, `Directory.Packages.props` (all package versions), `.editorconfig` (style rules, including the `var` ban), `.gitignore`, `COPYING`.

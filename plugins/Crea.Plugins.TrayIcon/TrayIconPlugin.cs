@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using Crea.Sdk;
+using Crea.Plugins.TrayIcon.Resources;
 
 namespace Crea.Plugins.TrayIcon;
 
@@ -31,9 +32,9 @@ public sealed class TrayIconPlugin : IShellPlugin
         }
 
         _icon = icon;
-        icon.AddItem("Show / Hide", ToggleWindow);
-        icon.AddCheckItem("Minimize to tray on close", CloseToTray, value => context.Settings.Set(CloseToTrayKey, value.ToString(CultureInfo.InvariantCulture)));
-        icon.AddItem("Quit", shell.Quit);
+        icon.AddItem(TrayIconText.Get("ShowHide"), ToggleWindow);
+        icon.AddCheckItem(TrayIconText.Get("MinimizeOnClose"), CloseToTray, value => context.Settings.Set(CloseToTrayKey, value.ToString(CultureInfo.InvariantCulture)));
+        icon.AddItem(TrayIconText.Get("Quit"), shell.Quit);
         icon.Clicked += (_, _) => ToggleWindow();
         shell.Closing += OnClosing;
 

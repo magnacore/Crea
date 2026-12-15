@@ -136,6 +136,39 @@ public sealed class BundledPluginLoadingTests(HeadlessSession headless)
         }
     }
 
+    [Fact]
+    public Task PluginsSpeakTheUsersLanguage() => headless.RunAsync(async () =>
+    {
+        CultureInfo before = CultureInfo.CurrentUICulture;
+        string home = Directory.CreateTempSubdirectory("crea-bundled-").FullName;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("de-DE");
+            using Crea.Net.NetworkMonitor network = new(watchSystem: false);
+            AppDirectories directories = new(Path.Combine(home, "config"), Path.Combine(home, "data"), Path.Combine(home, "cache"));
+            await using CreaRuntime runtime = CreaRuntime.Start(directories, new SerialDispatcher(), CultureInfo.GetCultureInfo("de-DE"), new CreaRuntimeOptions
+            {
+                Fetcher = new NoFetcher(),
+                Network = network,
+                Environment = static _ => null,
+                PluginDirectories = [Path.Combine(AppContext.BaseDirectory, "plugins")],
+                DownloadsDirectory = home,
+            });
+            await runtime.StartPluginsAsync();
+            RecordingShell shell = new();
+            runtime.ShellReady(shell);
+
+            runtime.Plugins.SetEnabled("trayicon", true); // its own load context finds its German strings
+
+            Assert.Equal(["Anzeigen / Verstecken", "Beim Schliessen nur verstecken", "Beenden"], shell.TrayLabels);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+            Directory.Delete(home, recursive: true);
+        }
+    });
+
     /// <summary>A desktop keyring, recorded.</summary>
     private sealed class FakeSecretService : ISecretStorage
     {
@@ -161,6 +194,8 @@ public sealed class BundledPluginLoadingTests(HeadlessSession headless)
 
         public int Trays { get; private set; }
 
+        public List<string> TrayLabels { get; } = [];
+
         public bool HasClosingHandlers => Closing is not null;
 
         public bool IsVisible => true;
@@ -182,7 +217,7 @@ public sealed class BundledPluginLoadingTests(HeadlessSession headless)
         public ITrayIcon? CreateTrayIcon(string tooltip)
         {
             Trays++;
-            return new Tray();
+            return new Tray(TrayLabels);
         }
 
         public void OpenTab(string url, string title)
@@ -193,7 +228,7 @@ public sealed class BundledPluginLoadingTests(HeadlessSession headless)
         {
         }
 
-        private sealed class Tray : ITrayIcon
+        private sealed class Tray(List<string> labels) : ITrayIcon
         {
             public event EventHandler? Clicked
             {
@@ -201,13 +236,9 @@ public sealed class BundledPluginLoadingTests(HeadlessSession headless)
                 remove { }
             }
 
-            public void AddItem(string label, Action invoke)
-            {
-            }
+            public void AddItem(string label, Action invoke) => labels.Add(label);
 
-            public void AddCheckItem(string label, bool isChecked, Action<bool> toggled)
-            {
-            }
+            public void AddCheckItem(string label, bool isChecked, Action<bool> toggled) => labels.Add(label);
 
             public void Dispose()
             {

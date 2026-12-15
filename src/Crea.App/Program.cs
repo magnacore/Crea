@@ -30,6 +30,9 @@ public static class Program
             return 0;
         }
 
+        // The language first: help and errors below are already translated (gettext's LANGUAGE on Linux).
+        UserLanguage.ApplyForCurrentUser();
+
         // liferea's command line: errors, help and -v/--version are answered before any UI or
         // Chromium work. build.sh publish relies on --version to check that the binary starts.
         StartupOptions options = StartupOptions.Parse(args);
