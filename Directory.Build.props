@@ -22,7 +22,7 @@
     <RuntimeIdentifiers>linux-x64;win-x64</RuntimeIdentifiers>
 
     <!-- Product identity. <Version> is the single source of the release version. -->
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <Product>Crea</Product>
     <Company>Crea contributors</Company>
     <Copyright>Crea contributors. Licensed under the GNU GPL v2 or later, like Liferea.</Copyright>
