@@ -41,7 +41,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Opt-in test against the user's real OPML (`CREA_REAL_OPML`): round-trips byte for byte; the file stays out of the repo
 - [x] Mutation controls (18)
 - Done in phase 6 (`FeedListLoader`, `FeedList`): trusted load, backup, bundled default list, debounced save, new subscriptions updated right away. "Import Feed List" and "Export Feed List" are `FeedList.ImportFeedList`/`ExportFeedList` (`CreaRuntime.ImportFeedList` updates the new subscriptions).
-- Owed by phase 11 (node sources): each source's subtree in `feedlist_<id>.opml`.
+- Done in phase 11: each source's subtree in `feedlist_<id>.opml`.
 
 ## Phase 4 — Persistence (`Crea.Storage`, `Crea.Platform`)
 - [x] SQLite schema v11 identical to liferea (tables, indexes, triggers), version checks, vacuum, startup cleanup
@@ -62,8 +62,8 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Network online/offline monitor (`NetworkMonitor`)
 - [x] Mutation controls (102)
 - Done in phase 6 (`CreaRuntime`, `FeedUpdates`, `ItemMerging`).
-- Owed by phase 11: node-source login gating in `UpdatePolicy.CheckCanBeUpdated` and the retry-login path of `subscription_update` (liferea's `node-source-update-*` cases).
-- Owed by phase 12: D-Bus `SetOnline`; NetworkManager state and `intranet-connectivity` behind `Crea.Platform` on Linux.
+- Done in phase 11: node-source login gating and the retry-login path, through `ISubscriptionPolicy` in `SubscriptionUpdater`.
+- Done in phase 12: D-Bus `SetOnline`; network state follows the system through `NetworkMonitor` on every OS (the intranet/global distinction is a recorded divergence; `intranet-connectivity` is kept only as a setting).
 
 ## Phase 6 — Feed list and item state (`Crea.Core`, `Crea.Services`)
 - [x] Feed list service (`FeedList`): tree, selection, add/remove/move, events, debounced save (5 s), batched recount (500 ms, deepest first), new item count, find by URL/title, next unread feed
@@ -76,7 +76,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] News bins, comment feeds and article enrichment (`NewsBins`, `ItemEnrichment`)
 - [x] "Import Feed List" (untrusted, into a new folder titled by the file or "Imported feed list", subscriptions updated at once) and "Export Feed List" (untrusted)
 - [x] Mutation controls (112)
-- Owed by phase 11 (node sources): item state through the node source (remote sync), `MergeOptions.AllowStateChanges` for sources that sync item state, per-source subtrees.
+- Done in phase 11: item state through the node source (remote sync), `MergeOptions.AllowStateChanges`, per-source subtrees.
 - Done in phase 13: the download manager plugin consumes `ItemMerging.EnclosureDownloadWanted`.
 
 ## Phase 7 — Plugin host and SDK (`Crea.Sdk`, `Crea.Services/Plugins`)
@@ -85,7 +85,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Brokers wired in `CreaRuntime`: credentials from auth plugins before the first download (`StartPluginsAsync`), enclosure downloads to the download plugin, plugins stopped on quit, `DisablePlugins` option
 - [x] Sample plugin (`plugins/Crea.Plugins.Sample`), test plugin (`tests/Crea.TestPlugin`) and authoring guide (`docs/plugins.md`)
 - [x] Mutation controls (30)
-- Owed by phase 12 (command line): `-p/--disable-plugins` → `CreaRuntimeOptions.DisablePlugins`.
+- Done in phase 12: `-p/--disable-plugins` → `CreaRuntimeOptions.DisablePlugins`.
 - Done in phase 13: bundled plugins published to `publish/<rid>/plugins/<id>/`; `active-plugins` defaults to the keyring plugin.
 
 ## Phase 8 — Rendering (`Crea.Rendering`)
@@ -106,8 +106,8 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Theme follows the OS live (Linux portal reader; Windows/macOS platform settings), dark without a preference, web pages see it as `prefers-color-scheme`
 - [x] Keys pressed in Chromium reach Crea's shortcuts; clean shutdown (exit 0, no cache left) by Ctrl+Q, Alt+F4 and the close button
 - [x] Mutation controls (57)
-- Owed by phase 11 (node sources): "Sort Feeds" and "Convert To Local Subscriptions..." in the feed list menu.
-- Owed by phase 12 (platform): single instance (two instances on one profile share the database).
+- Done in phase 11: "Sort Feeds" and "Convert To Local Subscriptions..." in the feed list menu.
+- Done in phase 12: single instance (`InstanceChannel`).
 - Done in phase 13: Chromium downloads go to the download plugin (`CefWebContentView.DownloadPolicy`); "Bookmark at <site>" in the item menu.
 - Done in phase 14: `crea://app/help/topics.html` serves liferea's help (F1 opens it in a tab).
 
@@ -119,7 +119,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Advanced search (from the search box), search folder properties, rule editor, about window, shortcuts window
 - [x] Export Items To File (RSS 2.0), header history buttons, external browser's manual command without a shell, pages may subscribe to web addresses only
 - [x] Mutation controls (55)
-- Owed by phase 11 (node sources): the node source chooser ("New Source...") and node source properties.
+- Done in phase 11: the node source chooser ("New Source..."); a source's properties are its rename, as in liferea.
 - Done in phase 13: "Post Bookmarks to" in Preferences → Headlines.
 
 ## Phase 11 — Remote node sources (`Crea.Services.Sources`, `Crea.Sources`)
@@ -159,7 +159,7 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 
 ## Phase 15 — Later
 - [x] Windows zip: `CREA_RID=win-x64 ./build.sh zip`, cross-published from Linux (`WinExe` by target runtime); `win-x64` in `<RuntimeIdentifiers>`, lock files carry it
-- [ ] macOS .app packaging (add the osx runtimes to `<RuntimeIdentifiers>` with it)
+- [ ] macOS .app packaging (add the osx runtimes to `<RuntimeIdentifiers>` with it): needs the `macos` workload and Xcode, so it is built on a Mac or CI's macOS job; CefGlue copies Chromium only for a `net10.0-macos` target
 - [x] CI on Linux, Windows and macOS (`.github/workflows/ci.yml`)
 - [ ] First CI run after the push: fix what Windows and macOS turn up (the native keyring tests, path or line-ending assumptions in tests, `crea.exe --version`)
 - [ ] macOS: CEF runtime packages copy only for a `net10.0-macos` target framework (see cefglue-avalonia skill)
