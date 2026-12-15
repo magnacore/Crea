@@ -710,4 +710,12 @@ Licensed under the GNU General Public License, version 2 or later.</value>
     <value>_Select File</value>
     <comment>New OPML Source dialog button (liferea string).</comment>
   </data>
+  <data name="WebIntegration" xml:space="preserve">
+    <value>Web Integration</value>
+    <comment>Preferences section (liferea string).</comment>
+  </data>
+  <data name="PostBookmarksTo" xml:space="preserve">
+    <value>_Post Bookmarks to</value>
+    <comment>Preferences: the bookmark site (liferea string).</comment>
+  </data>
 </root>

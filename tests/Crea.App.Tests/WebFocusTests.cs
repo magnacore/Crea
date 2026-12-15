@@ -31,3 +31,31 @@ public sealed class WebFocusTests
         Assert.True(CefWebContentView.FocusPolicy.Allows(CefFocusSource.System));
     }
 }
+
+/// <summary>Downloads Chromium would start (liferea's download-started).</summary>
+public sealed class WebDownloadTests
+{
+    [Fact]
+    public void ChromiumsDownloadsGoToCreasDownloadPluginByTheirRequestedAddress()
+    {
+        List<string> handed = [];
+        CefWebContentView.DownloadPolicy policy = new(handed.Add);
+
+        Assert.True(policy.Take("https://a.example/file.pdf", "https://cdn.example/file.pdf"));
+        Assert.True(policy.Take(string.Empty, "https://b.example/redirected.zip"));
+        Assert.True(policy.Take(null, null));
+        Assert.True(policy.Take(string.Empty, string.Empty));
+
+        Assert.Equal(["https://a.example/file.pdf", "https://b.example/redirected.zip"], handed);
+    }
+
+    [Fact]
+    public void TheHandlerTakesEveryDownload()
+    {
+        System.Reflection.MethodInfo onBefore = typeof(CefWebContentView.DownloadPolicy).GetMethod("OnBeforeDownload", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        CefWebContentView.DownloadPolicy policy = new(static _ => { });
+
+        // True keeps Chromium's own handling (a download shelf) away; the callback is never continued.
+        Assert.True((bool)onBefore.Invoke(policy, [null, null, "file.pdf", null])!);
+    }
+}

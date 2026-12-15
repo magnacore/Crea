@@ -34,6 +34,18 @@ public sealed class CreaRuntimeOptions
     /// <summary>Folders holding plugin folders, first first; Crea's own <c>plugins</c> folder, then the user's, when null.</summary>
     public IReadOnlyList<string>? PluginDirectories { get; init; }
 
+    /// <summary>Desktop notifications for plugins; the desktop's own when null and <see cref="PlatformServices"/> is set.</summary>
+    public IDesktopNotifier? Notifier { get; init; }
+
+    /// <summary>The keyring for plugins; the desktop's Secret Service when null and <see cref="PlatformServices"/> is set.</summary>
+    public ISecretStorage? Secrets { get; init; }
+
+    /// <summary>Whether the desktop's notification and keyring services are used (the app; tests leave them out).</summary>
+    public bool PlatformServices { get; init; }
+
+    /// <summary>The downloads folder for plugins; the user's own when null.</summary>
+    public string? DownloadsDirectory { get; init; }
+
     /// <summary>Whether no plugin is loaded (the <c>--disable-plugins</c> option).</summary>
     public bool DisablePlugins { get; init; }
 
@@ -55,6 +67,8 @@ public sealed class CreaRuntime : IAsyncDisposable
     private readonly bool _disablePlugins;
     private readonly TimeProvider _time;
     private readonly List<Task> _work = [];
+    private readonly FreedesktopNotifier? _ownedNotifier;
+    private readonly DBusSecretServiceBus? _ownedSecretBus;
     private bool _disposed;
 
     private CreaRuntime(AppDirectories directories, IModelDispatcher dispatcher, CultureInfo culture, CreaRuntimeOptions options)
@@ -68,6 +82,7 @@ public sealed class CreaRuntime : IAsyncDisposable
 
         _settingsStore = new SettingsStore(directories.SettingsFile);
         Settings = _settingsStore.Load().Settings;
+        BookmarkSites = new BookmarkSites(Settings, () => _settingsStore.Save(Settings));
         Database = CreaDatabase.Open(directories.DatabaseFile);
         FeedListRepository nodes = new(Database);
         Items = new ItemRepository(Database);
@@ -119,7 +134,14 @@ public sealed class CreaRuntime : IAsyncDisposable
             options.PluginDirectories ?? [Path.Combine(AppContext.BaseDirectory, "plugins"), Path.Combine(directories.Data, "plugins")],
             Settings,
             () => _settingsStore.Save(Settings),
-            new PluginHostServices(FeedList, Updates, ItemState, ItemList, dispatcher, Path.Combine(directories.Config, "plugins"), Path.Combine(directories.Data, "plugin-data")),
+            new PluginHostServices(FeedList, Updates, ItemState, ItemList, dispatcher, Path.Combine(directories.Config, "plugins"), Path.Combine(directories.Data, "plugin-data"))
+            {
+                Merging = Merging,
+                BookmarkSites = BookmarkSites,
+                Notifier = options.Notifier ?? (options.PlatformServices ? _ownedNotifier = FreedesktopNotifier.Create() : null),
+                Secrets = options.Secrets ?? (options.PlatformServices && (_ownedSecretBus = DBusSecretServiceBus.Create()) is DBusSecretServiceBus bus ? new SecretServiceStorage(bus) : null),
+                DownloadsDirectory = options.DownloadsDirectory ?? UserFolders.DownloadsForCurrentUser(),
+            },
             culture);
         Merging.EnclosureDownloadWanted += (_, url) => Plugins.Download(url);
 
@@ -169,6 +191,9 @@ public sealed class CreaRuntime : IAsyncDisposable
 
     /// <summary>The settings; call <see cref="ApplySettings"/> after changing them.</summary>
     public CreaSettings Settings { get; }
+
+    /// <summary>Social bookmarking: the sites and the chosen one.</summary>
+    public BookmarkSites BookmarkSites { get; }
 
     /// <summary>The item database.</summary>
     public CreaDatabase Database { get; }
@@ -405,6 +430,8 @@ public sealed class CreaRuntime : IAsyncDisposable
             network.Dispose();
         }
 
+        _ownedNotifier?.Dispose();
+        _ownedSecretBus?.Dispose();
         Database.Dispose();
     }
 

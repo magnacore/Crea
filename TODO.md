@@ -50,7 +50,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Per-OS data/config/cache folders (`AppDirectories`)
 - [x] Mutation controls (23)
 - Done in phase 6 (`CreaRuntime`, `FeedListLoader`, `FeedList`, `SearchFolders`).
-- Owed by phase 13: default `active-plugins` to Crea's keyring plugin id.
+- Done in phase 13: `active-plugins` defaults to `["gnome-keyring"]`.
 
 ## Phase 5 — Update pipeline (`Crea.Net`)
 - [x] Request/result model; async `UpdateQueue` (liferea's flow jobs become `Task<UpdateResult>`): two priority lanes of `max-update-threads` workers on `System.Threading.Channels`, cancel by owner, "Updating (n / m)" progress with the 30 s hang reset
@@ -77,7 +77,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] "Import Feed List" (untrusted, into a new folder titled by the file or "Imported feed list", subscriptions updated at once) and "Export Feed List" (untrusted)
 - [x] Mutation controls (112)
 - Owed by phase 11 (node sources): item state through the node source (remote sync), `MergeOptions.AllowStateChanges` for sources that sync item state, per-source subtrees.
-- Owed by phase 13 (plugins): a consumer for `ItemMerging.EnclosureDownloadWanted` (download manager).
+- Done in phase 13: the download manager plugin consumes `ItemMerging.EnclosureDownloadWanted`.
 
 ## Phase 7 — Plugin host and SDK (`Crea.Sdk`, `Crea.Services/Plugins`)
 - [x] Contracts (`Crea.Sdk`): `IPlugin`, `IAuthPlugin`, `IDownloadPlugin`, `IShellPlugin`, `IConfigurablePlugin`; feed list, item list, Tools menu actions, plugin settings, shell; liferea's node source activatable is empty and not provided
@@ -86,7 +86,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Sample plugin (`plugins/Crea.Plugins.Sample`), test plugin (`tests/Crea.TestPlugin`) and authoring guide (`docs/plugins.md`)
 - [x] Mutation controls (30)
 - Owed by phase 12 (command line): `-p/--disable-plugins` → `CreaRuntimeOptions.DisablePlugins`.
-- Owed by phase 13 (bundled plugins): build them into `publish/<rid>/plugins/<id>/` (`build.sh publish`), default `active-plugins` to the keyring plugin's id.
+- Done in phase 13: bundled plugins published to `publish/<rid>/plugins/<id>/`; `active-plugins` defaults to the keyring plugin.
 
 ## Phase 8 — Rendering (`Crea.Rendering`)
 - [x] Item and node JSON contracts with liferea's field names, embedded as page data for user scripts
@@ -108,7 +108,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Mutation controls (57)
 - Owed by phase 11 (node sources): "Sort Feeds" and "Convert To Local Subscriptions..." in the feed list menu.
 - Owed by phase 12 (platform): single instance (two instances on one profile share the database).
-- Owed by phase 13 (bundled plugins): Chromium downloads (a link the web view cannot show) → `PluginManager.Download`; "Bookmark at <site>" entries.
+- Done in phase 13: Chromium downloads go to the download plugin (`CefWebContentView.DownloadPolicy`); "Bookmark at <site>" in the item menu.
 - Owed by phase 14 (help): `crea://app/help/topics.html` (F1 opens it in a tab).
 
 ## Phase 10 — Dialogs (`Crea.Presentation.Dialogs`, `Crea.App/Dialogs`)
@@ -120,7 +120,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - [x] Export Items To File (RSS 2.0), header history buttons, external browser's manual command without a shell, pages may subscribe to web addresses only
 - [x] Mutation controls (55)
 - Owed by phase 11 (node sources): the node source chooser ("New Source...") and node source properties.
-- Owed by phase 13 (bundled plugins): the social bookmark site in Preferences → Headlines.
+- Done in phase 13: "Post Bookmarks to" in Preferences → Headlines.
 
 ## Phase 11 — Remote node sources (`Crea.Services.Sources`, `Crea.Sources`)
 References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `node-source-google-reader.md`, `node-source-webdav.md`.
@@ -139,11 +139,15 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - [x] OS theme readers: freedesktop portal on Linux, Avalonia's platform settings on Windows and macOS; "none" or unreadable → dark
 
 ## Phase 13 — Bundled plugins and the platform services they use
-- [ ] Tray icon plugin (liferea's C trayicon plugin): Show / Hide, "Minimize to tray on close" (`close-to-tray`, default true), Quit, click toggles; Avalonia `TrayIcon` behind an SDK shell service
-- [ ] Notifications plugin (libnotify.py): one "Feed Updates" notification listing updated feeds; `org.freedesktop.Notifications` on Linux behind a Platform interface, exposed through the SDK
-- [ ] Keyring plugin (gnome-keyring.py): credentials in the Secret Service on Linux behind a Platform credential store, exposed through the SDK (Windows Credential Manager and macOS Keychain in phase 15)
-- [ ] download-manager, add-bookmark-site, open-website, getfocus
-- [ ] Python console: record divergence
+- [x] SDK: `IShell.CreateTrayIcon`/`OpenTab`/`OpenExternally`/`FeedListView`, `IBookmarkSites`, `IDesktopNotifications`, `ISecretStore`, `FeedList.SubscriptionUpdated`, `DownloadsDirectory`; host side in `PluginContext` (secrets scoped per plugin, tray icons removed with the plugin)
+- [x] Tray icon plugin (liferea's C trayicon plugin): Show / Hide, "Minimize to tray on close" (`close-to-tray`, default true), Quit, click toggles; Avalonia `TrayIcon` (`AppTrayIcon`)
+- [x] Notifications plugin (libnotify.py): one "Feed Updates" notification listing updated feeds; `org.freedesktop.Notifications` on Linux (`FreedesktopNotifier`)
+- [x] Keyring plugin (gnome-keyring.py): credentials in the Secret Service's default collection on Linux (`SecretServiceStorage`); account credentials stored on creation
+- [x] download-manager (queue, window, Chromium downloads), add-bookmark-site, open-website, getfocus; "Bookmark at" (`BookmarkSites`, item menu, Preferences)
+- [x] Bundled plugins built beside the app (`plugins/Bundled.targets`) and published to `publish/<rid>/plugins/<id>`; loaded as shipped in `Crea.App.Tests`
+- [x] Python console: not ported (divergence recorded)
+- [x] Mutation controls (36, every one caught)
+- Owed by phase 15: Windows and macOS notifications and keyring behind `IDesktopNotifier` and `ISecretStorage`.
 
 ## Phase 14 — i18n, help, packaging
 - [ ] .resx localization, help pages, man page (`--clean --man`)
@@ -154,3 +158,4 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - [ ] Windows zip and macOS .app packaging; CI on Linux, Windows and macOS
 - [ ] Add every published runtime to `<RuntimeIdentifiers>` in `Directory.Build.props` (now `linux-x64` only), or each publish for another runtime rewrites the lock files
 - [ ] macOS: CEF runtime packages copy only for a `net10.0-macos` target framework (see cefglue-avalonia skill)
+- [ ] Windows and macOS desktop notifications (toasts, UserNotifications) and keyrings (Credential Manager, Keychain) behind `IDesktopNotifier` and `ISecretStorage`

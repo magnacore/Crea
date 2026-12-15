@@ -483,4 +483,8 @@
     <value>Run '{0} --help' to see a full list of available command line options.</value>
     <comment>Command line error hint (GLib wording).</comment>
   </data>
+  <data name="BookmarkAt" xml:space="preserve">
+    <value>_Bookmark at {0}</value>
+    <comment>Item menu: post the item's link to the chosen bookmark site (liferea string).</comment>
+  </data>
 </root>

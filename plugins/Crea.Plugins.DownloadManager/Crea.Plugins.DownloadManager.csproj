@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- liferea's download manager: downloads files concurrently into the downloads folder. Built in and always loaded. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Plugins.DownloadManager</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The SDK and Core come from Crea at run time: reference them without copying them. -->
+    <ProjectReference Include="../../src/Crea.Sdk/Crea.Sdk.csproj" Private="false" />
+    <ProjectReference Include="../../src/Crea.Core/Crea.Core.csproj" Private="false" />
+    <!-- Avalonia comes from Crea too. -->
+    <PackageReference Include="Avalonia" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Plugins.Tests" />
+  </ItemGroup>
+</Project>

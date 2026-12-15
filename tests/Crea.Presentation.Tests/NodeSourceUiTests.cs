@@ -237,3 +237,36 @@ public sealed class NodeSourceUiTests : IAsyncDisposable
         Assert.Equal(2, _ui.Errors.Count(static error => error == "Login for 'Account' has not yet completed! Please wait until login is done."));
     }
 }
+
+/// <summary>"Bookmark at …" and "Post Bookmarks to".</summary>
+public sealed class BookmarkUiTests : IAsyncDisposable
+{
+    private readonly Shell _shell = new();
+    private readonly FakeUi _ui = new();
+    private readonly MainViewModel _vm;
+
+    public BookmarkUiTests() => _vm = _shell.CreateMain(_ui);
+
+    public async ValueTask DisposeAsync()
+    {
+        _vm.Dispose();
+        await _shell.DisposeAsync();
+    }
+
+    [Fact]
+    public void AnItemIsBookmarkedAtTheChosenSiteInANewTab()
+    {
+        Item item = _shell.AddItem(_shell.A, "one", title: "Hello & bye", link: "https://a.example/1");
+        _shell.Runtime.FeedList.Selected = _shell.A;
+        Crea.Presentation.Dialogs.PreferencesViewModel preferences = new(_shell.Runtime, _vm);
+        preferences.BookmarkSite = preferences.BookmarkSiteNames.ToList().IndexOf("Reddit");
+
+        Assert.Equal("_Bookmark at Reddit", _vm.BookmarkLabel);
+        _vm.BookmarkItem(_vm.Items.Rows.Single(row => row.Id == item.Id));
+
+        TabViewModel tab = _vm.Tabs.Tabs[^1];
+        Assert.Equal("Reddit", tab.Title);
+        Assert.Equal("https://www.reddit.com/submit?url=https%3A%2F%2Fa.example%2F1&title=Hello%20%26%20bye", tab.Url);
+        Assert.Equal("Reddit", _shell.Runtime.Settings.SocialBookmarkSite);
+    }
+}

@@ -140,10 +140,10 @@ public sealed class CreaSettings
     [JsonPropertyName("max-update-threads")] public int MaxUpdateThreads { get; set; } = 3;
 
     /// <summary>
-    /// Enabled plugin ids (net.sf.liferea.plugins). liferea enabled its keyring plugin by default;
-    /// Crea's default is set when its bundled plugins exist.
+    /// Enabled plugin ids (net.sf.liferea.plugins): liferea's default, the keyring plugin. The
+    /// download manager is built in and always loaded, so it is not listed.
     /// </summary>
-    [JsonPropertyName("active-plugins")] public string[] ActivePlugins { get; set; } = [];
+    [JsonPropertyName("active-plugins")] public string[] ActivePlugins { get; set; } = ["gnome-keyring"];
 
     /// <summary>Closing the window hides it in the tray (net.sf.liferea.plugins.trayicon).</summary>
     [JsonPropertyName("close-to-tray")] public bool CloseToTray { get; set; } = true;

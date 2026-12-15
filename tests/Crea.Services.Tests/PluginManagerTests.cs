@@ -28,7 +28,15 @@ public sealed class PluginManagerTests : IAsyncDisposable
         SubscriptionUpdater updater = new(_queue, new FeedParser(), InlineModelDispatcher.Instance, new UpdatePreferences(), network, _h.Clock);
         FeedUpdates updates = new(_h.FeedList, updater, network, InlineModelDispatcher.Instance, _h.Clock);
         ItemList itemList = new(_h.FeedList, _h.ItemState, _h.Merging, _h.Settings, _h.SearchFolders);
-        _services = new PluginHostServices(_h.FeedList, updates, _h.ItemState, itemList, InlineModelDispatcher.Instance, Path.Combine(_root, "config"), Path.Combine(_root, "data"));
+        _services = new PluginHostServices(_h.FeedList, updates, _h.ItemState, itemList, InlineModelDispatcher.Instance, Path.Combine(_root, "config"), Path.Combine(_root, "data"))
+        {
+            Merging = _h.Merging,
+            BookmarkSites = new BookmarkSites(_h.Settings, () => _saves++),
+            DownloadsDirectory = Path.Combine(_root, "downloads"),
+        };
+
+        // The engine's tests start without liferea's default (the keyring plugin is not installed here).
+        _h.Settings.ActivePlugins = [];
     }
 
     private string Bundled => Path.Combine(_root, "bundled");
@@ -356,6 +364,18 @@ public sealed class PluginManagerTests : IAsyncDisposable
         public void Hide() => IsVisible = false;
 
         public void Quit()
+        {
+        }
+
+        public List<string> Tabs { get; } = [];
+
+        public object FeedListView => new object();
+
+        public ITrayIcon? CreateTrayIcon(string tooltip) => null;
+
+        public void OpenTab(string url, string title) => Tabs.Add(url);
+
+        public void OpenExternally(string target)
         {
         }
     }

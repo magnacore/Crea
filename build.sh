@@ -103,6 +103,22 @@ cmd_publish() {
     # The licence travels with the binary: Crea is GPL-2.0-or-later as a port of liferea.
     cp COPYING "$staging/"
 
+    # The bundled plugins (liferea's: tray icon, notifications, keyring, download manager, ...) go
+    # to plugins/<id>/ beside the binary, where Crea looks for them. The sample is not shipped.
+    local plugin id
+    for plugin in "$ROOT"/plugins/Crea.Plugins.*/; do
+        [[ "$(basename "$plugin")" == "Crea.Plugins.Sample" ]] && continue
+        id="$(sed -n 's/^ *"id": *"\([^"]*\)".*/\1/p' "$plugin/plugin.json" | head -n 1)"
+        [[ -n "$id" ]] || die "no id in $plugin/plugin.json"
+        "$DOTNET" publish "$plugin" --configuration Release \
+            --artifacts-path "$ROOT/artifacts/publish/plugins" --output "$staging/plugins/$id" \
+            -p:DebugType=none -p:PublishDocumentationFile=false -p:PublishReferencesDocumentationFiles=false
+        [[ -f "$staging/plugins/$id/plugin.json" ]] || die "the $id plugin was not published"
+        if ls "$staging/plugins/$id" | grep -q -e '^Crea\.Sdk\.dll$' -e '^Crea\.Core\.dll$' -e '^Avalonia'; then
+            die "the $id plugin carries assemblies Crea provides"
+        fi
+    done
+
     # Run what is about to be used. A publish that emits a broken assembly still reports success,
     # so starting it is the only proof. --version exercises the host, the runtime and managed
     # startup, and must report the version this tree declares. Skipped when cross-publishing.

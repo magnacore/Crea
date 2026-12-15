@@ -29,6 +29,9 @@ Crea renders item, node and web content with `CefGlue.Next.Avalonia` (CEF / open
 ## API facts
 - Navigate by setting `Address` (no `LoadUrl`). HTML strings can be loaded as `data:text/html;base64,...`; Crea's renderer will use a custom scheme registered through `CefRuntimeLoader.Initialize(..., customSchemes: [...])`.
 - Useful members: `ExecuteJavaScript`, `EvaluateJavaScript<T>`, `ZoomLevel`, `GoBack/GoForward`, handler properties `RequestHandler`, `LifeSpanHandler`, `ContextMenuHandler`, `DownloadHandler`, `KeyboardHandler`.
+- Handler properties take CefGlue's own wrappers in `Xilium.CefGlue.Common.Handlers` (`FocusHandler`, `DownloadHandler`, ...), not the core `Cef*Handler` types: assigning a `CefDownloadHandler` fails with CS0029. The overridable methods keep the core signatures.
+- Downloads: `CefWebContentView.DownloadPolicy` returns true from `OnBeforeDownload` without continuing the callback (Chromium drops it) and cancels any download in `OnDownloadUpdated`; the requested address goes to the download plugin.
+- Native objects (`CefBrowser`, `CefDownloadItem`) cannot be made in tests: put each handler's decision in a pure method and call the protected override through reflection with null arguments (null-safe member access in the override).
 - `CREA_CEF_LOG=<file>` turns on Chromium's log (severity Warning).
 
 ## Native windows and keys

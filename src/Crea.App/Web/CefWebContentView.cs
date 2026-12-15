@@ -40,6 +40,7 @@ public sealed class CefWebContentView : IWebContentView
         _browser.ContextMenuHandler = new MenuHandler(this);
         _browser.KeyboardHandler = new KeyHandler(this);
         _browser.FocusHandler = new FocusPolicy();
+        _browser.DownloadHandler = new DownloadPolicy(url => PostMenu(WebMenuCommand.SaveLink, url));
         _browser.BrowserInitialized += () => Dispatcher.UIThread.Post(ApplyZoom);
         _browser.TitleChanged += (_, title) => Dispatcher.UIThread.Post(() => TitleChanged?.Invoke(this, title));
         _browser.AddressChanged += (_, address) => Dispatcher.UIThread.Post(() => AddressChanged?.Invoke(this, address));
@@ -399,6 +400,44 @@ public sealed class CefWebContentView : IWebContentView
         protected override bool OnSetFocus(CefBrowser browser, CefFocusSource source)
         {
             return !Allows(source);
+        }
+    }
+
+    /// <summary>
+    /// liferea's download-started: Chromium never saves a file itself. A page it cannot show (or a
+    /// link served as an attachment) is cancelled and its address goes to Crea's download plugin,
+    /// whose window then opens, as "Save Link As" does.
+    /// </summary>
+    /// <param name="download">Hands an address to Crea (on a Chromium thread).</param>
+    internal sealed class DownloadPolicy(Action<string> download) : DownloadHandler
+    {
+        /// <summary>Takes a download Chromium was about to start (what <see cref="OnBeforeDownload"/> does).</summary>
+        /// <param name="originalUrl">The address that was asked for (liferea's download request).</param>
+        /// <param name="url">The address after redirects.</param>
+        /// <returns>Always true: Chromium's own handling (a download shelf or a cancel) never applies.</returns>
+        public bool Take(string? originalUrl, string? url)
+        {
+            string? address = !string.IsNullOrEmpty(originalUrl) ? originalUrl : url;
+            if (!string.IsNullOrEmpty(address))
+            {
+                download(address);
+            }
+
+            return true;
+        }
+
+        /// <inheritdoc />
+        /// <remarks>The callback is never continued, so Chromium drops the download.</remarks>
+        protected override bool OnBeforeDownload(CefBrowser browser, CefDownloadItem downloadItem, string suggestedName, CefBeforeDownloadCallback callback) =>
+            Take(downloadItem?.OriginalUrl, downloadItem?.Url);
+
+        /// <inheritdoc />
+        protected override void OnDownloadUpdated(CefBrowser browser, CefDownloadItem downloadItem, CefDownloadItemCallback callback)
+        {
+            if (downloadItem.IsInProgress)
+            {
+                callback.Cancel(); // should Chromium start one anyway, it writes nothing
+            }
         }
     }
 

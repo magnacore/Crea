@@ -14,6 +14,13 @@
     <Project Path="src/Crea.Storage/Crea.Storage.csproj" />
   </Folder>
   <Folder Name="/plugins/">
+    <Project Path="plugins/Crea.Plugins.AddBookmarkSite/Crea.Plugins.AddBookmarkSite.csproj" />
+    <Project Path="plugins/Crea.Plugins.DownloadManager/Crea.Plugins.DownloadManager.csproj" />
+    <Project Path="plugins/Crea.Plugins.GetFocus/Crea.Plugins.GetFocus.csproj" />
+    <Project Path="plugins/Crea.Plugins.Keyring/Crea.Plugins.Keyring.csproj" />
+    <Project Path="plugins/Crea.Plugins.Notifications/Crea.Plugins.Notifications.csproj" />
+    <Project Path="plugins/Crea.Plugins.OpenWebsite/Crea.Plugins.OpenWebsite.csproj" />
+    <Project Path="plugins/Crea.Plugins.TrayIcon/Crea.Plugins.TrayIcon.csproj" />
     <Project Path="plugins/Crea.Plugins.Sample/Crea.Plugins.Sample.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -23,6 +30,7 @@
     <Project Path="tests/Crea.Opml.Tests/Crea.Opml.Tests.csproj" />
     <Project Path="tests/Crea.Parsing.Tests/Crea.Parsing.Tests.csproj" />
     <Project Path="tests/Crea.Platform.Tests/Crea.Platform.Tests.csproj" />
+    <Project Path="tests/Crea.Plugins.Tests/Crea.Plugins.Tests.csproj" />
     <Project Path="tests/Crea.Presentation.Tests/Crea.Presentation.Tests.csproj" />
     <Project Path="tests/Crea.Rendering.Tests/Crea.Rendering.Tests.csproj" />
     <Project Path="tests/Crea.Services.Tests/Crea.Services.Tests.csproj" />

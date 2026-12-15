@@ -12,11 +12,12 @@ Application services above the systems, below the UI: the feed list, startup, up
 - `ItemState` — read, flag, delete, mark all read, copies with the same guid.
 - `SearchFolders` (+ `SearchFolderSnapshot`) — membership stored with every item change, batched rebuild, `SearchAsync` for the inline and advanced search (background scan, ids).
 - `ItemList`, `ItemHistory` — what the item view lists (a node, or a search result through `ShowSearchResult`) and the previous/next read item. `Unload` announces the cleared list (`AllItemsRemoved`); removing the selected item leaves a selection a view made meanwhile.
+- `BookmarkSites` — "Bookmark at" sites (liferea's `social.c`): the 11 defaults, register/unregister (the last site stays), the choice in `social-bm-site`, escaped `{url}`/`{title}` addresses.
 - `ItemExport` — "Export Items To File" as RSS 2.0 (`CreaRuntime.ExportItems`).
 - `ContentView` — which page the content pane shows (item, node, a web link), rendered in the background, stale pages dropped; `Refresh` renders the shown page again (theme change).
 - `NewsBins`, `ItemEnrichment` (+ `CommentsJson`) — copies, articles (`richContent`), comment feeds (`commentFeedJson`).
-- `CreaRuntime` (+ `CreaRuntimeOptions`, incl. `NodeSourceTypes`) — builds and wires everything from `AppDirectories`; `StartUpdating`, `ApplySettings`, `SaveSettings` (Preferences apply at once), `UpdateAllFavicons`, `ExportItems`, `SelectFromHistory`, `WhenIdleAsync`; disposing saves feed list and settings.
-- `Plugins/` — `PluginManager` (discovery, collectible load contexts, activation stages, `active-plugins`, auth and download brokers, Tools menu actions), `PluginContext` (one plugin's shielded, detachable view of Crea; `PluginSettings`), `PluginManifest`, `PluginLoadContext`.
+- `CreaRuntime` (+ `CreaRuntimeOptions`, incl. `NodeSourceTypes`, `Notifier`, `Secrets`, `PlatformServices`, `DownloadsDirectory`) — builds and wires everything from `AppDirectories`; `StartUpdating`, `ApplySettings`, `SaveSettings` (Preferences apply at once), `UpdateAllFavicons`, `ExportItems`, `SelectFromHistory`, `WhenIdleAsync`; disposing saves feed list and settings.
+- `Plugins/` — `PluginManager` (discovery, collectible load contexts, activation stages, `active-plugins`, auth and download brokers, Tools menu actions), `PluginContext` (one plugin's shielded, detachable view of Crea; `PluginSettings`; desktop services from `PluginHostServices`: notifier, secret storage scoped by plugin id, tray icons disposed with the plugin, bookmark sites, downloads folder), `PluginManifest`, `PluginLoadContext`.
 - `Resources/ServicesStrings.resx` + `ServicesText`.
 
 ## Local Contracts

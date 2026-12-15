@@ -62,6 +62,12 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public void TheKeyringPluginIsActiveByDefaultAsInLiferea()
+    {
+        Assert.Equal(["gnome-keyring"], new CreaSettings().ActivePlugins);
+    }
+
+    [Fact]
     public void SaveAndLoad_RoundTrip()
     {
         SettingsStore store = new(SettingsFile);

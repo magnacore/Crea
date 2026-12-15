@@ -24,4 +24,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+
+  <!-- The bundled plugins in plugins/<id>/ beside the tests, as beside the app, for the loading tests. -->
+  <Import Project="../../plugins/Bundled.targets" />
 </Project>

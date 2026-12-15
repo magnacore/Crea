@@ -54,6 +54,13 @@ public sealed class ItemMerging
     /// <summary>Raised on the model thread with an enclosure URL of a new item, for subscriptions that download enclosures automatically.</summary>
     public event EventHandler<string>? EnclosureDownloadWanted;
 
+    /// <summary>
+    /// Raised on the model thread after an update that brought new items or failed (liferea's
+    /// node-updated from subscription_process_update_result): the node, the new item count, and
+    /// whether it failed.
+    /// </summary>
+    public event EventHandler<(Node Node, int NewItems, bool Failed)>? SubscriptionUpdated;
+
     /// <summary>Raised on the model thread after a merge was stored.</summary>
     public event EventHandler<MergeOutcome>? Merged;
 
@@ -148,6 +155,7 @@ public sealed class ItemMerging
             _feedList.FlushRecounts();
             _feedList.AddNewItems(newCount);
             _feedList.NodeWasUpdated(node);
+            SubscriptionUpdated?.Invoke(this, (node, newCount, subscription.Error != FetchError.None));
         }
 
         if (outcome is null)
