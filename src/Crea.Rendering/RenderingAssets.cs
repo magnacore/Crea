@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace Crea.Rendering;
 
@@ -9,13 +11,24 @@ public sealed record PageAsset(byte[] Data, string MimeType);
 
 /// <summary>
 /// The files pages load from <c>crea://app/</c> (liferea's <c>liferea://</c> scheme): Crea's
+/// help (liferea's help pages, <c>/help/</c>), Crea's
 /// stylesheet and script, and the user's own <c>user.css</c> and <c>user.js</c> from the
 /// configuration folder, seeded from templates on first use (liferea's common.c did the same with
 /// <c>liferea.css</c> and <c>user.js</c>). A user file that is missing or unreadable serves empty, so a
 /// page never breaks over it (liferea's UI bug 16).
 /// </summary>
-public sealed class RenderingAssets
+public sealed partial class RenderingAssets
 {
+    /// <summary>Where help pages are served: <c>topics.html</c> opens in the user's language.</summary>
+    public const string HelpUrl = BaseUrl + "help/";
+
+    private static readonly Dictionary<string, string> HelpTypes = new(StringComparer.Ordinal)
+    {
+        [".html"] = "text/html; charset=utf-8",
+        [".css"] = "text/css",
+        [".png"] = "image/png",
+    };
+
     /// <summary>The scheme the web view serves the assets from.</summary>
     public const string Scheme = "crea";
 
@@ -69,6 +82,11 @@ public sealed class RenderingAssets
     public PageAsset? Get(string path)
     {
         ArgumentNullException.ThrowIfNull(path);
+        if (path.StartsWith("/help/", StringComparison.Ordinal))
+        {
+            return Help(path["/help/".Length..], CultureInfo.CurrentUICulture);
+        }
+
         if (Bundled.TryGetValue(path, out string? mime))
         {
             return new PageAsset(Embedded(path.TrimStart('/'))!, mime);
@@ -93,6 +111,42 @@ public sealed class RenderingAssets
 
         return null;
     }
+
+    /// <summary>
+    /// A help file (liferea's create_help_url): <c>topics.html</c> is <c>topics_&lt;language&gt;.html</c>
+    /// in the user's language, else English (liferea's common_get_localized_filename); files named
+    /// with their language, the images and the stylesheet are served as they are.
+    /// </summary>
+    /// <param name="name">The file name below <c>/help/</c>.</param>
+    /// <param name="culture">The user's language.</param>
+    /// <returns>The file, or null for unknown names.</returns>
+    public static PageAsset? Help(string name, CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(culture);
+        // Embedded resources are found by exact name: "../css/crea.css" names nothing here.
+        if (!HelpTypes.TryGetValue(Path.GetExtension(name), out string? mime))
+        {
+            return null;
+        }
+
+        IEnumerable<string> candidates = LocalizedHelpName().Match(name) is { Success: true } plain
+            ? [$"{plain.Groups[1].Value}_{culture.TwoLetterISOLanguageName}.html", $"{plain.Groups[1].Value}_en.html"]
+            : [name];
+        foreach (string candidate in candidates)
+        {
+            if (Embedded("help/" + candidate) is byte[] data)
+            {
+                return new PageAsset(data, mime);
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>A help page named without a language (<c>topics.html</c>).</summary>
+    [GeneratedRegex(@"^([a-z]+)\.html$")]
+    private static partial Regex LocalizedHelpName();
 
     private static byte[]? Embedded(string relativePath)
     {

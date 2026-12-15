@@ -7,7 +7,7 @@ The pages the web view shows, built in C# (the user's choice over liferea's Java
 - `ItemPage` (+ `ItemView`), `NodePage` (+ `NodeView`, `Blogroll`), `OtherPages.cs` (`UpdateMonitorPage`, `UpdateMonitorData`, `GopherPage`).
 - `PageShell` — the document around every page: content security policy, theme, base URL, assets, page data.
 - `ContentSanitizer` — HtmlSanitizer configured for feed content; `TextDirection`; `JsonContracts` (liferea's item and node JSON, embedded as page data).
-- `RenderingAssets` + `Assets/` — `css/crea.css` (ported liferea.css), `js/crea.js` (enclosure choosers, image shrinking, user hooks), `user/` templates seeded into the config folder.
+- `RenderingAssets` + `Assets/` — `css/crea.css` (ported liferea.css), `js/crea.js` (enclosure choosers, image shrinking, user hooks), `user/` templates seeded into the config folder, `help/` (liferea's help pages in English, German, Italian and Russian with their images: Crea's name in the text, Crea's project link, liferea's broken links repaired; `RenderingAssets.Help` serves `topics.html` in the user's language, else English, and named files as they are).
 - `Resources/RenderingStrings.resx` + `RenderingText` — every visible label.
 
 ## Local Contracts

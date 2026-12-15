@@ -1,0 +1,64 @@
+/* liferea's help stylesheet; Crea adds the light and dark colour schemes (the pages follow the OS theme). */
+:root {
+	color-scheme: light dark;
+}
+
+body {
+	max-width: 1024px;
+	margin: auto;
+	margin-top: 2rem;
+	margin-bottom: 2rem;
+}
+
+h1 {
+	font-size: larger;
+	margin: initial;
+}
+
+table.reftable {
+	border: 1px solid currentColor;
+	border-collapse: collapse;
+}
+
+table.reftable tr td {
+	border: 1px solid currentColor;
+}
+
+td.back,
+td.next {
+	width: 50px;
+}
+
+dt {
+	 font-weight: bold;
+}
+
+.fullwidth {
+	width: 100%;
+}
+
+.left {
+	text-align: left;
+}
+
+.center {
+	text-align: center;
+}
+
+.right {
+	text-align: right;
+}
+
+header nav a,
+footer nav a,
+nav li,
+nav li a {
+	padding: 3px;
+	margin: 3px;
+	user-select: none;
+}
+
+main {
+	border-top: 1px solid gray;
+	border-bottom: 1px solid gray;
+}

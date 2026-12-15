@@ -31,6 +31,18 @@ public sealed class WebContentServerTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task TheHelpF1OpensIsServedWithItsImages()
+    {
+        WebResponse topics = await _server.GetAsync(MainViewModel.HelpTopicsUrl, TestContext.Current.CancellationToken);
+        WebResponse image = await _server.GetAsync(RenderingAssets.HelpUrl + "help_folder.png", TestContext.Current.CancellationToken);
+
+        Assert.Equal((200, "text/html"), (topics.Status, topics.MimeType.Split(';')[0]));
+        Assert.Contains("<a href=\"about_en.html\">", Text(topics), StringComparison.Ordinal); // English under the tests' language
+        Assert.Equal((200, "image/png"), (image.Status, image.MimeType));
+        Assert.Equal(404, (await _server.GetAsync(RenderingAssets.HelpUrl + "../css/crea.css", TestContext.Current.CancellationToken)).Status);
+    }
+
+    [Fact]
     public async Task PublishedPagesAreServedUntilTheyAreTooOld()
     {
         string first = _server.Publish(new RenderedPage("item", "First", "<p>first</p>", null));
