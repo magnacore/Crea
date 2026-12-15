@@ -56,8 +56,8 @@ first one found wins:
   </PropertyGroup>
   <ItemGroup>
     <!-- Crea provides these at run time: reference them, never ship them. -->
-    <ProjectReference Include="path/to/Crea.Sdk.csproj" Private="false" />
-    <ProjectReference Include="path/to/Crea.Core.csproj" Private="false" />
+    <ProjectReference Include="path/to/Crea.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="path/to/Crea.Core.csproj" Private="false" ExcludeAssets="runtime" />
   </ItemGroup>
   <ItemGroup>
     <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />

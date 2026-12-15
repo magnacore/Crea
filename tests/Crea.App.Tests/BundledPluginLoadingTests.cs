@@ -18,6 +18,14 @@ public sealed class BundledPluginLoadingTests(HeadlessSession headless)
     private static readonly string[] Ids = ["add-bookmark-site", "download-manager", "getfocus", "gnome-keyring", "libnotify", "open-website", "trayicon"];
 
     [Fact]
+    public void EachPluginsFilesStayInItsOwnFolder()
+    {
+        // A plugin's files beside the app (seven plugin.json files on one path) broke publishing.
+        Assert.False(File.Exists(Path.Combine(AppContext.BaseDirectory, "plugin.json")));
+        Assert.All(Ids, static id => Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "plugins", id, "plugin.json")), id));
+    }
+
+    [Fact]
     public Task EveryBundledPluginLoadsStartsAndStops() => headless.Session.Dispatch(async () =>
     {
         string home = Directory.CreateTempSubdirectory("crea-bundled-").FullName;

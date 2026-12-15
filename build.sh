@@ -99,6 +99,7 @@ cmd_publish() {
     local exe="$staging/crea"
     [[ "$rid" == win-* ]] && exe="$staging/crea.exe"
     [[ -f "$exe" ]] || die "publish produced no crea executable in $staging"
+    [[ ! -e "$staging/plugin.json" ]] || die "a plugin manifest landed beside crea; plugin files belong in plugins/<id>"
 
     # The licence travels with the binary: Crea is GPL-2.0-or-later as a port of liferea.
     cp COPYING "$staging/"
@@ -114,9 +115,13 @@ cmd_publish() {
             --artifacts-path "$ROOT/artifacts/publish/plugins" --output "$staging/plugins/$id" \
             -p:DebugType=none -p:PublishDocumentationFile=false -p:PublishReferencesDocumentationFiles=false
         [[ -f "$staging/plugins/$id/plugin.json" ]] || die "the $id plugin was not published"
-        if ls "$staging/plugins/$id" | grep -q -e '^Crea\.Sdk\.dll$' -e '^Crea\.Core\.dll$' -e '^Avalonia'; then
-            die "the $id plugin carries assemblies Crea provides"
-        fi
+        # Crea shares its own assemblies with plugins, so a plugin's copy is dead weight at best.
+        local dll
+        for dll in "$staging/plugins/$id"/*.dll; do
+            if [[ -e "$staging/$(basename "$dll")" ]]; then
+                die "the $id plugin carries $(basename "$dll"), which Crea provides"
+            fi
+        done
     done
 
     # Run what is about to be used. A publish that emits a broken assembly still reports success,
