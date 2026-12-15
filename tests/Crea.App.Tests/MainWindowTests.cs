@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia;
+using Avalonia.Headless;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -14,7 +16,7 @@ public sealed class MainWindowTests(HeadlessSession headless)
     public Task TheHeaderButtonsSayWhatTheyDoEvenWhenGreyedOut() => headless.RunAsync(async () =>
     {
         await using Shell shell = new();
-        using MainViewModel vm = shell.CreateMain(new FakeUi());
+        using MainViewModel vm = shell.CreateMain(new FakeUi { Posting = static action => Dispatcher.UIThread.Post(action) });
         MainWindow window = new(vm, shell.Runtime.Settings, FakeWebContentView.Create);
         try
         {
@@ -45,7 +47,7 @@ public sealed class MainWindowTests(HeadlessSession headless)
     public Task RightClickingAHeadlineOffersToCopyItsLink() => headless.RunAsync(async () =>
     {
         await using Shell shell = new();
-        FakeUi ui = new();
+        FakeUi ui = new() { Posting = static action => Dispatcher.UIThread.Post(action) };
         shell.AddItem(shell.A, "yt:video:abc", title: "A video", link: "https://www.youtube.com/watch?v=abc");
         using MainViewModel vm = shell.CreateMain(ui);
         MainWindow window = new(vm, shell.Runtime.Settings, FakeWebContentView.Create) { Width = 900, Height = 700 };
@@ -74,4 +76,102 @@ public sealed class MainWindowTests(HeadlessSession headless)
         }
     });
 
+
+    [Fact]
+    public Task ClickingAHeadlineAfterReversingTheOrderDoesNotCrash() => headless.RunAsync(async () =>
+    {
+        await using Shell shell = new();
+        for (int day = 0; day < 60; day++)
+        {
+            shell.AddItem(shell.A, "item" + day, day: day, title: "Item " + day);
+        }
+
+        using MainViewModel vm = shell.CreateMain(new FakeUi { Posting = static action => Dispatcher.UIThread.Post(action) });
+        MainWindow window = new(vm, shell.Runtime.Settings, FakeWebContentView.Create) { Width = 900, Height = 700 };
+        try
+        {
+            window.Show();
+            shell.Runtime.FeedList.Selected = shell.A;
+            Dispatcher.UIThread.RunJobs();
+            Click(window, Rows(window)[1]); // the user selects a headline
+            Click(window, Rows(window)[2], Avalonia.Input.MouseButton.Right); // and right-clicks one for the menu (which selects it too)
+
+            vm.Items.ToggleReverse(); // the item menu's Reverse Order
+            Dispatcher.UIThread.RunJobs();
+            ListBoxItem first = Rows(window)[0];
+            Click(window, first); // crashed: the list's selection held an index the rows no longer had
+
+            Assert.Same(first.DataContext, vm.Items.Selected); // the row clicked is the row selected
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    /// <summary>The headline rows the user can see, top to bottom (not recycled ones parked outside the list).</summary>
+    [Fact]
+    public Task ClickingFromHeadlineToHeadlineInAFolderThatHidesReadOnesDoesNotCrash() => headless.RunAsync(async () =>
+    {
+        await using Shell shell = new();
+        for (int day = 0; day < 20; day++)
+        {
+            shell.AddItem(day % 2 == 0 ? shell.A : shell.B, "item" + day, day: day, title: "Item " + day);
+        }
+
+        Assert.True(shell.Runtime.Settings.FolderDisplayHideRead); // liferea's default: a folder lists only unread headlines
+        using MainViewModel vm = shell.CreateMain(new FakeUi { Posting = static action => Dispatcher.UIThread.Post(action) });
+        MainWindow window = new(vm, shell.Runtime.Settings, FakeWebContentView.Create) { Width = 900, Height = 700 };
+        try
+        {
+            window.Show();
+            shell.Runtime.FeedList.Selected = shell.Folder;
+            Dispatcher.UIThread.RunJobs();
+            Click(window, Rows(window)[0]); // the newest, read: reversing makes it the last row, and it leaves the list once another headline is selected
+            vm.Items.ToggleReverse();
+            Dispatcher.UIThread.RunJobs();
+
+            ItemRowViewModel read = vm.Items.Selected!;
+            ListBoxItem first = Rows(window).First(row => row.DataContext != read);
+            Click(window, first); // the read headline was removed inside the list's own selection change: crash
+
+            Assert.Same(first.DataContext, vm.Items.Selected);
+            Assert.DoesNotContain(read, vm.Items.Rows); // a read headline leaves a folder that hides them
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
+
+    private static List<ListBoxItem> Rows(Window window)
+    {
+        ListBox list = window.GetVisualDescendants().OfType<ListBox>().Single(static box => box.Name == "ItemList");
+        Rect visible = new(list.TranslatePoint(default, window)!.Value, list.Bounds.Size);
+        return [.. window.GetVisualDescendants().OfType<ListBoxItem>()
+            .Where(item => item.DataContext is ItemRowViewModel && item.IsEffectivelyVisible && visible.Contains(new Rect(item.TranslatePoint(default, window)!.Value, item.Bounds.Size)))
+            .OrderBy(item => item.TranslatePoint(default, window)!.Value.Y)];
+    }
+
+    private static void Click(Window window, Control control, Avalonia.Input.MouseButton button = Avalonia.Input.MouseButton.Left)
+    {
+        Avalonia.Point at = control.TranslatePoint(new Avalonia.Point(10, control.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(at, button);
+        window.MouseUp(at, button);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [Fact]
+    public Task TheAppsPostRunsAfterTheCurrentInputNotDuringIt() => headless.RunAsync(async () =>
+    {
+        await using Shell shell = new();
+        AvaloniaUiServices ui = new(shell.Runtime, Crea.Platform.OperatingSystemKind.Linux);
+        bool ran = false;
+
+        ui.Post(() => ran = true);
+        Assert.False(ran); // a list's selection change finishes first
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(ran);
+    });
 }

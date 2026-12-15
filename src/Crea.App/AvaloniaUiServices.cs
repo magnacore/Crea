@@ -162,6 +162,9 @@ public sealed class AvaloniaUiServices : IUiServices
     }
 
     /// <inheritdoc />
+    public void Post(Action action) => Avalonia.Threading.Dispatcher.UIThread.Post(action);
+
+    /// <inheritdoc />
     public void ToggleFullscreen() =>
         Window.WindowState = Window.WindowState == WindowState.FullScreen ? WindowState.Normal : WindowState.FullScreen;
 
