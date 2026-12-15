@@ -193,4 +193,75 @@ public sealed class MainWindowTests(HeadlessSession headless)
             window.Close();
         }
     });
+
+    [Fact]
+    public Task TheSaveLinkButtonSitsInTheHeaderAndSavesTheSelectedLink() => headless.RunAsync(async () =>
+    {
+        await using Shell shell = new();
+        string folder = Directory.CreateTempSubdirectory("crea-savelink-").FullName;
+        using MainViewModel vm = shell.CreateMain(new FakeUi { Posting = static action => Dispatcher.UIThread.Post(action) });
+        MainWindow window = new(vm, shell.Runtime.Settings, FakeWebContentView.Create) { Width = 900, Height = 700 };
+        try
+        {
+            shell.Runtime.Settings.SaveLinkFile = Path.Combine(folder, "youtube.txt");
+            shell.AddItem(shell.A, "v1", link: "https://www.youtube.com/watch?v=abc");
+            window.Show();
+            shell.Runtime.FeedList.Selected = shell.A;
+            Dispatcher.UIThread.RunJobs();
+            Click(window, Rows(window)[0]);
+
+            Button button = window.FindControl<Button>("SaveLinkButton")!;
+            Assert.Equal("Save Link", button.Content);
+            Assert.Equal(Crea.App.Resources.AppText.Get("SaveLinkTip"), ToolTip.GetTip(button));
+            button.Command!.Execute(button.CommandParameter);
+
+            Assert.Equal("https://www.youtube.com/watch?v=abc\n", File.ReadAllText(Path.Combine(folder, "youtube.txt")));
+        }
+        finally
+        {
+            window.Close();
+            Directory.Delete(folder, recursive: true);
+        }
+    });
+
+    [Fact]
+    public Task AToastIsItsOwnWindowAboveTheWebViewAndGoesWithTheWindow() => headless.RunAsync(async () =>
+    {
+        await using Shell shell = new();
+        using MainViewModel vm = shell.CreateMain(new FakeUi());
+        MainWindow window = new(vm, shell.Runtime.Settings, FakeWebContentView.Create) { Width = 900, Height = 700 };
+        try
+        {
+            window.Show();
+            Avalonia.Controls.Primitives.Popup toast = window.FindControl<Avalonia.Controls.Primitives.Popup>("ToastPopup")!;
+            Assert.False(toast.IsOpen);
+
+            vm.ShowToast("Link saved to youtube.txt.");
+            Dispatcher.UIThread.RunJobs();
+            // A popup, not an overlay: Chromium's native view is drawn above anything inside the window.
+            Assert.True(toast.IsOpen);
+            TextBlock text = toast.Child!.GetVisualDescendants().OfType<TextBlock>().Single();
+            Assert.Equal("Link saved to youtube.txt.", text.Text);
+            // Easy to read: large white text on the accent colour, not grey on the dark background.
+            Assert.Equal(16, text.FontSize);
+            Border card = text.GetVisualAncestors().OfType<Border>().First(static border => border.Background is not null);
+            Assert.Equal(Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(window.FindResource("SystemControlHighlightAccentBrush")).Color, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(card.Background).Color);
+
+            vm.ShowToast("“Second” saved to youtube.txt."); // a quick second toast shows below the first
+            Dispatcher.UIThread.RunJobs();
+            TextBlock[] texts = [.. toast.Child!.GetVisualDescendants().OfType<TextBlock>().OrderBy(block => block.TranslatePoint(default, toast.Child!)!.Value.Y)];
+            Assert.Equal(["Link saved to youtube.txt.", "“Second” saved to youtube.txt."], texts.Select(static block => block.Text));
+
+            window.Hide(); // to the tray, say: the popup must not stay on screen alone
+            Dispatcher.UIThread.RunJobs();
+            Assert.False(toast.IsOpen);
+            window.Show();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(toast.IsOpen);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
 }

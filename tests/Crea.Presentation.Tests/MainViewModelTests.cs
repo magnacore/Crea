@@ -82,19 +82,53 @@ public sealed class MainViewModelTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task ToastsStayFiveSecondsAndQueueUp()
+    public async Task ToastsStackUpAndEachStaysFiveSeconds()
     {
         _vm.ShowToast("one");
-        _vm.ShowToast("two");
-        Assert.Equal("one", _vm.Toast);
+        _shell.Clock.Advance(TimeSpan.FromSeconds(2));
+        _vm.ShowToast("two"); // shown at once, below the first (liferea's waited behind it)
+        Assert.Equal(["one", "two"], _vm.Toasts.Select(static toast => toast.Message));
+        Assert.Equal("two", _vm.Toast); // the newest
 
-        _shell.Clock.Advance(TimeSpan.FromSeconds(4.9));
-        Assert.Equal("one", _vm.Toast);
+        _shell.Clock.Advance(TimeSpan.FromSeconds(3)); // the first has had its five seconds
+        Assert.Equal(["two"], _vm.Toasts.Select(static toast => toast.Message));
+        _shell.Clock.Advance(TimeSpan.FromSeconds(1.9));
+        Assert.Single(_vm.Toasts);
         _shell.Clock.Advance(TimeSpan.FromSeconds(0.1));
-        Assert.Equal("two", _vm.Toast);
-        _shell.Clock.Advance(MainViewModel.ToastDuration);
+        Assert.Empty(_vm.Toasts);
         Assert.Null(_vm.Toast);
         await Task.CompletedTask;
+    }
+
+    [Fact]
+    public void AtMostFourToastsAreShownTheOldestMakingWay()
+    {
+        int timers = _shell.Clock.LiveTimers;
+        for (int index = 1; index <= MainViewModel.MaxToasts + 2; index++)
+        {
+            _vm.ShowToast("Saved " + index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        Assert.Equal(["Saved 3", "Saved 4", "Saved 5", "Saved 6"], _vm.Toasts.Select(static toast => toast.Message));
+        Assert.Equal(timers + MainViewModel.MaxToasts, _shell.Clock.LiveTimers); // a toast pushed out takes its timer along
+        _vm.ShowToast("Saved 6"); // the same message again is a toast of its own
+        Assert.Equal(["Saved 4", "Saved 5", "Saved 6", "Saved 6"], _vm.Toasts.Select(static toast => toast.Message));
+
+        _shell.Clock.Advance(MainViewModel.ToastDuration);
+        Assert.Empty(_vm.Toasts);
+    }
+
+    [Fact]
+    public void TheSameMessageTwiceIsTwoToastsOnTheirOwnTimers()
+    {
+        _vm.ShowToast("“A video” saved to youtube.txt.");
+        _shell.Clock.Advance(TimeSpan.FromSeconds(3));
+        _vm.ShowToast("“A video” saved to youtube.txt.");
+
+        _shell.Clock.Advance(TimeSpan.FromSeconds(2)); // the first is done
+        Assert.Single(_vm.Toasts);
+        _shell.Clock.Advance(TimeSpan.FromSeconds(3)); // so is the second: neither took the other's timer
+        Assert.Empty(_vm.Toasts);
     }
 
     [Fact]
@@ -668,4 +702,98 @@ public sealed class MainViewModelTests : IAsyncDisposable
     [InlineData(null, null)]
     public void OnlyWebAddressesDroppedFromOutsideSubscribe(string? text, string? expected) =>
         Assert.Equal(expected, MainViewModel.DroppedAddress(text));
+
+    [Fact]
+    public async Task SaveLinkAppendsTheSelectedItemsLinkAndSaysSo()
+    {
+        string folder = Directory.CreateTempSubdirectory("crea-savelink-").FullName;
+        try
+        {
+            string file = Path.Combine(folder, "youtube.txt");
+            await _vm.OpenAsync(DialogKind.Preferences);
+            _ui.Preferences!.SaveLinkFile = "  " + file + "  ";
+            Assert.Equal(file, _shell.Runtime.Settings.SaveLinkFile); // kept, trimmed
+
+            _shell.AddItem(_shell.A, "v1", title: "How the bus works", link: "https://www.youtube.com/watch?v=abc");
+            _shell.Runtime.FeedList.Selected = _shell.A;
+            _vm.Items.Selected = _vm.Items.Rows[0];
+
+            Assert.True(_vm.SaveLinkToFile().Saved);
+            Assert.Equal("https://www.youtube.com/watch?v=abc\n", File.ReadAllText(file));
+            Assert.Equal("“How the bus works” saved to youtube.txt.", _vm.Toast); // which item went in, and where
+
+            _vm.Tabs.Open("https://www.youtube.com/@channel"); // a page in front: its address
+            _vm.SaveLinkButtonCommand.Execute(null);
+            Assert.Equal("https://www.youtube.com/watch?v=abc\nhttps://www.youtube.com/@channel\n", File.ReadAllText(file));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("Short title", "Short title")]
+    [InlineData("A very long video title that goes on and on about many things until it is far too long for a toast message", "A very long video title that goes on and on about many things until it is far…")]
+    [InlineData("Averyveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryverylongword", "Averyveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryve…")] // no space to cut at: 79 characters and …
+    public void ToastTitlesAreShortenedAtAWord(string title, string expected)
+    {
+        Assert.Equal(expected, MainViewModel.Shorten(title));
+        Assert.True(MainViewModel.Shorten(title).Length <= 80);
+    }
+
+    [Fact]
+    public void AnItemWithoutATitleIsNamedByItsLink()
+    {
+        string folder = Directory.CreateTempSubdirectory("crea-savelink-").FullName;
+        try
+        {
+            _shell.Runtime.Settings.SaveLinkFile = Path.Combine(folder, "links.txt");
+            _shell.AddItem(_shell.A, "v2", title: " ", link: "https://www.youtube.com/watch?v=xyz");
+            _shell.Runtime.FeedList.Selected = _shell.A;
+            _vm.Items.Selected = _vm.Items.Rows[0];
+
+            _vm.SaveLinkToFile();
+
+            Assert.Equal("“https://www.youtube.com/watch?v=xyz” saved to links.txt.", _vm.Toast);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void SaveLinkSaysWhatIsMissing()
+    {
+        Assert.False(_vm.SaveLinkToFile().Saved);
+        Assert.Equal("Choose a file for saved links in Preferences → Folders.", _vm.Toast);
+
+        _shell.Runtime.Settings.SaveLinkFile = Path.Combine(Path.GetTempPath(), "crea-no-such-folder", "links.txt");
+        _vm.ShowToast(string.Empty);
+        Assert.Equal(Crea.Services.LinkFileProblem.NoLink, _vm.SaveLinkToFile().Problem); // nothing selected
+    }
+
+    [Fact]
+    public async Task TheYKeySavesTheSelectedLinkLikeTheButton()
+    {
+        string folder = Directory.CreateTempSubdirectory("crea-savelink-").FullName;
+        try
+        {
+            _shell.Runtime.Settings.SaveLinkFile = Path.Combine(folder, "youtube.txt");
+            _shell.AddItem(_shell.A, "v1", title: "A video", link: "https://www.youtube.com/watch?v=abc");
+            _shell.Runtime.FeedList.Selected = _shell.A;
+            _vm.Items.Selected = _vm.Items.Rows[0];
+
+            Assert.True(await _vm.HandleKeyAsync("Y", ChordModifiers.None, FocusArea.ItemList));
+            Assert.False(await _vm.HandleKeyAsync("Y", ChordModifiers.None, FocusArea.TextEntry)); // typing a y in the search box
+            Assert.False(await _vm.HandleKeyAsync("Y", ChordModifiers.None, FocusArea.WebView)); // a page's own keys
+
+            Assert.Equal("https://www.youtube.com/watch?v=abc\n", File.ReadAllText(Path.Combine(folder, "youtube.txt")));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
 }

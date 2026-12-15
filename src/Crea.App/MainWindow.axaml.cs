@@ -71,6 +71,7 @@ public sealed partial class MainWindow : Window
         FeedTree.AddHandler(DragDrop.DragLeaveEvent, (_, _) => DropMarker.IsVisible = false);
 
         vm.PropertyChanged += OnViewModelChanged;
+        vm.Toasts.CollectionChanged += (_, _) => UpdateToast();
         vm.PageRefreshed += (_, page) => _itemView.ShowPage(vm.Server.Publish(page), keepScroll: true);
         vm.JavaScriptChanged += (_, _) => RecreateWebViews();
         vm.Tabs.PropertyChanged += (_, e) =>
@@ -312,7 +313,8 @@ public sealed partial class MainWindow : Window
             }
         }
 
-        foreach ((Control button, string tip) in (ReadOnlySpan<(Control, string)>)[(PreviousItemButton, "PreviousItem"), (NextItemButton, "NextItem"), (NextUnreadButton, "NextUnreadItem"), (MarkReadButton, "MarkItemsRead"), (SearchButton, "SearchAllFeeds"), (MenuButton, "OpenMenu")])
+        SaveLinkButton.Content = AppText.Get("SaveLinkButton");
+        foreach ((Control button, string tip) in (ReadOnlySpan<(Control, string)>)[(SaveLinkButton, "SaveLinkTip"), (PreviousItemButton, "PreviousItem"), (NextItemButton, "NextItem"), (NextUnreadButton, "NextUnreadItem"), (MarkReadButton, "MarkItemsRead"), (SearchButton, "SearchAllFeeds"), (MenuButton, "OpenMenu")])
         {
             ToolTip.SetTip(button, AppText.Get(tip));
             ToolTip.SetShowOnDisabled(button, true); // as in GTK: a greyed arrow still says what it is
@@ -359,10 +361,33 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>Shows the toast while there is one and the window can be seen (a popup outlives a hidden window otherwise).</summary>
+    private void UpdateToast()
+    {
+        // Property changes arrive while the window is still being built, before the popup and the model exist.
+        if (ToastPopup is Avalonia.Controls.Primitives.Popup popup && _vm is MainViewModel vm)
+        {
+            popup.IsOpen = vm.Toasts.Count > 0 && IsVisible && WindowState != WindowState.Minimized;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == IsVisibleProperty || change.Property == WindowStateProperty)
+        {
+            UpdateToast();
+        }
+    }
+
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
+            case nameof(MainViewModel.Toast):
+                UpdateToast();
+                break;
             case nameof(MainViewModel.HeadlinesPage) when _vm.HeadlinesPage is RenderedPage page:
                 _itemView.ShowPage(_vm.Server.Publish(page), keepScroll: false);
                 break;

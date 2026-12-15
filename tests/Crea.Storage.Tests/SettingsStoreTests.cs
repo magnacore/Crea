@@ -48,8 +48,9 @@ public sealed class SettingsStoreTests : IDisposable
         SettingsStore store = new(SettingsFile);
         store.Save(store.Load().Settings);
         using JsonDocument saved = JsonDocument.Parse(File.ReadAllText(SettingsFile));
-        // 43 keys of net.sf.liferea, active-plugins, close-to-tray and Crea's remember-zoomlevel
-        Assert.Equal(46, saved.RootElement.EnumerateObject().Count());
+        // 43 keys of net.sf.liferea, active-plugins, close-to-tray and Crea's remember-zoomlevel and save-link-file
+        Assert.Equal(47, saved.RootElement.EnumerateObject().Count());
+        Assert.Equal(string.Empty, saved.RootElement.GetProperty("save-link-file").GetString()); // no file until the user chooses one
         Assert.True(saved.RootElement.GetProperty("remember-zoomlevel").GetBoolean()); // liferea always remembered
     }
 

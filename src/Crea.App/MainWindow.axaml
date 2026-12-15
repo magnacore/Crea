@@ -41,7 +41,7 @@
     </Style>
   </Window.Styles>
 
-  <Panel>
+  <Panel Name="RootPanel">
     <DockPanel>
       <!-- Header bar: history, next unread, mark read | title, subtitle | search, menu. -->
       <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*,Auto" Margin="6,4">
@@ -64,6 +64,7 @@
           <TextBlock Text="{Binding Subtitle}" FontSize="11" Opacity="0.75" HorizontalAlignment="Center" IsVisible="{Binding Subtitle, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
+          <Button Classes="header" Name="SaveLinkButton" Command="{Binding SaveLinkButtonCommand}" Padding="10,4" Margin="0,0,6,0" />
           <ToggleButton Classes="header" Name="SearchButton" IsChecked="{Binding IsSearchVisible, Mode=OneWay}" Click="OnHeaderButton" Tag="SearchFeeds">
             <PathIcon Data="{StaticResource IconSearch}" />
           </ToggleButton>
@@ -169,10 +170,30 @@
       </Grid>
     </DockPanel>
 
-    <!-- Toast overlay (5 s). -->
-    <Border Name="ToastBorder" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24" Padding="16,10" CornerRadius="18"
-            Background="#E0303030" IsVisible="{Binding Toast, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <TextBlock Text="{Binding Toast}" Foreground="White" TextWrapping="Wrap" MaxWidth="600" />
-    </Border>
+    <!-- Toast (5 s), at the bottom centre of the window. A popup, its own window: Chromium's view is a
+         native window drawn above everything else in this one, and cut an overlay in half. Opened
+         and closed in code (UpdateToast), so it never shows while the window is hidden. -->
+    <Popup Name="ToastPopup" PlacementTarget="{Binding #RootPanel}" Placement="AnchorAndGravity"
+           PlacementAnchor="Bottom" PlacementGravity="Top" VerticalOffset="-24" IsLightDismissEnabled="False">
+      <!-- The toasts, oldest at the top: a new one appears at the bottom and pushes the others up
+           (the popup grows upwards from its anchor). The accent colour, white text, a light edge and
+           a shadow: it stands out on the light and the dark theme. -->
+      <ItemsControl Name="ToastStack" ItemsSource="{Binding Toasts}" Margin="12">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="8" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ToastViewModel">
+            <Border Padding="22,14" CornerRadius="12" HorizontalAlignment="Center"
+                    Background="{DynamicResource SystemControlHighlightAccentBrush}"
+                    BorderBrush="#40FFFFFF" BorderThickness="1" BoxShadow="0 4 18 0 #80000000">
+              <TextBlock Text="{Binding Message}" Foreground="White" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="720" />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Popup>
   </Panel>
 </Window>

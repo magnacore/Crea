@@ -77,6 +77,30 @@
     <value>Translated by</value>
     <comment>About window heading above the translators' names.</comment>
   </data>
+  <data name="ShortcutLetterY" xml:space="preserve">
+    <value>Save the selected item's link (Save Link)</value>
+    <comment>Shortcuts window: the y key.</comment>
+  </data>
+  <data name="SaveLinkButton" xml:space="preserve">
+    <value>Save Link</value>
+    <comment>Header bar button: appends the selected item's link to the chosen file.</comment>
+  </data>
+  <data name="SaveLinkTip" xml:space="preserve">
+    <value>Save the link of the selected item to the file chosen in Preferences → Folders (Y)</value>
+    <comment>Tooltip of the Save Link button.</comment>
+  </data>
+  <data name="SaveLinkSection" xml:space="preserve">
+    <value>Save Link</value>
+    <comment>Preferences → Folders section heading.</comment>
+  </data>
+  <data name="SaveLinkFileLabel" xml:space="preserve">
+    <value>_File for saved links:</value>
+    <comment>Label of the Save Link file path.</comment>
+  </data>
+  <data name="SaveLinkChoose" xml:space="preserve">
+    <value>Choose...</value>
+    <comment>Button picking the Save Link file.</comment>
+  </data>
   <data name="PreviousItem" xml:space="preserve">
     <value>Previous Item</value>
     <comment>Header bar tooltip.</comment>
