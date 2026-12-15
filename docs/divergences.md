@@ -191,3 +191,4 @@ Crea matches liferea 2.0.4 in behaviour and shortcuts. Every place it deliberate
 | Plural forms | gettext's per-language rule (three forms in Russian, six in Arabic) | Singular for 1, the language's last plural form otherwise (one string: the suggested update interval) | .NET has no plural rules; the values liferea shows (15, 30, 60 minutes) take that form |
 | `LANGUAGE` | gettext's list, ignored under the C locale | The same on Linux; Windows and macOS use the system language | Same behaviour |
 | Translators | `translator-credits` in About | The same, from each catalogue | Same behaviour |
+| Help pages | liferea's help in English, German, Italian and Russian, opened from the data folder by file name | The same pages, embedded and served at `crea://app/help/`, naming Crea and linking to Crea's project; the screenshots still show liferea; the links to a missing "enclosures" page and two missing screenshots are removed | Port; liferea's broken links are its bug |

@@ -109,7 +109,7 @@ Resumable work list. One system per phase, each on a GitFlow `feature/<system>` 
 - Owed by phase 11 (node sources): "Sort Feeds" and "Convert To Local Subscriptions..." in the feed list menu.
 - Owed by phase 12 (platform): single instance (two instances on one profile share the database).
 - Done in phase 13: Chromium downloads go to the download plugin (`CefWebContentView.DownloadPolicy`); "Bookmark at <site>" in the item menu.
-- Owed by phase 14 (help): `crea://app/help/topics.html` (F1 opens it in a tab).
+- Done in phase 14: `crea://app/help/topics.html` serves liferea's help (F1 opens it in a tab).
 
 ## Phase 10 — Dialogs (`Crea.Presentation.Dialogs`, `Crea.App/Dialogs`)
 - [x] Dialog view models, unit-tested; one `DialogWindow` drawing them from templates; headless UI tests (`tests/Crea.App.Tests`) for every dialog window
