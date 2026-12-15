@@ -71,3 +71,20 @@ public sealed class WebZoomTests
     public void TheLevelIsAPowerOf1Point2(double zoom, double level) =>
         Assert.Equal(level, CefWebContentView.ChromiumZoomLevel(zoom), 6);
 }
+
+/// <summary>The browsers' settings.</summary>
+public sealed class WebSettingsTests
+{
+    [Theory]
+    [InlineData(true, CefState.Enabled)]
+    [InlineData(false, CefState.Disabled)]
+    public void ScriptsAsAskedAndNoZoomBubble(bool allowJavaScript, CefState scripts)
+    {
+        CefBrowserSettings settings = new();
+
+        CefWebContentView.Configure(settings, allowJavaScript);
+
+        Assert.Equal(scripts, settings.JavaScript);
+        Assert.Equal(CefState.Disabled, settings.ChromeZoomBubble); // it popped up at every click (zoom is set on each load)
+    }
+}
