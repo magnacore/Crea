@@ -1,4 +1,5 @@
 using Crea.Sdk;
+using Crea.Plugins.Notifications.Resources;
 
 namespace Crea.Plugins.Notifications;
 
@@ -10,8 +11,8 @@ namespace Crea.Plugins.Notifications;
 /// </summary>
 public sealed class NotificationsPlugin : IPlugin
 {
-    /// <summary>The notification's title (liferea's).</summary>
-    public const string Title = "Feed Updates";
+    /// <summary>The notification's title (liferea's "Feed Updates", translated).</summary>
+    public static string Title => NotificationsText.Get("FeedUpdates");
 
     private readonly List<string> _titles = [];
     private IPluginContext? _context;

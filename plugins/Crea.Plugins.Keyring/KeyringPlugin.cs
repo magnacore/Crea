@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Crea.Sdk;
+using Crea.Plugins.Keyring.Resources;
 
 namespace Crea.Plugins.Keyring;
 
@@ -75,6 +76,6 @@ public sealed class KeyringPlugin : IAuthPlugin
         }
 
         string secret = JsonSerializer.Serialize(new StoredLogin(credentials.Username, credentials.Password), StoredLoginJson.Default.StoredLogin);
-        await _secrets.StoreAsync(KeyOf(authId), "Crea subscription " + authId, secret, cancellationToken).ConfigureAwait(false);
+        await _secrets.StoreAsync(KeyOf(authId), KeyringText.Format("SecretLabel", authId), secret, cancellationToken).ConfigureAwait(false);
     }
 }

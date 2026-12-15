@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-visible strings of the DownloadManager plugin. Translations go in DownloadManagerStrings.<culture>.resx (tools/import-translations.py). -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Downloads" xml:space="preserve">
+    <value>Downloads</value>
+    <comment>Tools menu entry.</comment>
+  </data>
+  <data name="WindowTitle" xml:space="preserve">
+    <value>Crea Download Manager</value>
+    <comment>Window title.</comment>
+  </data>
+  <data name="DownloadLocation" xml:space="preserve">
+    <value>Download Location</value>
+    <comment>Button and folder picker title.</comment>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Clear</value>
+    <comment>Button removing finished downloads.</comment>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>Pending</value>
+    <comment>A download waiting for a free slot.</comment>
+  </data>
+  <data name="Failed" xml:space="preserve">
+    <value>Failed</value>
+    <comment>A failed download.</comment>
+  </data>
+  <data name="FailedBecause" xml:space="preserve">
+    <value>Failed: {0}</value>
+    <comment>A failed download; {0} is the reason.</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open</value>
+    <comment>Button opening a downloaded file.</comment>
+  </data>
+  <data name="NoFile" xml:space="preserve">
+    <value>The address names no file.</value>
+    <comment>Why a download failed.</comment>
+  </data>
+</root>

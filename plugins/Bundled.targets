@@ -17,8 +17,9 @@
 
   <Target Name="CopyBundledPlugins" AfterTargets="Build">
     <ItemGroup>
-      <_CreaPluginFile Include="%(BundledPlugin.RootDir)%(BundledPlugin.Directory)bin/$(Configuration)/$(TargetFramework)/*" PluginId="%(BundledPlugin.PluginId)" />
+      <!-- Recursive: each language's translations sit in a subfolder (de/, fr/, ...). -->
+      <_CreaPluginFile Include="%(BundledPlugin.RootDir)%(BundledPlugin.Directory)bin/$(Configuration)/$(TargetFramework)/**/*" PluginId="%(BundledPlugin.PluginId)" />
     </ItemGroup>
-    <Copy SourceFiles="@(_CreaPluginFile)" DestinationFolder="$(OutDir)plugins/%(_CreaPluginFile.PluginId)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(_CreaPluginFile)" DestinationFiles="@(_CreaPluginFile->'$(OutDir)plugins/%(PluginId)/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 </Project>

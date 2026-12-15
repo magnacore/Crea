@@ -69,6 +69,14 @@
   <data name="About" xml:space="preserve">
     <value>_About</value>
   </data>
+  <data name="TranslatorCredits" xml:space="preserve">
+    <value>translator-credits</value>
+    <comment>TRANSLATORS: Replace this string with your names, one name per line (shown in About).</comment>
+  </data>
+  <data name="TranslatedBy" xml:space="preserve">
+    <value>Translated by</value>
+    <comment>About window heading above the translators' names.</comment>
+  </data>
   <data name="PreviousItem" xml:space="preserve">
     <value>Previous Item</value>
     <comment>Header bar tooltip.</comment>

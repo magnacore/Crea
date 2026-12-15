@@ -1,4 +1,5 @@
 using System.Net;
+using Crea.Plugins.DownloadManager.Resources;
 
 namespace Crea.Plugins.DownloadManager;
 
@@ -164,7 +165,7 @@ public sealed class DownloadQueue : IDisposable
     {
         if (download.FileName is null)
         {
-            Report(download, DownloadState.Failed, null, "The address names no file.");
+            Report(download, DownloadState.Failed, null, DownloadManagerText.Get("NoFile"));
             return;
         }
 

@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Crea.Plugins.DownloadManager.Resources;
 
 namespace Crea.Plugins.DownloadManager;
 
@@ -21,20 +22,20 @@ internal sealed class DownloadsWindow : Window
         _queue = queue;
         _open = open;
         _setFolder = setFolder;
-        Title = "Crea Download Manager";
+        Title = DownloadManagerText.Get("WindowTitle");
         Width = 640;
         Height = 400;
-        Button location = new() { Content = "Download Location" };
+        Button location = new() { Content = DownloadManagerText.Get("DownloadLocation") };
         location.Click += async (_, _) =>
         {
             IStorageFolder? start = await StorageProvider.TryGetFolderFromPathAsync(folder()).ConfigureAwait(true);
-            IReadOnlyList<IStorageFolder> chosen = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Download Location", SuggestedStartLocation = start, AllowMultiple = false }).ConfigureAwait(true);
+            IReadOnlyList<IStorageFolder> chosen = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = DownloadManagerText.Get("DownloadLocation"), SuggestedStartLocation = start, AllowMultiple = false }).ConfigureAwait(true);
             if (chosen.Count > 0 && chosen[0].TryGetLocalPath() is string path)
             {
                 _setFolder(path);
             }
         };
-        Button clear = new() { Content = "Clear" };
+        Button clear = new() { Content = DownloadManagerText.Get("Clear") };
         clear.Click += (_, _) =>
         {
             _queue.Clear();
@@ -71,16 +72,16 @@ internal sealed class DownloadsWindow : Window
             switch (download.State)
             {
                 case DownloadState.Pending:
-                    text.Children.Add(new TextBlock { Text = "Pending" });
+                    text.Children.Add(new TextBlock { Text = DownloadManagerText.Get("Pending") });
                     break;
                 case DownloadState.Running:
                     text.Children.Add(new ProgressBar { Minimum = 0, Maximum = 1, Value = download.Fraction ?? 0, IsIndeterminate = download.Fraction is null, ShowProgressText = download.Fraction is not null });
                     break;
                 case DownloadState.Failed:
-                    text.Children.Add(new TextBlock { Text = "Failed" + (download.Error is null ? string.Empty : ": " + download.Error), Foreground = Brushes.IndianRed });
+                    text.Children.Add(new TextBlock { Text = download.Error is null ? DownloadManagerText.Get("Failed") : DownloadManagerText.Format("FailedBecause", download.Error), Foreground = Brushes.IndianRed });
                     break;
                 case DownloadState.Finished when download.FileName is string file:
-                    Button open = new() { Content = "Open", Margin = new Avalonia.Thickness(6, 0, 0, 0) };
+                    Button open = new() { Content = DownloadManagerText.Get("Open"), Margin = new Avalonia.Thickness(6, 0, 0, 0) };
                     open.Click += (_, _) => _open(file);
                     DockPanel.SetDock(open, Dock.Right);
                     row.Children.Add(open);

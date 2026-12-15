@@ -20,6 +20,7 @@ Plugins built in this repository, each a project producing a plugin folder (`plu
 - Copy `plugin.json` to the output; the output folder is the plugin folder.
 - Use only the `Crea.Sdk` contracts, never `Crea.Services` or other host projects.
 - Plugins with controls reference Avalonia with `PrivateAssets="all" ExcludeAssets="runtime"`: the host's Avalonia is shared, plugin folders never contain it (`build.sh publish` refuses it).
+- Visible text goes in the plugin's `Resources/<Name>Strings.resx` with a `<Name>Text` helper (liferea's wording where liferea had the string); `./build.sh translations` generates the languages, and `Bundled.targets` copies each plugin's language folders.
 - `plugin.json` attributions follow liferea's `.plugin` files; every bundled plugin grants `InternalsVisibleTo` `Crea.Plugins.Tests` for test hooks only.
 - A new bundled plugin needs an entry in `Bundled.targets` and in `Crea.slnx`; `build.sh publish` picks up every `Crea.Plugins.*` folder except the sample.
 

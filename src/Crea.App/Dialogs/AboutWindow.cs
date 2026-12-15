@@ -12,6 +12,17 @@ public sealed class AboutWindow : Window
     /// <summary>Where Crea lives.</summary>
     public const string Website = "https://github.com/magnacore/Crea";
 
+    /// <summary>
+    /// The translators of the language Crea speaks (liferea's translator-credits): a translation
+    /// replaces the placeholder with names, one per line; null when there are none.
+    /// </summary>
+    /// <returns>The names, or null.</returns>
+    public static string? TranslatorCredits()
+    {
+        string credits = AppText.Get("TranslatorCredits");
+        return credits == "translator-credits" || credits.Trim().Length == 0 ? null : credits.Trim();
+    }
+
     /// <summary>Creates the window.</summary>
     /// <param name="openWebsite">Opens the website in the external browser.</param>
     public AboutWindow(Action<string> openWebsite)
@@ -38,6 +49,13 @@ public sealed class AboutWindow : Window
                 new TextBlock { Text = Program.ProductVersion, Opacity = 0.75, HorizontalAlignment = HorizontalAlignment.Center },
                 new TextBlock { Text = AppText.Get("AboutComments"), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center },
                 new TextBlock { Text = AppText.Get("AboutLicense"), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Opacity = 0.75 },
+                new TextBlock
+                {
+                    Text = TranslatorCredits() is string names ? AppText.Get("TranslatedBy") + "\n" + names : string.Empty,
+                    IsVisible = TranslatorCredits() is not null,
+                    TextAlignment = TextAlignment.Center,
+                    Opacity = 0.75,
+                },
                 website,
                 close,
             },

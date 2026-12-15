@@ -6,6 +6,9 @@
 #   ./build.sh Release          Release build
 #   ./build.sh test             Debug build, then every test project
 #   ./build.sh publish          Self-contained ReadyToRun build of `crea` in publish/<rid>/
+#   ./build.sh translations [<liferea-po-dir>] [--check]
+#                               Import liferea's translations into the <Name>.<culture>.resx
+#                               files (tools/import-translations.py); --check only reports.
 #   ./build.sh release [--dry-run]
 #                               Package and publish a release. Refuses until the packaging
 #                               phase exists (TODO.md), rather than doing half a release.
@@ -14,6 +17,7 @@
 #
 # Environment:
 #   CREA_DOTNET_ROOT   the .NET SDK directory, when `dotnet` on the PATH is not the one to use
+#   CREA_LIFEREA_PO    liferea's po/ folder for `translations` (default: ../liferea/po)
 #   CREA_RID           the runtime identifier to publish for; defaults to this machine's
 #                      (linux-x64, win-x64, osx-arm64, ...), because Crea is multi-platform
 set -euo pipefail
@@ -144,6 +148,16 @@ cmd_publish() {
     echo "Published Crea $version for $rid to $out"
 }
 
+cmd_translations() {
+    local po="${CREA_LIFEREA_PO:-$ROOT/../liferea/po}"
+    if [[ $# -gt 0 && "$1" != --* ]]; then
+        po="$1"
+        shift
+    fi
+    [[ -d "$po" ]] || die "no liferea po folder at $po; pass it or set CREA_LIFEREA_PO"
+    python3 -I tools/import-translations.py "$po" "$@"
+}
+
 cmd_release() {
     die "release is not available yet: packaging (AppImage, man page, release checks) arrives in the packaging phase. See TODO.md."
 }
@@ -156,6 +170,7 @@ case "$target" in
     Debug | Release) exec "$DOTNET" build "$SOLUTION" --configuration "$target" "$@" ;;
     test) cmd_test "$@" ;;
     publish) cmd_publish "$@" ;;
+    translations) cmd_translations "$@" ;;
     release) cmd_release "$@" ;;
     *) exec "$DOTNET" build "$SOLUTION" "$target" "$@" ;;
 esac
