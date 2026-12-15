@@ -680,17 +680,48 @@ public sealed class MainViewModelTests : IAsyncDisposable
             _ui.Preferences!.SaveLinkFile = "  " + file + "  ";
             Assert.Equal(file, _shell.Runtime.Settings.SaveLinkFile); // kept, trimmed
 
-            _shell.AddItem(_shell.A, "v1", link: "https://www.youtube.com/watch?v=abc");
+            _shell.AddItem(_shell.A, "v1", title: "How the bus works", link: "https://www.youtube.com/watch?v=abc");
             _shell.Runtime.FeedList.Selected = _shell.A;
             _vm.Items.Selected = _vm.Items.Rows[0];
 
             Assert.True(_vm.SaveLinkToFile().Saved);
             Assert.Equal("https://www.youtube.com/watch?v=abc\n", File.ReadAllText(file));
-            Assert.Equal("Link saved to youtube.txt.", _vm.Toast);
+            Assert.Equal("“How the bus works” saved to youtube.txt.", _vm.Toast); // which item went in, and where
 
             _vm.Tabs.Open("https://www.youtube.com/@channel"); // a page in front: its address
             _vm.SaveLinkButtonCommand.Execute(null);
             Assert.Equal("https://www.youtube.com/watch?v=abc\nhttps://www.youtube.com/@channel\n", File.ReadAllText(file));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("Short title", "Short title")]
+    [InlineData("A very long video title that goes on and on about many things until it is far too long for a toast message", "A very long video title that goes on and on about many things until it is far…")]
+    [InlineData("Averyveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryverylongword", "Averyveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryveryve…")] // no space to cut at: 79 characters and …
+    public void ToastTitlesAreShortenedAtAWord(string title, string expected)
+    {
+        Assert.Equal(expected, MainViewModel.Shorten(title));
+        Assert.True(MainViewModel.Shorten(title).Length <= 80);
+    }
+
+    [Fact]
+    public void AnItemWithoutATitleIsNamedByItsLink()
+    {
+        string folder = Directory.CreateTempSubdirectory("crea-savelink-").FullName;
+        try
+        {
+            _shell.Runtime.Settings.SaveLinkFile = Path.Combine(folder, "links.txt");
+            _shell.AddItem(_shell.A, "v2", title: " ", link: "https://www.youtube.com/watch?v=xyz");
+            _shell.Runtime.FeedList.Selected = _shell.A;
+            _vm.Items.Selected = _vm.Items.Rows[0];
+
+            _vm.SaveLinkToFile();
+
+            Assert.Equal("“https://www.youtube.com/watch?v=xyz” saved to links.txt.", _vm.Toast);
         }
         finally
         {

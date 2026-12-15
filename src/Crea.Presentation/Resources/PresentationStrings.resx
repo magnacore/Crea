@@ -432,8 +432,8 @@
     <comment>Command line help (liferea string).</comment>
   </data>
   <data name="LinkSaved" xml:space="preserve">
-    <value>Link saved to {0}.</value>
-    <comment>Save Link: done; {0} is the file name.</comment>
+    <value>“{0}” saved to {1}.</value>
+    <comment>Save Link: done; {0} is the title of what was saved (the item's headline or the page title), {1} the file name.</comment>
   </data>
   <data name="LinkFileNotChosen" xml:space="preserve">
     <value>Choose a file for saved links in Preferences → Folders.</value>

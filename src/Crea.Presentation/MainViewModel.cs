@@ -858,10 +858,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         string? link = Tabs.Current.IsHeadlines
             ? Items.Selected?.Item.MakeLink(_runtime.FeedList.Find(Items.Selected.Item.NodeId)?.BaseUrl)
             : Tabs.Current.Url;
+        string? title = Tabs.Current.IsHeadlines ? Items.Selected?.Item.Title : Tabs.Current.Title;
         LinkFileResult result = LinkFile.Append(_runtime.Settings.SaveLinkFile, link, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
         ShowToast(result.Problem switch
         {
-            LinkFileProblem.None => PresentationText.Get("LinkSaved", Path.GetFileName(result.Path!)),
+            LinkFileProblem.None => PresentationText.Get("LinkSaved", Shorten(string.IsNullOrWhiteSpace(title) ? link! : title.Trim()), Path.GetFileName(result.Path!)),
             LinkFileProblem.NoFile => PresentationText.Get("LinkFileNotChosen"),
             LinkFileProblem.NotAbsolute => PresentationText.Get("LinkFileNotAbsolute", result.Path!),
             LinkFileProblem.NoFolder => PresentationText.Get("LinkFileNoFolder", Path.GetDirectoryName(result.Path!) ?? result.Path!),
@@ -869,6 +870,21 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             _ => PresentationText.Get("LinkNotSaved", result.Path!, result.Error ?? string.Empty),
         });
         return result;
+    }
+
+    /// <summary>A title short enough for a toast: at most 80 characters, cut at a word with "…".</summary>
+    /// <param name="text">The title.</param>
+    /// <returns>The shortened title.</returns>
+    internal static string Shorten(string text)
+    {
+        const int Limit = 80;
+        if (text.Length <= Limit)
+        {
+            return text;
+        }
+
+        int cut = text.LastIndexOf(' ', Limit - 1);
+        return text[..(cut > Limit / 2 ? cut : Limit - 1)].TrimEnd() + "…";
     }
 
     /// <summary>The Save Link button.</summary>
