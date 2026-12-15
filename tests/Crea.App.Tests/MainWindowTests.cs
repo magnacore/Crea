@@ -244,7 +244,13 @@ public sealed class MainWindowTests(HeadlessSession headless)
             Assert.Equal("Link saved to youtube.txt.", text.Text);
             // Easy to read: large white text on the accent colour, not grey on the dark background.
             Assert.Equal(16, text.FontSize);
-            Assert.Equal(Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(window.FindResource("SystemControlHighlightAccentBrush")).Color, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(Assert.IsType<Border>(toast.Child).Background).Color);
+            Border card = text.GetVisualAncestors().OfType<Border>().First(static border => border.Background is not null);
+            Assert.Equal(Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(window.FindResource("SystemControlHighlightAccentBrush")).Color, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(card.Background).Color);
+
+            vm.ShowToast("“Second” saved to youtube.txt."); // a quick second toast shows below the first
+            Dispatcher.UIThread.RunJobs();
+            TextBlock[] texts = [.. toast.Child!.GetVisualDescendants().OfType<TextBlock>().OrderBy(block => block.TranslatePoint(default, toast.Child!)!.Value.Y)];
+            Assert.Equal(["Link saved to youtube.txt.", "“Second” saved to youtube.txt."], texts.Select(static block => block.Text));
 
             window.Hide(); // to the tray, say: the popup must not stay on screen alone
             Dispatcher.UIThread.RunJobs();

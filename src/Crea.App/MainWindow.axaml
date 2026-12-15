@@ -175,12 +175,25 @@
          and closed in code (UpdateToast), so it never shows while the window is hidden. -->
     <Popup Name="ToastPopup" PlacementTarget="{Binding #RootPanel}" Placement="AnchorAndGravity"
            PlacementAnchor="Bottom" PlacementGravity="Top" VerticalOffset="-24" IsLightDismissEnabled="False">
-      <!-- The accent colour, white text, a light edge and a shadow: it stands out on the light and the dark theme. -->
-      <Border Name="ToastBorder" Padding="22,14" CornerRadius="12" Margin="12"
-              Background="{DynamicResource SystemControlHighlightAccentBrush}"
-              BorderBrush="#40FFFFFF" BorderThickness="1" BoxShadow="0 4 18 0 #80000000">
-        <TextBlock Text="{Binding Toast}" Foreground="White" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="720" />
-      </Border>
+      <!-- The toasts, oldest at the top: a new one appears at the bottom and pushes the others up
+           (the popup grows upwards from its anchor). The accent colour, white text, a light edge and
+           a shadow: it stands out on the light and the dark theme. -->
+      <ItemsControl Name="ToastStack" ItemsSource="{Binding Toasts}" Margin="12">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="8" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ToastViewModel">
+            <Border Padding="22,14" CornerRadius="12" HorizontalAlignment="Center"
+                    Background="{DynamicResource SystemControlHighlightAccentBrush}"
+                    BorderBrush="#40FFFFFF" BorderThickness="1" BoxShadow="0 4 18 0 #80000000">
+              <TextBlock Text="{Binding Message}" Foreground="White" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="720" />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
     </Popup>
   </Panel>
 </Window>

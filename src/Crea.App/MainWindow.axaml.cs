@@ -71,6 +71,7 @@ public sealed partial class MainWindow : Window
         FeedTree.AddHandler(DragDrop.DragLeaveEvent, (_, _) => DropMarker.IsVisible = false);
 
         vm.PropertyChanged += OnViewModelChanged;
+        vm.Toasts.CollectionChanged += (_, _) => UpdateToast();
         vm.PageRefreshed += (_, page) => _itemView.ShowPage(vm.Server.Publish(page), keepScroll: true);
         vm.JavaScriptChanged += (_, _) => RecreateWebViews();
         vm.Tabs.PropertyChanged += (_, e) =>
@@ -366,7 +367,7 @@ public sealed partial class MainWindow : Window
         // Property changes arrive while the window is still being built, before the popup and the model exist.
         if (ToastPopup is Avalonia.Controls.Primitives.Popup popup && _vm is MainViewModel vm)
         {
-            popup.IsOpen = vm.Toast is not null && IsVisible && WindowState != WindowState.Minimized;
+            popup.IsOpen = vm.Toasts.Count > 0 && IsVisible && WindowState != WindowState.Minimized;
         }
     }
 

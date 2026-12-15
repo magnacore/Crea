@@ -56,6 +56,7 @@ public sealed class ShortcutsWindow : Window
         Add("B", AppText.Get("ShortcutLetterB"));
         Add("U", AppText.Get("ShortcutLetterU"));
         Add("D", AppText.Get("ShortcutLetterD"));
+        Add("Y", AppText.Get("ShortcutLetterY"));
         Add("Delete", AppText.Get("ShortcutDelete"));
 
         Content = new ScrollViewer { Content = grid, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
