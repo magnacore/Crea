@@ -52,7 +52,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Tabs = new BrowserTabsViewModel();
         Server = new WebContentServer(runtime.Assets, runtime.Queue, () => runtime.PageOptions);
         _viewMode = ViewModes.FromSetting(runtime.Settings.DefaultViewMode);
-        Tabs.Headlines.Zoom = runtime.Settings.LastZoomLevel > 0 ? runtime.Settings.LastZoomLevel / 100.0 : 1.0;
+        Tabs.Headlines.Zoom = StartZoom(runtime.Settings);
 
         runtime.Queue.ProgressChanged += (_, _) => _ = runtime.Dispatcher.InvokeAsync(RefreshStatus);
         runtime.Updater.Notification += (_, message) => ShowToast(message);
@@ -1148,6 +1148,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     partial void OnEffectiveViewModeChanged(ViewMode value) => Items.IsWide = value == ViewMode.Wide;
+
+    /// <summary>The zoom pages start at: the last one (liferea's last-zoomlevel), unless the user turned remembering off.</summary>
+    private static double StartZoom(Crea.Storage.Settings.CreaSettings settings) =>
+        settings.RememberZoomLevel && settings.LastZoomLevel > 0 ? Math.Clamp(settings.LastZoomLevel / 100.0, 0.25, 5.0) : 1.0;
 
     private void NavigationChanged()
     {

@@ -45,10 +45,20 @@ public sealed class CefWebContentView : IWebContentView
         _browser.TitleChanged += (_, title) => Dispatcher.UIThread.Post(() => TitleChanged?.Invoke(this, title));
         _browser.AddressChanged += (_, address) => Dispatcher.UIThread.Post(() => AddressChanged?.Invoke(this, address));
         _browser.LoadingStateChange += (_, state) => Dispatcher.UIThread.Post(() => LoadingChanged?.Invoke(this, (state.IsLoading, state.CanGoBack, state.CanGoForward)));
+        // Chromium keeps zoom per host: a page on another host (the first item after the start, any
+        // web page) would open at 100 %. Each main frame load gets the view's zoom again.
+        _browser.LoadStart += (_, state) =>
+        {
+            if (state.Frame.IsMain)
+            {
+                Dispatcher.UIThread.Post(ApplyZoom);
+            }
+        };
         _browser.LoadEnd += (_, state) =>
         {
             if (state.Frame.IsMain)
             {
+                Dispatcher.UIThread.Post(ApplyZoom);
                 Dispatcher.UIThread.Post(RestoreScroll);
             }
         };
@@ -246,12 +256,20 @@ public sealed class CefWebContentView : IWebContentView
         }
     }
 
+    /// <summary>Chromium's zoom level for a zoom factor: the factor is 1.2 to the power of the level.</summary>
+    /// <param name="zoom">The factor (1 is 100 %).</param>
+    /// <returns>The level (0 is 100 %).</returns>
+    internal static double ChromiumZoomLevel(double zoom) => Math.Log(zoom) / Math.Log(1.2);
+
     private void ApplyZoom()
     {
         if (_browser.IsBrowserInitialized)
         {
-            // Chromium's zoom level is a power of 1.2.
-            _browser.ZoomLevel = Math.Log(_zoom) / Math.Log(1.2);
+            double level = ChromiumZoomLevel(_zoom);
+            if (Math.Abs(_browser.ZoomLevel - level) > 1e-6)
+            {
+                _browser.ZoomLevel = level;
+            }
         }
     }
 

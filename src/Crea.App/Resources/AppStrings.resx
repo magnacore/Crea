@@ -621,6 +621,9 @@ Licensed under the GNU General Public License, version 2 or later.</value>
   <data name="OpenLinksInWindow" xml:space="preserve">
     <value>Open links in Crea's _window.</value>
   </data>
+  <data name="RememberZoom" xml:space="preserve">
+    <value>_Remember the zoom level.</value>
+  </data>
   <data name="NeverRunJs" xml:space="preserve">
     <value>_Never run external Javascript.</value>
   </data>

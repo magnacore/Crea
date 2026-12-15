@@ -70,6 +70,9 @@ public sealed class CreaSettings
     /// <summary>Saved content zoom in percent.</summary>
     [JsonPropertyName("last-zoomlevel")] public int LastZoomLevel { get; set; } = 100;
 
+    /// <summary>Whether a start shows pages at <see cref="LastZoomLevel"/> (as liferea always did) or at 100 % (Crea's own key, user request).</summary>
+    [JsonPropertyName("remember-zoomlevel")] public bool RememberZoomLevel { get; set; } = true;
+
     /// <summary>The node selected when Crea last closed.</summary>
     [JsonPropertyName("last-node-selected")] public string LastNodeSelected { get; set; } = string.Empty;
 
