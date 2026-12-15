@@ -13,6 +13,9 @@ internal sealed class RoutedFetcher : IUpdateFetcher
 
     public List<UpdateRequest> Requests { get; } = [];
 
+    /// <summary>When set, every answer waits for it (a test looks at the state before the download lands).</summary>
+    public TaskCompletionSource? Gate { get; set; }
+
     public List<string> Requested
     {
         get
@@ -27,16 +30,21 @@ internal sealed class RoutedFetcher : IUpdateFetcher
     public void Serve(string url, string body, string contentType = "application/rss+xml") =>
         Routes[url] = request => new UpdateResult { Source = request.Source, HttpStatus = 200, ContentType = contentType, Data = Encoding.UTF8.GetBytes(body) };
 
-    public Task<UpdateResult> FetchAsync(UpdateRequest request, CancellationToken cancellationToken)
+    public async Task<UpdateResult> FetchAsync(UpdateRequest request, CancellationToken cancellationToken)
     {
         lock (Requests)
         {
             Requests.Add(request);
         }
 
-        return Task.FromResult(Routes.TryGetValue(request.Source, out Func<UpdateRequest, UpdateResult>? route)
+        if (Gate is TaskCompletionSource gate)
+        {
+            await gate.Task.WaitAsync(TimeSpan.FromSeconds(30), cancellationToken).ConfigureAwait(false);
+        }
+
+        return Routes.TryGetValue(request.Source, out Func<UpdateRequest, UpdateResult>? route)
             ? route(request)
-            : new UpdateResult { Source = request.Source, HttpStatus = 404, Data = [] });
+            : new UpdateResult { Source = request.Source, HttpStatus = 404, Data = [] };
     }
 }
 
@@ -157,9 +165,21 @@ public sealed class FeedUpdatesTests : IAsyncDisposable
         Node folder = _h.AddFolder("Folder");
         _h.FeedList.Selected = folder;
 
-        Node feed = Assert.IsType<Node>(_updates.AddSubscription(new Subscription("https://new.example/feed")));
-        Assert.Equal("New Subscription", feed.Title);
-        Assert.Equal(folder, feed.Parent);
+        // The download waits until the placeholder title was seen: under load it could land first.
+        TaskCompletionSource gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _fetcher.Gate = gate;
+        Node feed;
+        try
+        {
+            feed = Assert.IsType<Node>(_updates.AddSubscription(new Subscription("https://new.example/feed")));
+            Assert.Equal("New Subscription", feed.Title);
+            Assert.Equal(folder, feed.Parent);
+        }
+        finally
+        {
+            gate.TrySetResult();
+        }
+
         await _updates.WhenIdleAsync();
 
         Assert.Equal("The Feed", feed.Title);
