@@ -1,11 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The Crea desktop application: Avalonia UI shell and the `crea` executable. -->
   <PropertyGroup>
-    <!-- CefGlue copies Chromium's native files only for OutputType 'Exe' with a RuntimeIdentifier,
-         so the app is 'Exe' everywhere except Windows (where 'WinExe' hides the console). -->
-    <OutputType>Exe</OutputType>
-    <OutputType Condition="$([MSBuild]::IsOSPlatform('Windows'))">WinExe</OutputType>
     <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</RuntimeIdentifier>
+    <!-- CefGlue copies Chromium's native files only with a RuntimeIdentifier. A Windows build is
+         'WinExe' (no console window), decided by the runtime it is for, not the machine building it:
+         build.sh publishes the Windows zip from Linux too. -->
+    <OutputType>Exe</OutputType>
+    <OutputType Condition="$(RuntimeIdentifier.StartsWith('win'))">WinExe</OutputType>
     <SelfContained Condition="'$(SelfContained)' == ''">false</SelfContained>
     <AssemblyName>crea</AssemblyName>
     <RootNamespace>Crea.App</RootNamespace>

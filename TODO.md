@@ -158,7 +158,8 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - [x] Verified: `./build.sh appimage` end to end; `./build.sh release --dry-run` passes in a tagged scratch clone, and refuses a packaged manual that is not `--clean --man` (control). Tagging and publishing the real release are the user's call.
 
 ## Phase 15 — Later
-- [ ] Windows zip and macOS .app packaging; CI on Linux, Windows and macOS
-- [ ] Add every published runtime to `<RuntimeIdentifiers>` in `Directory.Build.props` (now `linux-x64` only), or each publish for another runtime rewrites the lock files
+- [x] Windows zip: `CREA_RID=win-x64 ./build.sh zip`, cross-published from Linux (`WinExe` by target runtime); `win-x64` in `<RuntimeIdentifiers>`, lock files carry it
+- [ ] macOS .app packaging (add the osx runtimes to `<RuntimeIdentifiers>` with it)
+- [ ] CI on Linux, Windows and macOS
 - [ ] macOS: CEF runtime packages copy only for a `net10.0-macos` target framework (see cefglue-avalonia skill)
 - [ ] Windows and macOS desktop notifications (toasts, UserNotifications) and keyrings (Credential Manager, Keychain) behind `IDesktopNotifier` and `ISecretStorage`

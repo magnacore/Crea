@@ -15,7 +15,7 @@ The desktop application: the Avalonia window that draws `Crea.Presentation`, Cre
 ## Local Contracts
 - **Chromium subprocesses:** Chromium re-runs `crea` with `--type=...` for renderer/GPU/utility processes. `Main` must hand those runs to `CefSubProcess.Run` before any other work, and only those: calling it from the main process aborts (SIGTRAP, "Invalid file descriptor to ICU data").
 - **Chromium files:** `icudtl.dat`, `*.pak`, `v8_context_snapshot.bin` and `locales/` must sit beside `libcef`. The cef.runtime packages put them in `Resources/`; the `FlattenCefResources` target copies them up on build and publish.
-- **Build shape:** CefGlue copies native files only when `OutputType` is `Exe` and a `RuntimeIdentifier` is set. The project therefore defaults the RID to the host's portable RID and uses `WinExe` only on Windows.
+- **Build shape:** CefGlue copies native files only when a `RuntimeIdentifier` is set. The project defaults the RID to the host's portable RID; a `win-*` RID makes it `WinExe` (no console window), whatever machine builds it.
 - **Avalonia 11.3 only** (see root `AGENT.md`).
 - **`-v` / `--version`** prints `Crea <Version>` and exits before any UI or Chromium work. `build.sh publish` depends on it to prove the published binary starts; keep it first after the subprocess check.
 - **Threads:** the model thread is Avalonia's UI thread (`AvaloniaModelDispatcher`, inline after the loop ends). CefGlue callbacks arrive on Chromium's threads; they decide from immutable state and post everything else with `Dispatcher.UIThread.Post`.
