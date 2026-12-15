@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- liferea's trayicon plugin: a notification area icon to show and hide Crea, and close to the tray. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Plugins.TrayIcon</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The SDK and Core come from Crea at run time: reference them without copying them. -->
+    <ProjectReference Include="../../src/Crea.Sdk/Crea.Sdk.csproj" Private="false" />
+    <ProjectReference Include="../../src/Crea.Core/Crea.Core.csproj" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Plugins.Tests" />
+  </ItemGroup>
+</Project>

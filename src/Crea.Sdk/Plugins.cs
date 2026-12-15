@@ -114,6 +114,18 @@ public interface IPluginContext
     /// <summary>A folder for the plugin's own files, created on first use.</summary>
     string DataDirectory { get; }
 
+    /// <summary>The user's downloads folder, as the desktop names it.</summary>
+    string DownloadsDirectory { get; }
+
+    /// <summary>Social bookmarking sites ("Bookmark at …").</summary>
+    IBookmarkSites BookmarkSites { get; }
+
+    /// <summary>Desktop notifications; null where the desktop offers none.</summary>
+    IDesktopNotifications? Notifications { get; }
+
+    /// <summary>The desktop keyring, private to the plugin; null where the desktop offers none.</summary>
+    ISecretStore? Secrets { get; }
+
     /// <summary>Runs work on Crea's model (UI) thread; use it from background work before touching nodes or items.</summary>
     /// <param name="action">The work.</param>
     /// <returns>Completes when it has run.</returns>
@@ -150,6 +162,12 @@ public interface IFeedListApi
     /// <summary>Raised when the selection changed.</summary>
     event EventHandler<Node?>? NodeSelected;
 
+    /// <summary>
+    /// Raised after a subscription's update brought new items or failed (liferea's node-updated as
+    /// the subscription processing raised it).
+    /// </summary>
+    event EventHandler<SubscriptionUpdate>? SubscriptionUpdated;
+
     /// <summary>Finds a node by id.</summary>
     /// <param name="id">The id.</param>
     /// <returns>The node, or null.</returns>
@@ -167,6 +185,93 @@ public interface IFeedListApi
     /// <summary>Marks everything below a node read.</summary>
     /// <param name="node">The node.</param>
     void MarkAllRead(Node node);
+}
+
+/// <summary>A subscription's update that brought new items or failed.</summary>
+/// <param name="Node">The subscription's node.</param>
+/// <param name="NewItems">How many items were new.</param>
+/// <param name="Failed">Whether the update failed.</param>
+public sealed record SubscriptionUpdate(Node Node, int NewItems, bool Failed);
+
+/// <summary>Social bookmarking sites (liferea's social.c as plugins used it).</summary>
+public interface IBookmarkSites
+{
+    /// <summary>The sites' names.</summary>
+    IReadOnlyList<string> Names { get; }
+
+    /// <summary>The chosen site's name.</summary>
+    string Selected { get; }
+
+    /// <summary>Adds a site, replacing one with the same name.</summary>
+    /// <param name="name">The name.</param>
+    /// <param name="url">The address with <c>{url}</c> (and optionally <c>{title}</c>).</param>
+    /// <returns>False when the address has no <c>{url}</c>.</returns>
+    bool Register(string name, string url);
+
+    /// <summary>Removes a site.</summary>
+    /// <param name="name">The name.</param>
+    void Unregister(string name);
+
+    /// <summary>Chooses a site (saved like the user's choice in Preferences).</summary>
+    /// <param name="name">The name.</param>
+    /// <returns>False for an unknown name.</returns>
+    bool Select(string name);
+}
+
+/// <summary>Desktop notifications (liferea's libnotify plugin).</summary>
+public interface IDesktopNotifications
+{
+    /// <summary>Raised on the model thread with the id of a notification that was closed.</summary>
+    event EventHandler<uint>? Closed;
+
+    /// <summary>Shows a notification, or updates one still shown.</summary>
+    /// <param name="title">The summary.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="replaces">The id of the notification to update, or 0.</param>
+    /// <returns>The notification's id, or 0 when it could not be shown.</returns>
+    Task<uint> ShowAsync(string title, string body, uint replaces);
+}
+
+/// <summary>Secrets in the desktop keyring, private to one plugin (liferea's libsecret plugin).</summary>
+public interface ISecretStore
+{
+    /// <summary>The secret stored under a key.</summary>
+    /// <param name="key">The plugin's key.</param>
+    /// <param name="cancellationToken">Cancels the lookup.</param>
+    /// <returns>The secret, or null.</returns>
+    Task<string?> LookupAsync(string key, CancellationToken cancellationToken);
+
+    /// <summary>Stores a secret under a key, replacing the old one.</summary>
+    /// <param name="key">The plugin's key.</param>
+    /// <param name="label">What the keyring shows.</param>
+    /// <param name="secret">The secret.</param>
+    /// <param name="cancellationToken">Cancels the store.</param>
+    /// <returns>Whether it was stored.</returns>
+    Task<bool> StoreAsync(string key, string label, string secret, CancellationToken cancellationToken);
+
+    /// <summary>Deletes the secret under a key.</summary>
+    /// <param name="key">The plugin's key.</param>
+    /// <param name="cancellationToken">Cancels the deletion.</param>
+    /// <returns>Completes when done.</returns>
+    Task DeleteAsync(string key, CancellationToken cancellationToken);
+}
+
+/// <summary>An icon in the desktop's notification area (liferea's tray icon plugin). Disposing it removes it.</summary>
+public interface ITrayIcon : IDisposable
+{
+    /// <summary>Raised on the model thread when the icon is clicked.</summary>
+    event EventHandler? Clicked;
+
+    /// <summary>Adds a menu entry.</summary>
+    /// <param name="label">The label.</param>
+    /// <param name="invoke">What it does (model thread).</param>
+    void AddItem(string label, Action invoke);
+
+    /// <summary>Adds a menu entry with a check mark.</summary>
+    /// <param name="label">The label.</param>
+    /// <param name="isChecked">Whether it starts checked.</param>
+    /// <param name="toggled">Called with the new state (model thread).</param>
+    void AddCheckItem(string label, bool isChecked, Action<bool> toggled);
 }
 
 /// <summary>The item list behind the item view, and item state. Events are raised on the model thread.</summary>
@@ -246,4 +351,21 @@ public interface IShell
 
     /// <summary>Quits Crea.</summary>
     void Quit();
+
+    /// <summary>Adds an icon to the desktop's notification area.</summary>
+    /// <param name="tooltip">The tooltip.</param>
+    /// <returns>The icon, or null where the desktop has no notification area.</returns>
+    ITrayIcon? CreateTrayIcon(string tooltip);
+
+    /// <summary>Opens an address in a new browser tab.</summary>
+    /// <param name="url">The address.</param>
+    /// <param name="title">The tab's title.</param>
+    void OpenTab(string url, string title);
+
+    /// <summary>Opens a file or address with the desktop's handler.</summary>
+    /// <param name="target">An absolute file path or a web address.</param>
+    void OpenExternally(string target);
+
+    /// <summary>The feed list's view (an Avalonia <c>Control</c>), for plugins that change how it looks.</summary>
+    object FeedListView { get; }
 }

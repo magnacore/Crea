@@ -65,6 +65,12 @@ first one found wins:
 </Project>
 ```
 
+A plugin with Avalonia controls (a settings view, a window) references Avalonia without copying it:
+
+```xml
+<PackageReference Include="Avalonia" PrivateAssets="all" ExcludeAssets="runtime" />
+```
+
 The build output folder is the plugin folder. Each plugin is loaded into its own collectible load
 context. Assemblies Crea already uses (`Crea.Sdk`, `Crea.Core`, Avalonia, the .NET libraries) are
 always taken from Crea, even when a plugin ships a copy. The plugin's other dependencies are loaded
@@ -92,8 +98,19 @@ Crea creates one instance of every public, non-abstract type in the assembly tha
 - `Actions.AddToolsMenuItem`: an entry in the Tools menu.
 - `Settings`: the plugin's own string settings, saved at once (`<config>/plugins/<id>.json`).
 - `DataDirectory`: a folder for the plugin's files.
-- `Shell`: the main window (`Closing` can be cancelled to keep Crea running, `Present`, `Hide`,
-  `Quit`); null until the window exists.
+- `FeedList.SubscriptionUpdated`: a subscription's update brought new items or failed (liferea's
+  `node-updated` signal, which the notification plugin listens to).
+- `Shell`: the main window, null until it exists. `Closing` can be cancelled to keep Crea running;
+  `Present`, `Hide`, `Quit`; `CreateTrayIcon` (null without a notification area) gives an icon with
+  menu items and check items; `OpenTab` opens an address in a browser tab, `OpenExternally` in the
+  desktop's application; `FeedListView` is the feed list's Avalonia control.
+- `BookmarkSites`: the sites of "Bookmark at" (Preferences → Headlines): `Register`, `Unregister`,
+  `Select`.
+- `Notifications`: desktop notifications (`ShowAsync` returns an id to replace later, `Closed`);
+  null where the desktop has none.
+- `Secrets`: the desktop keyring (`LookupAsync`, `StoreAsync`, `DeleteAsync` by key); each
+  plugin's keys are its own. Null where there is none.
+- `DownloadsDirectory`: the user's downloads folder.
 - `InvokeOnModelThreadAsync`: get back to Crea's model thread from background work.
 
 ## Rules
@@ -111,12 +128,31 @@ Crea creates one instance of every public, non-abstract type in the assembly tha
 ## Enabling
 
 Preferences → Plugins lists every plugin that is not hidden. The enabled ids are kept in the
-`active-plugins` setting in `settings.json`. The `download-manager` plugin is always loaded when it
-is present. liferea's `-p/--disable-plugins` option (Crea's command line arrives in a later phase)
-starts without any plugin.
+`active-plugins` setting in `settings.json` (`["gnome-keyring"]` by default, as in liferea). The
+`download-manager` plugin is always loaded when it is present. `-p/--disable-plugins` starts
+without any plugin.
+
+## Bundled plugins
+
+Crea ships liferea's plugins, ported to C# in `plugins/` and published to `plugins/<id>/` beside
+the executable:
+
+| Id | Name | What it does |
+|---|---|---|
+| `add-bookmark-site` | Add Bookmark Site | one bookmarking site of the user's choice in "Bookmark at" |
+| `download-manager` | Download Manager | enclosures and "Save Link As", three at a time; Tools → Downloads (always loaded, hidden) |
+| `getfocus` | Get focus! | dims the feed list while the pointer is elsewhere |
+| `gnome-keyring` | Libsecret Support | subscription credentials in the desktop keyring (on by default) |
+| `libnotify` | Popup Notifications | one "Feed Updates" notification listing the updated feeds |
+| `open-website` | Open Website | Tools → Discover Feeds opens a feed finder in a tab |
+| `trayicon` | Tray Icon | notification area icon: Show / Hide, Minimize to tray on close, Quit |
+
+liferea's Python console has no C# counterpart (see `divergences.md`).
 
 ## Testing
 
 `tests/Crea.TestPlugin` and `tests/Crea.Services.Tests/PluginManagerTests.cs` show how to load a
 plugin through the real engine in a test: build it, copy its output folder into a search folder,
 and start a `PluginManager` over that folder.
+`tests/Crea.Plugins.Tests` tests the bundled plugins against a recorded `IPluginContext`, and
+`tests/Crea.App.Tests/BundledPluginLoadingTests.cs` loads them as shipped.

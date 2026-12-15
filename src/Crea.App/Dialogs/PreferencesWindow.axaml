@@ -54,6 +54,11 @@
           </StackPanel>
           <CheckBox Content="{app:Text DeferDelete}" IsChecked="{Binding DeferDeleteMode}" />
           <CheckBox Content="{app:Text ConfirmMarkAll}" IsChecked="{Binding ConfirmMarkAllRead}" />
+          <TextBlock Classes="section" Text="{app:Text WebIntegration}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Label Content="{app:Text PostBookmarksTo}" Target="BookmarkSite" VerticalAlignment="Center" />
+            <ComboBox Name="BookmarkSite" ItemsSource="{Binding BookmarkSiteNames}" SelectedIndex="{Binding BookmarkSite}" />
+          </StackPanel>
         </StackPanel>
       </TabItem>
       <TabItem Header="{app:Text PrefsBrowser}">

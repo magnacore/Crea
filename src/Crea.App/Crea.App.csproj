@@ -41,6 +41,11 @@
     <InternalsVisibleTo Include="Crea.App.Tests" />
   </ItemGroup>
 
+  <!-- The bundled plugins, built with the app and copied to plugins/<id>/ beside it, so a run from
+       the build output has them as a published one does (build.sh publish copies them there too).
+       Built, never referenced: they load like any plugin. -->
+  <Import Project="../../plugins/Bundled.targets" />
+
   <!-- Chromium on Linux and Windows reads icudtl.dat, the .pak files and locales/ from the
        directory that holds libcef, but the cef.runtime packages put them in Resources/.
        Copy them up beside libcef after build and after publish so every Chromium process finds them.

@@ -14,14 +14,20 @@ public sealed class WindowShell : IShell
 {
     private readonly Window _window;
     private readonly IUiServices _ui;
+    private readonly MainViewModel _main;
+    private readonly Control _feedList;
 
     /// <summary>Creates the adapter.</summary>
     /// <param name="window">The main window.</param>
-    /// <param name="ui">Quits Crea.</param>
-    public WindowShell(Window window, IUiServices ui)
+    /// <param name="ui">Quits Crea, opens files.</param>
+    /// <param name="main">The window's model (tabs).</param>
+    /// <param name="feedList">The feed list's view.</param>
+    public WindowShell(Window window, IUiServices ui, MainViewModel main, Control feedList)
     {
         _window = window ?? throw new ArgumentNullException(nameof(window));
         _ui = ui ?? throw new ArgumentNullException(nameof(ui));
+        _main = main ?? throw new ArgumentNullException(nameof(main));
+        _feedList = feedList ?? throw new ArgumentNullException(nameof(feedList));
         window.Closing += (_, e) =>
         {
             if (e.IsProgrammatic)
@@ -57,4 +63,16 @@ public sealed class WindowShell : IShell
 
     /// <inheritdoc />
     public void Quit() => _ui.Quit();
+
+    /// <inheritdoc />
+    public object FeedListView => _feedList;
+
+    /// <inheritdoc />
+    public ITrayIcon? CreateTrayIcon(string tooltip) => new AppTrayIcon(tooltip);
+
+    /// <inheritdoc />
+    public void OpenTab(string url, string title) => _main.Tabs.Open(url, title);
+
+    /// <inheritdoc />
+    public void OpenExternally(string target) => _ui.OpenExternally(target);
 }

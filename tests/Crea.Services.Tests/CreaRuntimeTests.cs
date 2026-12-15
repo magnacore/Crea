@@ -257,6 +257,18 @@ public sealed class CreaRuntimeTests : IDisposable
         public void Quit()
         {
         }
+
+        public object FeedListView => new object();
+
+        public Crea.Sdk.ITrayIcon? CreateTrayIcon(string tooltip) => null;
+
+        public void OpenTab(string url, string title)
+        {
+        }
+
+        public void OpenExternally(string target)
+        {
+        }
     }
 
     [Fact]

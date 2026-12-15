@@ -3,6 +3,7 @@ using System.Text.Json;
 using Crea.Core.Model;
 using Crea.Core.Threading;
 using Crea.Net;
+using Crea.Platform;
 using Crea.Sdk;
 
 namespace Crea.Services.Plugins;
@@ -22,7 +23,23 @@ public sealed record PluginHostServices(
     ItemList ItemList,
     IModelDispatcher Dispatcher,
     string SettingsDirectory,
-    string DataDirectory);
+    string DataDirectory)
+{
+    /// <summary>Merging downloads (the "subscription updated" event).</summary>
+    public required ItemMerging Merging { get; init; }
+
+    /// <summary>Social bookmarking sites.</summary>
+    public required BookmarkSites BookmarkSites { get; init; }
+
+    /// <summary>Desktop notifications, or null.</summary>
+    public IDesktopNotifier? Notifier { get; init; }
+
+    /// <summary>The desktop keyring, or null.</summary>
+    public ISecretStorage? Secrets { get; init; }
+
+    /// <summary>The user's downloads folder.</summary>
+    public required string DownloadsDirectory { get; init; }
+}
 
 /// <summary>
 /// One plugin's view of Crea. It forwards host events to the plugin's handlers, each call shielded
@@ -30,7 +47,7 @@ public sealed record PluginHostServices(
 /// registered so <see cref="Detach"/> removes it all: nothing in the host keeps the plugin's code
 /// alive after it is disabled.
 /// </summary>
-internal sealed class PluginContext : IPluginContext, IFeedListApi, IItemListApi, IActionRegistry, IShell
+internal sealed class PluginContext : IPluginContext, IFeedListApi, IItemListApi, IActionRegistry, IShell, IBookmarkSites, IDesktopNotifications, ISecretStore
 {
     private readonly PluginHostServices _host;
     private readonly Action<PluginInfo, Exception> _report;
@@ -44,6 +61,9 @@ internal sealed class PluginContext : IPluginContext, IFeedListApi, IItemListApi
     private readonly Relay<Item?> _itemSelected;
     private readonly Relay<Item> _itemUpdated;
     private readonly Relay<CancelEventArgs> _closing;
+    private readonly Relay<SubscriptionUpdate> _subscriptionUpdated;
+    private readonly Relay<uint> _notificationClosed;
+    private readonly List<ITrayIcon> _trayIcons = [];
     private IShell? _shell;
 
     public PluginContext(PluginInfo info, PluginHostServices host, IShell? shell, Action<PluginInfo, Exception> report, Action<PluginInfo, PluginAction, bool> actionsChanged)
@@ -63,6 +83,30 @@ internal sealed class PluginContext : IPluginContext, IFeedListApi, IItemListApi
         _itemSelected = new Relay<Item?>(this, h => host.ItemList.ItemSelected += h, h => host.ItemList.ItemSelected -= h, failed);
         _itemUpdated = new Relay<Item>(this, h => host.ItemState.ItemUpdated += h, h => host.ItemState.ItemUpdated -= h, failed);
         _closing = new Relay<CancelEventArgs>(this, h => _shell!.Closing += h, h => _shell?.Closing -= h, failed);
+        Dictionary<EventHandler<SubscriptionUpdate>, EventHandler<(Node Node, int NewItems, bool Failed)>> updated = [];
+        _subscriptionUpdated = new Relay<SubscriptionUpdate>(
+            this,
+            h => host.Merging.SubscriptionUpdated += updated[h] = (sender, e) => h(sender, new SubscriptionUpdate(e.Node, e.NewItems, e.Failed)),
+            h =>
+            {
+                if (updated.Remove(h, out EventHandler<(Node Node, int NewItems, bool Failed)>? relay))
+                {
+                    host.Merging.SubscriptionUpdated -= relay;
+                }
+            },
+            failed);
+        Dictionary<EventHandler<uint>, EventHandler<uint>> closed = [];
+        _notificationClosed = new Relay<uint>(
+            this,
+            h => host.Notifier!.Closed += closed[h] = (sender, id) => _ = host.Dispatcher.InvokeAsync(() => h(sender, id)),
+            h =>
+            {
+                if (closed.Remove(h, out EventHandler<uint>? relay))
+                {
+                    host.Notifier!.Closed -= relay;
+                }
+            },
+            failed);
     }
 
     // IPluginContext
@@ -88,6 +132,14 @@ internal sealed class PluginContext : IPluginContext, IFeedListApi, IItemListApi
         }
     }
 
+    public string DownloadsDirectory => _host.DownloadsDirectory;
+
+    public IBookmarkSites BookmarkSites => this;
+
+    public IDesktopNotifications? Notifications => _host.Notifier is null ? null : this;
+
+    public ISecretStore? Secrets => _host.Secrets is null ? null : this;
+
     /// <summary>The actions this plugin added.</summary>
     public IReadOnlyList<PluginAction> RegisteredActions => _actions;
 
@@ -111,6 +163,8 @@ internal sealed class PluginContext : IPluginContext, IFeedListApi, IItemListApi
     event EventHandler<Node>? IFeedListApi.NodeRemoved { add => _nodeRemoved.Add(value); remove => _nodeRemoved.Remove(value); }
 
     event EventHandler<Node?>? IFeedListApi.NodeSelected { add => _nodeSelected.Add(value); remove => _nodeSelected.Remove(value); }
+
+    event EventHandler<SubscriptionUpdate>? IFeedListApi.SubscriptionUpdated { add => _subscriptionUpdated.Add(value); remove => _subscriptionUpdated.Remove(value); }
 
     public Node? Find(string id) => _host.FeedList.Find(id);
 
@@ -161,6 +215,56 @@ internal sealed class PluginContext : IPluginContext, IFeedListApi, IItemListApi
 
     public void Quit() => _shell?.Quit();
 
+    public object FeedListView => _shell?.FeedListView ?? throw new InvalidOperationException("The main window does not exist yet.");
+
+    public ITrayIcon? CreateTrayIcon(string tooltip)
+    {
+        if (_shell?.CreateTrayIcon(tooltip) is not ITrayIcon icon)
+        {
+            return null;
+        }
+
+        ShieldedTrayIcon shielded = new(icon, exception => _report(Info, exception), removed => _trayIcons.Remove(removed));
+        _trayIcons.Add(shielded);
+        return shielded;
+    }
+
+    public void OpenTab(string url, string title) => _shell?.OpenTab(url, title);
+
+    public void OpenExternally(string target) => _shell?.OpenExternally(target);
+
+    // IBookmarkSites
+    IReadOnlyList<string> IBookmarkSites.Names => [.. _host.BookmarkSites.Sites.Select(static site => site.Name)];
+
+    string IBookmarkSites.Selected => _host.BookmarkSites.Selected.Name;
+
+    bool IBookmarkSites.Register(string name, string url) => _host.BookmarkSites.Register(name, url);
+
+    void IBookmarkSites.Unregister(string name) => _host.BookmarkSites.Unregister(name);
+
+    bool IBookmarkSites.Select(string name) => _host.BookmarkSites.Select(name);
+
+    // IDesktopNotifications
+    event EventHandler<uint>? IDesktopNotifications.Closed { add => _notificationClosed.Add(value); remove => _notificationClosed.Remove(value); }
+
+    Task<uint> IDesktopNotifications.ShowAsync(string title, string body, uint replaces) => _host.Notifier!.NotifyAsync(title, body, replaces);
+
+    // ISecretStore: each plugin's keys live apart from other plugins' and other applications' secrets.
+    Task<string?> ISecretStore.LookupAsync(string key, CancellationToken cancellationToken) => _host.Secrets!.LookupAsync(SecretAttributes(key), cancellationToken);
+
+    Task<bool> ISecretStore.StoreAsync(string key, string label, string secret, CancellationToken cancellationToken) => _host.Secrets!.StoreAsync(label, SecretAttributes(key), secret, cancellationToken);
+
+    Task ISecretStore.DeleteAsync(string key, CancellationToken cancellationToken) => _host.Secrets!.DeleteAsync(SecretAttributes(key), cancellationToken);
+
+    /// <summary>The keyring attributes of one of this plugin's keys.</summary>
+    /// <param name="key">The plugin's key.</param>
+    /// <returns>The attributes.</returns>
+    public IReadOnlyDictionary<string, string> SecretAttributes(string key)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(key);
+        return new Dictionary<string, string>(StringComparer.Ordinal) { ["application"] = "crea", ["crea-plugin"] = Info.Id, ["crea-key"] = key };
+    }
+
     /// <summary>The main window now exists.</summary>
     /// <param name="shell">The shell.</param>
     public void SetShell(IShell shell) => _shell = shell;
@@ -168,9 +272,14 @@ internal sealed class PluginContext : IPluginContext, IFeedListApi, IItemListApi
     /// <summary>Removes every handler and action of the plugin.</summary>
     public void Detach()
     {
-        foreach (IRelay relay in (IRelay[])[_newItems, _nodeUpdated, _nodeAdded, _nodeRemoved, _nodeSelected, _itemSelected, _itemUpdated, _closing])
+        foreach (IRelay relay in (IRelay[])[_newItems, _nodeUpdated, _nodeAdded, _nodeRemoved, _nodeSelected, _itemSelected, _itemUpdated, _closing, _subscriptionUpdated, _notificationClosed])
         {
             relay.Detach();
+        }
+
+        foreach (ITrayIcon icon in _trayIcons.ToList())
+        {
+            icon.Dispose();
         }
 
         foreach (PluginAction action in _actions.ToList())
@@ -236,6 +345,75 @@ internal sealed class PluginContext : IPluginContext, IFeedListApi, IItemListApi
                 {
                     failed(exception);
                 }
+            }
+        }
+    }
+
+    /// <summary>A plugin's tray icon whose callbacks cannot break Crea, removed with the plugin.</summary>
+    private sealed class ShieldedTrayIcon(ITrayIcon icon, Action<Exception> failed, Action<ITrayIcon> removed) : ITrayIcon
+    {
+        private readonly List<EventHandler> _clicked = [];
+        private bool _disposed;
+
+        public event EventHandler? Clicked
+        {
+            add
+            {
+                if (value is not null && _clicked.Count == 0)
+                {
+                    icon.Clicked += OnClicked;
+                }
+
+                if (value is not null)
+                {
+                    _clicked.Add(value);
+                }
+            }
+
+            remove
+            {
+                if (value is not null && _clicked.Remove(value) && _clicked.Count == 0)
+                {
+                    icon.Clicked -= OnClicked;
+                }
+            }
+        }
+
+        public void AddItem(string label, Action invoke) => icon.AddItem(label, () => Shield(invoke));
+
+        public void AddCheckItem(string label, bool isChecked, Action<bool> toggled) => icon.AddCheckItem(label, isChecked, value => Shield(() => toggled(value)));
+
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            _clicked.Clear();
+            icon.Clicked -= OnClicked;
+            icon.Dispose();
+            removed(this);
+        }
+
+        private void OnClicked(object? sender, EventArgs e)
+        {
+            foreach (EventHandler handler in _clicked.ToArray())
+            {
+                Shield(() => handler(this, e));
+            }
+        }
+
+        private void Shield(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception exception)
+            {
+                failed(exception);
             }
         }
     }

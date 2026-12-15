@@ -34,6 +34,9 @@ public sealed partial class MainWindow : Window
     private Point? _dragStart;
     private FeedNodeViewModel? _dragRow;
 
+    /// <summary>The feed list's view (plugins such as getfocus change how it looks).</summary>
+    public Control FeedListView => FeedTree;
+
     /// <summary>Creates the window.</summary>
     /// <param name="vm">The window model.</param>
     /// <param name="settings">Window and pane positions, <c>disable-javascript</c>.</param>

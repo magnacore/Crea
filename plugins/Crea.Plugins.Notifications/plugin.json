@@ -1,0 +1,9 @@
+{
+  "id": "libnotify",
+  "assembly": "Crea.Plugins.Notifications.dll",
+  "name": "Popup Notifications",
+  "description": "Display popups informing about new updates.",
+  "authors": [ "Lars Windolf <lars.windolf@gmx.de>", "Crea contributors" ],
+  "copyright": "Copyright © 2013 Lars Windolf",
+  "website": "https://github.com/magnacore/Crea"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "add-bookmark-site",
+  "assembly": "Crea.Plugins.AddBookmarkSite.dll",
+  "name": "Add Bookmark Site",
+  "description": "Allows adding a new bookmark service to Crea",
+  "authors": [ "Lars Windolf <lars.windolf@gmx.de>", "Crea contributors" ],
+  "copyright": "Lars Windolf <lars.windolf@gmx.de>",
+  "website": "https://github.com/magnacore/Crea"
+}

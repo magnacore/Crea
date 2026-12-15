@@ -100,6 +100,7 @@ public sealed class App : Application
             {
                 NodeSourceTypes = BuiltInSources.Create(),
                 DisablePlugins = Options.DisablePlugins, // liferea's -p/--disable-plugins
+                PlatformServices = true, // desktop notifications and the keyring for plugins
             });
         }
         catch (FeedListLoadException exception)
@@ -127,7 +128,7 @@ public sealed class App : Application
         MainWindow window = new(vm, runtime.Settings);
         ui.Window = window;
         desktop.MainWindow = window;
-        WindowShell shell = new(window, ui);
+        WindowShell shell = new(window, ui, vm, window.FeedListView);
         FollowColorScheme(vm);
         vm.RestoreSelection();
         DebugOutput.Attach(runtime, Options.Debug, Console.Error);

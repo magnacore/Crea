@@ -44,8 +44,7 @@ public sealed partial class PluginRowViewModel : ObservableObject
 /// The preferences dialog (liferea's preferences_dialog.c): every choice applies and is saved at
 /// once, and takes effect where it is used: the item list is reloaded when the folder settings
 /// change, the window's layout follows the view mode, web views are recreated when JavaScript is
-/// switched. liferea's "Intelligent Tracking Prevention" was a WebKit feature and is not offered;
-/// the social bookmark site comes with the bookmark plugin.
+/// switched. liferea's "Intelligent Tracking Prevention" was a WebKit feature and is not offered.
 /// </summary>
 public sealed partial class PreferencesViewModel : ObservableObject
 {
@@ -82,6 +81,23 @@ public sealed partial class PreferencesViewModel : ObservableObject
 
     /// <summary>The browser choices (<c>browser-id</c>).</summary>
     public static IReadOnlyList<string> BrowserNames => [PresentationText.Get("DefaultBrowser"), PresentationText.Get("ManualBrowser")];
+
+    /// <summary>"Post Bookmarks to": the bookmark sites' names.</summary>
+    public IReadOnlyList<string> BookmarkSiteNames => [.. _runtime.BookmarkSites.Sites.Select(static site => site.Name)];
+
+    /// <summary>"Post Bookmarks to": the chosen site (<c>social-bm-site</c>, liferea's social dropdown).</summary>
+    public int BookmarkSite
+    {
+        get => _runtime.BookmarkSites.Sites.ToList().FindIndex(site => site.Name == _runtime.BookmarkSites.Selected.Name);
+        set
+        {
+            if (value >= 0 && value < _runtime.BookmarkSites.Sites.Count)
+            {
+                _runtime.BookmarkSites.Select(_runtime.BookmarkSites.Sites[value].Name);
+                OnPropertyChanged();
+            }
+        }
+    }
 
     /// <summary>The plugins that are not hidden.</summary>
     public ObservableCollection<PluginRowViewModel> Plugins { get; } = [];

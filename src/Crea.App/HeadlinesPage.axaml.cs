@@ -135,8 +135,10 @@ public sealed partial class HeadlinesPage : UserControl
         if (bins.Count > 0)
         {
             entries.Add(new MenuItem { Header = AppText.Get("CopyToNewsBin"), ItemsSource = bins.Select(bin => Entry(bin.Title, () => main.CopyToNewsBin(row, bin), literal: true)).ToList() });
+            entries.Add(new Separator());
         }
 
+        entries.Add(Entry(main.BookmarkLabel, () => main.BookmarkItem(row), literal: true));
         entries.Add(Entry("CopyItemLocation", () => main.CopyItemLocation(row)));
         entries.Add(new Separator());
         entries.Add(Entry("ToggleReadStatus", () => items.ToggleRead(row)));

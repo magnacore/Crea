@@ -594,10 +594,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        Dialogs.DialogViewModel setup = type.Setup == Crea.Services.Sources.NodeSourceSetup.Location
-            ? new Dialogs.OpmlSourceViewModel(_runtime.Sources, type, _ui)
-            : new Dialogs.SourceAccountViewModel(_runtime.Sources, type);
-        await _ui.ShowDialogAsync(setup).ConfigureAwait(true);
+        if (type.Setup == Crea.Services.Sources.NodeSourceSetup.Location)
+        {
+            await _ui.ShowDialogAsync(new Dialogs.OpmlSourceViewModel(_runtime.Sources, type, _ui)).ConfigureAwait(true);
+            return;
+        }
+
+        Dialogs.SourceAccountViewModel account = new(_runtime.Sources, type);
+        if (await _ui.ShowDialogAsync(account).ConfigureAwait(true) && account.Created is Node root)
+        {
+            // liferea's subscription_set_auth_info handed the login to the keyring plugin;
+            // without this an account lost its password at the next start.
+            await _runtime.Plugins.StoreCredentialsAsync(root).ConfigureAwait(true);
+        }
     }
 
     /// <summary>New Subscription: the simple dialog, then the full properties when "Advanced..." was chosen.</summary>
@@ -801,6 +810,20 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (_runtime.ItemState.Load(row.Id) is Item item)
         {
             _runtime.NewsBins.AddItem(newsBin, item);
+        }
+    }
+
+    /// <summary>The item menu's "Bookmark at …" label for the chosen site (access key included).</summary>
+    public string BookmarkLabel => PresentationText.Get("BookmarkAt", _runtime.BookmarkSites.Selected.Name);
+
+    /// <summary>"Bookmark at …" (liferea's social_add_bookmark): the chosen site's posting page for the item, in a new tab named after the site.</summary>
+    /// <param name="row">The item.</param>
+    public void BookmarkItem(ItemRowViewModel row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        if (row.Item.MakeLink(_runtime.FeedList.Find(row.Item.NodeId)?.BaseUrl) is string link)
+        {
+            Tabs.Open(_runtime.BookmarkSites.BookmarkUrl(link, row.Item.Title), _runtime.BookmarkSites.Selected.Name);
         }
     }
 

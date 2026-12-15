@@ -1,0 +1,9 @@
+{
+  "id": "getfocus",
+  "assembly": "Crea.Plugins.GetFocus.dll",
+  "name": "Get focus!",
+  "description": "An automatic visual \"focus mode\" for Crea, that makes the feedlist less prominent by change its opacity.",
+  "authors": [ "Paweł Marciniak", "Crea contributors" ],
+  "copyright": "Copyright © 2021-2022 Paweł Marciniak",
+  "website": "https://github.com/magnacore/Crea"
+}

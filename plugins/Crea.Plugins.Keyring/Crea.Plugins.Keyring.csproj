@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- liferea's libsecret plugin: subscription credentials in the desktop keyring. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Plugins.Keyring</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The SDK and Core come from Crea at run time: reference them without copying them. -->
+    <ProjectReference Include="../../src/Crea.Sdk/Crea.Sdk.csproj" Private="false" />
+    <ProjectReference Include="../../src/Crea.Core/Crea.Core.csproj" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Plugins.Tests" />
+  </ItemGroup>
+</Project>

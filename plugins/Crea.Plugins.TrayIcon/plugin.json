@@ -1,0 +1,9 @@
+{
+  "id": "trayicon",
+  "assembly": "Crea.Plugins.TrayIcon.dll",
+  "name": "Tray Icon",
+  "description": "Display a small system tray icon to hide/unhide Crea.",
+  "authors": [ "Lars Windolf <lars.windolf@gmx.de>", "Yuri Konotopov <ykonotopov@gnome.org>", "Crea contributors" ],
+  "copyright": "Copyright © 2013-2026 Lars Windolf",
+  "website": "https://github.com/magnacore/Crea"
+}
