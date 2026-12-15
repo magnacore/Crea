@@ -315,6 +315,7 @@ public sealed partial class MainWindow : Window
         foreach ((Control button, string tip) in (ReadOnlySpan<(Control, string)>)[(PreviousItemButton, "PreviousItem"), (NextItemButton, "NextItem"), (NextUnreadButton, "NextUnreadItem"), (MarkReadButton, "MarkItemsRead"), (SearchButton, "SearchAllFeeds"), (MenuButton, "OpenMenu")])
         {
             ToolTip.SetTip(button, AppText.Get(tip));
+            ToolTip.SetShowOnDisabled(button, true); // as in GTK: a greyed arrow still says what it is
         }
 
         SearchAdvancedButton.Content = AppText.Get("SearchAdvanced");
