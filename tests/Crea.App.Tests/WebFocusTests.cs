@@ -59,3 +59,15 @@ public sealed class WebDownloadTests
         Assert.True((bool)onBefore.Invoke(policy, [null, null, "file.pdf", null])!);
     }
 }
+
+/// <summary>Crea's zoom factor as Chromium's zoom level.</summary>
+public sealed class WebZoomTests
+{
+    [Theory]
+    [InlineData(1.0, 0.0)]
+    [InlineData(1.2, 1.0)]
+    [InlineData(1.44, 2.0)]
+    [InlineData(1 / 1.2, -1.0)]
+    public void TheLevelIsAPowerOf1Point2(double zoom, double level) =>
+        Assert.Equal(level, CefWebContentView.ChromiumZoomLevel(zoom), 6);
+}

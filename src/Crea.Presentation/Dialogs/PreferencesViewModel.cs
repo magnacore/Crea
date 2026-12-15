@@ -177,6 +177,13 @@ public sealed partial class PreferencesViewModel : ObservableObject
         set => Set(() => _settings.BrowseInsideApplication = value);
     }
 
+    /// <summary>"Remember the zoom level." (<c>remember-zoomlevel</c>): the next start shows pages at the last zoom, else at 100 %.</summary>
+    public bool RememberZoomLevel
+    {
+        get => _settings.RememberZoomLevel;
+        set => Set(() => _settings.RememberZoomLevel = value);
+    }
+
     /// <summary>"Never run external Javascript." (<c>disable-javascript</c>); web views are recreated.</summary>
     public bool DisableJavaScript
     {

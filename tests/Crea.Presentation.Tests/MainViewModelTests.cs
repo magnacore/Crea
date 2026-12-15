@@ -385,6 +385,30 @@ public sealed class MainViewModelTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task WithoutRememberingTheZoomAStartShowsPagesAt100Percent()
+    {
+        _shell.Runtime.Settings.LastZoomLevel = 150;
+        await _vm.OpenAsync(DialogKind.Preferences);
+        Assert.True(_ui.Preferences!.RememberZoomLevel);
+
+        _ui.Preferences.RememberZoomLevel = false;
+        using MainViewModel again = _shell.CreateMain(_ui);
+
+        Assert.False(_shell.Runtime.Settings.RememberZoomLevel);
+        Assert.Equal(1.0, again.Tabs.Headlines.Zoom, 3);
+        Assert.Equal(150, _shell.Runtime.Settings.LastZoomLevel); // kept for when remembering is on again
+    }
+
+    [Fact]
+    public void AnOutOfRangeRememberedZoomIsClamped()
+    {
+        _shell.Runtime.Settings.LastZoomLevel = 4000;
+        using MainViewModel again = _shell.CreateMain(_ui);
+
+        Assert.Equal(5.0, again.Tabs.Headlines.Zoom, 3);
+    }
+
+    [Fact]
     public void TheViewModeIsRememberedAndAutomaticFollowsTheWindow()
     {
         _vm.ViewMode = ViewMode.Wide;
