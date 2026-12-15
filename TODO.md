@@ -160,7 +160,8 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 ## Phase 15 — Later
 - [x] Windows zip: `CREA_RID=win-x64 ./build.sh zip`, cross-published from Linux (`WinExe` by target runtime); `win-x64` in `<RuntimeIdentifiers>`, lock files carry it
 - [ ] macOS .app packaging (add the osx runtimes to `<RuntimeIdentifiers>` with it)
-- [ ] CI on Linux, Windows and macOS
+- [x] CI on Linux, Windows and macOS (`.github/workflows/ci.yml`)
+- [ ] First CI run after the push: fix what Windows and macOS turn up (the native keyring tests, path or line-ending assumptions in tests, `crea.exe --version`)
 - [ ] macOS: CEF runtime packages copy only for a `net10.0-macos` target framework (see cefglue-avalonia skill)
 - [x] Keyrings: Windows Credential Manager and macOS Keychain behind `ISecretStorage` (`DesktopServices`); real-store tests run on their own system in CI
 - [x] macOS notifications through osascript
