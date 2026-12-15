@@ -64,4 +64,11 @@
     </ItemGroup>
     <Copy SourceFiles="@(_CreaCefPublishResource)" DestinationFiles="@(_CreaCefPublishResource->'$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
+  <!-- macOS: the cef.runtime.osx packages carry Chromium only as an app-bundle framework, for a
+       net10.0-macos build. Their copy step for an ordinary build looks for a file the package does
+       not have and fails the build (MSB3030), so these empty targets replace it (the last definition
+       wins). An ordinary macOS build (tests, CI) has no Chromium, which tests do not need; the macOS
+       .app is TODO.md phase 15. -->
+  <Target Name="CefRedistOSXArm64CopyResources" />
+  <Target Name="CefRedistOSXX64CopyResources" />
 </Project>

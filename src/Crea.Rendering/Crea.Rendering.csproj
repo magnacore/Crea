@@ -17,7 +17,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Assets/**/*" LogicalName="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- One item per folder with the folder written out: %(RecursiveDir) has backslashes on Windows
+         ("Assets/user\user.css"), and the code looks the files up with forward slashes, so on Windows
+         nothing was found (Crea could not even seed user.css). A new folder needs its own line. -->
+    <EmbeddedResource Include="Assets/css/*" LogicalName="Assets/css/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/js/*" LogicalName="Assets/js/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/user/*" LogicalName="Assets/user/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/help/*" LogicalName="Assets/help/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

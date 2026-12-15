@@ -131,9 +131,9 @@ public sealed class ManualPageTests
     public void CleanNamesTheDefaultFoldersNotThisMachines()
     {
         Assert.Equal(System.IO.Path.Combine("~", ".config", "crea"), Defaults.Config);
-        string clean = ManualPage.Render("1.0", Defaults);
+        string clean = ManualPage.Render("1.0", Defaults).Replace('\\', '/'); // Unix folders; Windows joins with \
         Crea.Platform.AppDirectories mine = new("/home/someone/conf/crea", "/home/someone/data/crea", "/home/someone/cache/crea");
-        string personal = ManualPage.Render("1.0", mine);
+        string personal = ManualPage.Render("1.0", mine).Replace('\\', '/');
 
         Assert.Contains("~/.config/crea/feedlist.opml", clean, StringComparison.Ordinal);
         Assert.Contains("~/.local/share/crea/crea.db", clean, StringComparison.Ordinal);
@@ -188,6 +188,7 @@ public sealed class ExternalAddressTests
     [InlineData("file:///tmp/other.xml", "/tmp/other.xml")]
     public void LocalFilesComeOnlyFromTheCommandLine(string argument, string expected)
     {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "Unix paths; LocalWindowsFilesComeOnlyFromTheCommandLine covers Windows.");
         Assert.Equal(expected, Accept(argument));
         Assert.Null(Accept(argument, allowFiles: false));
     }
@@ -202,7 +203,21 @@ public sealed class ExternalAddressTests
     [InlineData("ftp://a.example/feed")]
     public void EverythingElseIsRefused(string argument)
     {
-        Assert.Null(Accept(argument));
+        Assert.Null(OperatingSystem.IsWindows() ? WindowsAccept(argument) : Accept(argument));
+    }
+
+    private static string? WindowsAccept(string argument, bool allowFiles = true) =>
+        ExternalAddress.Accept(argument, @"C:\Users\someone", allowFiles, static path => path is @"C:\Users\someone\feed.xml" or @"C:\Temp\other.xml");
+
+    [Theory]
+    [InlineData("feed.xml", @"C:\Users\someone\feed.xml")]
+    [InlineData(@"C:\Temp\other.xml", @"C:\Temp\other.xml")]
+    [InlineData("file:///C:/Temp/other.xml", @"C:\Temp\other.xml")]
+    public void LocalWindowsFilesComeOnlyFromTheCommandLine(string argument, string expected)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows paths; LocalFilesComeOnlyFromTheCommandLine covers Unix.");
+        Assert.Equal(expected, WindowsAccept(argument));
+        Assert.Null(WindowsAccept(argument, allowFiles: false));
     }
 }
 

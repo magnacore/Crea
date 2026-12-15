@@ -145,6 +145,7 @@ public sealed class InstanceChannelTests : IDisposable
     [InlineData(OperatingSystemKind.MacOs, "/run/user/1000", "/home/u/.local/share/crea/instance.sock")]
     public void TheSocketLivesInTheRuntimeFolderOrTheDataFolder(OperatingSystemKind os, string? runtime, string expected)
     {
-        Assert.Equal(expected, InstanceChannel.PathFor(os, "/home/u/.local/share/crea", name => name == "XDG_RUNTIME_DIR" ? runtime : null));
+        // Unix folders, compared with / separators (Windows joins with \).
+        Assert.Equal(expected, InstanceChannel.PathFor(os, "/home/u/.local/share/crea", name => name == "XDG_RUNTIME_DIR" ? runtime : null).Replace('\\', '/'));
     }
 }

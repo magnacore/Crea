@@ -19,7 +19,7 @@ Unit tests, one project per production project (`tests/<Project>.Tests`), xUnit 
 - `Crea.Net.Tests/` — fetchers against `ScriptedHandler` (HTTP), temporary files and scripts, and loopback `TcpListener` servers (gopher); queue, policy, updater and favicons against scripted `IUpdateFetcher`s, manual clocks and a marking `IModelDispatcher`.
 
 ## Local Contracts
-- Tests run on Linux, Windows and macOS (CI). A test of something only one system has calls `Assert.SkipUnless(OperatingSystem.Is…(), reason)`, so it shows as skipped elsewhere instead of passing vacuously.
+- Tests run on Linux, Windows and macOS (CI). A test describing Unix folders compares paths with `/` separators (Windows joins with `\`) or skips on Windows with a Windows twin; dispose anything holding a file (`SKCodec`, streams) before the temporary folder goes, as Windows refuses to delete open files. `.gitattributes` keeps every text file LF on checkout, so byte-for-byte comparisons hold on Windows. A test of something only one system has calls `Assert.SkipUnless(OperatingSystem.Is…(), reason)`, so it shows as skipped elsewhere instead of passing vacuously.
 - Every `*.Tests` project compiles `tests/TestCulture.cs` (through `tests/Directory.Build.props`): text is English whatever the machine's language. A test of a translation sets `CultureInfo.CurrentUICulture` itself and restores it.
 - Port liferea's own cases from `liferea/src/tests/*.c` verbatim where they exist; say so in the test class summary.
 - Tests never touch the internet or the user's files; loopback servers on port 0 are fine. Temporary files go under `Path.GetTempPath()` and are deleted by the test.
