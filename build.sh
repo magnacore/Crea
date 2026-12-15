@@ -268,7 +268,8 @@ cmd_release() {
     ( CREA_RID=win-x64 cmd_zip )
     [[ -z "$(git status --porcelain)" ]] || die "building changed the working tree (lock files?); commit that and tag again"
     local zip="$ROOT/dist/Crea-$version-win-x64.zip"
-    unzip -p "$zip" "Crea-$version-win-x64/crea.deps.json" | grep -q "\"crea/$version\"" \
+    # grep without -q: it reads to the end, so unzip never hits a closed pipe (pipefail would fail the check).
+    unzip -p "$zip" "Crea-$version-win-x64/crea.deps.json" | grep "\"crea/$version\"" >/dev/null \
         || die "the Windows zip does not carry crea $version"
 
     rid="$(target_rid)"
