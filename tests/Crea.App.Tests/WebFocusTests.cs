@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Crea.App.Web;
 using Xilium.CefGlue;
 
@@ -87,4 +88,77 @@ public sealed class WebSettingsTests
         Assert.Equal(scripts, settings.JavaScript);
         Assert.Equal(CefState.Disabled, settings.ChromeZoomBubble); // it popped up at every click (zoom is set on each load)
     }
+}
+
+/// <summary>The web view's right-click menu, drawn by Crea (Chromium's native menu stopped appearing).</summary>
+public sealed class WebContextMenuTests(HeadlessSession headless)
+{
+    private static string[] Labels(IEnumerable<WebMenuEntry> entries) => [.. entries.Select(static entry => entry.IsSeparator ? "-" : entry.Label)];
+
+    [Fact]
+    public void ALinkOffersToOpenCopySaveAndSubscribe()
+    {
+        IReadOnlyList<WebMenuEntry> entries = CefWebContentView.MenuHandler.Entries("https://www.youtube.com/watch?v=abc", null);
+
+        Assert.Equal(
+            [Crea.App.Resources.AppText.Plain("OpenLinkInTab"), Crea.App.Resources.AppText.Plain("OpenLinkInBrowser"), Crea.App.Resources.AppText.Plain("OpenLinkInExternalBrowser"), "-",
+             Crea.App.Resources.AppText.Plain("CopyLinkLocation"), Crea.App.Resources.AppText.Plain("SaveLinkAs"), "-", Crea.App.Resources.AppText.Plain("SubscribeLink")],
+            Labels(entries));
+        Assert.Equal(CefWebContentView.MenuHandler.CopyLink, entries.Single(entry => entry.Label == Crea.App.Resources.AppText.Plain("CopyLinkLocation")).CommandId);
+    }
+
+    [Fact]
+    public void ElsewhereCopyAndTextSize()
+    {
+        Assert.Equal([Crea.App.Resources.AppText.Plain("Copy"), "-", Crea.App.Resources.AppText.Plain("IncreaseTextSize"), Crea.App.Resources.AppText.Plain("DecreaseTextSize")], Labels(CefWebContentView.MenuHandler.Entries(null, null)));
+        Assert.Contains(Crea.App.Resources.AppText.Plain("CopyImageLocation"), Labels(CefWebContentView.MenuHandler.Entries(null, "https://i.ytimg.com/vi/abc/hq.jpg")));
+    }
+
+    [Fact]
+    public void CreaDrawsTheMenuInsteadOfChromium()
+    {
+        // Without its own RunContextMenu, CefGlue lets Chromium draw a native menu, which no longer appeared.
+        Assert.NotNull(typeof(CefWebContentView.MenuHandler).GetMethod("RunContextMenu", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly));
+    }
+
+    [Fact]
+    public Task ChoosingAnEntryAnswersChromiumOnceWithItsCommand() => headless.Run(() =>
+    {
+        List<int> chosen = [];
+        int cancelled = 0;
+        Window window = new() { Width = 300, Height = 200 };
+        window.Show();
+        ContextMenu menu = CefWebContentView.BuildMenu(CefWebContentView.MenuHandler.Entries("https://a.example/", null), chosen.Add, () => cancelled++);
+        menu.Open(window);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        MenuItem copy = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, Crea.App.Resources.AppText.Plain("CopyLinkLocation")));
+
+        copy.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        menu.Close(); // closing after the choice is no second answer
+        copy.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        window.Close();
+
+        Assert.Equal([CefWebContentView.MenuHandler.CopyLink], chosen);
+        Assert.Equal(0, cancelled);
+        Assert.Equal(2, menu.Items.OfType<Separator>().Count()); // the separators are drawn too
+    });
+
+    [Fact]
+    public Task ClosingWithoutAChoiceCancelsOnce() => headless.Run(() =>
+    {
+        List<int> chosen = [];
+        int cancelled = 0;
+        Window window = new() { Width = 300, Height = 200 };
+        window.Show();
+        ContextMenu menu = CefWebContentView.BuildMenu(CefWebContentView.MenuHandler.Entries(null, null), chosen.Add, () => cancelled++);
+        menu.Open(window);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        menu.Close();
+        menu.Close();
+        window.Close();
+
+        Assert.Empty(chosen);
+        Assert.Equal(1, cancelled);
+    });
 }
