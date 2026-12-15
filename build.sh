@@ -15,8 +15,9 @@
 #                               `publish` for Windows, then dist/Crea-<version>-win-x64.zip
 #                               (works from Linux; only Windows can start the binary)
 #   ./build.sh release [--dry-run]
-#                               Check, build the AppImage, and publish it as the GitHub release
-#                               of the tag on HEAD. --dry-run does everything but publish.
+#                               Check, build the AppImage and the Windows zip, and publish them
+#                               (with SHA256SUMS) as the GitHub release of the tag on HEAD.
+#                               --dry-run does everything but publish.
 #
 # Anything else is passed to `dotnet build`, so `./build.sh --no-restore` works.
 #
@@ -262,7 +263,13 @@ cmd_release() {
 
     echo "Releasing $tag"
     cmd_appimage
+    # The Windows zip is cross-published: this machine cannot start it, so its version is read
+    # from what it carries (CI's Windows job starts the binary).
+    ( CREA_RID=win-x64 cmd_zip )
     [[ -z "$(git status --porcelain)" ]] || die "building changed the working tree (lock files?); commit that and tag again"
+    local zip="$ROOT/dist/Crea-$version-win-x64.zip"
+    unzip -p "$zip" "Crea-$version-win-x64/crea.deps.json" | grep -q "\"crea/$version\"" \
+        || die "the Windows zip does not carry crea $version"
 
     rid="$(target_rid)"
     arch="$( [[ "$rid" == linux-arm64 ]] && echo aarch64 || echo x86_64 )"
@@ -284,15 +291,16 @@ cmd_release() {
     gzip -dc "$extract/squashfs-root/usr/share/man/man1/crea.1.gz" > "$packaged"
     cmp -s "$expected" "$packaged" || die "the packaged manual is not what crea --clean --man prints"
 
-    ls -lh "$image" | awk '{ printf "  %s  %s\n", $9, $5 }'
+    ( cd "$ROOT/dist" && sha256sum "$(basename "$image")" "$(basename "$zip")" > SHA256SUMS )
+    ls -lh "$image" "$zip" "$ROOT/dist/SHA256SUMS" | awk '{ printf "  %s  %s\n", $9, $5 }'
     if $dry_run; then
         echo "--dry-run: every check passed; nothing was published. To publish:"
-        echo "  gh release create $tag \"$image\" --verify-tag --title \"Crea $version\" --notes-from-tag"
+        echo "  gh release create $tag \"$image\" \"$zip\" dist/SHA256SUMS --verify-tag --title \"Crea $version\" --notes-from-tag"
         return 0
     fi
 
     # --verify-tag: never let gh create the tag from the remote's default branch.
-    gh release create "$tag" "$image" --verify-tag --title "Crea $version" --notes-from-tag
+    gh release create "$tag" "$image" "$zip" "$ROOT/dist/SHA256SUMS" --verify-tag --title "Crea $version" --notes-from-tag
 }
 
 target="${1:-Debug}"
