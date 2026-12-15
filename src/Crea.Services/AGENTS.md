@@ -12,7 +12,7 @@ Application services above the systems, below the UI: the feed list, startup, up
 - `ItemState` — read, flag, delete, mark all read, copies with the same guid.
 - `SearchFolders` (+ `SearchFolderSnapshot`) — membership stored with every item change, batched rebuild, `SearchAsync` for the inline and advanced search (background scan, ids).
 - `ItemList`, `ItemHistory` — what the item view lists (a node, or a search result through `ShowSearchResult`) and the previous/next read item. `Unload` announces the cleared list (`AllItemsRemoved`); removing the selected item leaves a selection a view made meanwhile.
-- `BookmarkSites` — "Bookmark at" sites (liferea's `social.c`): the 11 defaults, register/unregister (the last site stays), the choice in `social-bm-site`, escaped `{url}`/`{title}` addresses.
+- `BookmarkSites` — "Bookmark at" sites (liferea's `social.c`): liferea's defaults without the dead services, register/unregister (the last site stays), the choice in `social-bm-site`, escaped `{url}`/`{title}` addresses.
 - `ItemExport` — "Export Items To File" as RSS 2.0 (`CreaRuntime.ExportItems`).
 - `ContentView` — which page the content pane shows (item, node, a web link), rendered in the background, stale pages dropped; `Refresh` renders the shown page again (theme change).
 - `NewsBins`, `ItemEnrichment` (+ `CommentsJson`) — copies, articles (`richContent`), comment feeds (`commentFeedJson`).
