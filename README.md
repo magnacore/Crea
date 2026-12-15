@@ -9,9 +9,9 @@ Ctrl on macOS). It reads and writes Liferea's OPML feed lists, so you can move y
 over unchanged. Where Crea behaves differently, usually to fix a Liferea bug, the reason is
 recorded in [docs/divergences.md](docs/divergences.md).
 
-**Status:** 0.1.1 is the current release. The Linux AppImage is the tested package. The Windows zip
-is a preview: it is built on Linux and has not yet been started on Windows. There is no macOS
-package yet.
+**Status:** 0.2.0 is the current release. The Linux AppImage is the tested package. The Windows zip
+is a preview: CI starts it and runs Crea's tests on Windows, but it has had little use there yet.
+There is no macOS package yet (Crea's tests pass on macOS).
 
 ## Features
 
@@ -35,6 +35,11 @@ package yet.
   Credential Manager, macOS Keychain), download manager, custom bookmark site, feed discovery
   and "Get focus!". Write your own with [docs/plugins.md](docs/plugins.md).
 
+**Tray icon on Linux:** Crea's tray icon uses the StatusNotifierItem protocol, shown by KDE, GNOME
+with the AppIndicator extension, waybar, or qtile's `widget.StatusNotifier`. A desktop with only an
+XEmbed system tray (qtile's `Systray`, for one) shows no icon; Crea then quits normally when its window
+is closed.
+
 Press F1 in Crea for the help pages (from Liferea, in English, German, Italian and Russian).
 
 ## Install
@@ -44,15 +49,15 @@ Download the packages from the [releases page](https://github.com/magnacore/Crea
 **Linux (AppImage):**
 
 ```sh
-chmod +x Crea-0.1.1-x86_64.AppImage
-./Crea-0.1.1-x86_64.AppImage
+chmod +x Crea-0.2.0-x86_64.AppImage
+./Crea-0.2.0-x86_64.AppImage
 ```
 
 It contains everything Crea needs, including the .NET runtime and Chromium. Running it needs FUSE
 3 (`fusermount3` from the `fuse3` package). Without FUSE, run
-`./Crea-0.1.1-x86_64.AppImage --appimage-extract-and-run`.
+`./Crea-0.2.0-x86_64.AppImage --appimage-extract-and-run`.
 
-**Windows (preview):** unzip `Crea-0.1.1-win-x64.zip` and run `crea.exe` in the folder it
+**Windows (preview):** unzip `Crea-0.2.0-win-x64.zip` and run `crea.exe` in the folder it
 creates.
 
 Crea keeps its data in the usual places for each system:
