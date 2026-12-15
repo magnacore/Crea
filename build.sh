@@ -9,9 +9,11 @@
 #   ./build.sh translations [<liferea-po-dir>] [--check]
 #                               Import liferea's translations into the <Name>.<culture>.resx
 #                               files (tools/import-translations.py); --check only reports.
+#   ./build.sh appimage         `publish`, then dist/Crea-<version>-<arch>.AppImage (needs
+#                               appimagetool; running the image needs fuse3)
 #   ./build.sh release [--dry-run]
-#                               Package and publish a release. Refuses until the packaging
-#                               phase exists (TODO.md), rather than doing half a release.
+#                               Check, build the AppImage, and publish it as the GitHub release
+#                               of the tag on HEAD. --dry-run does everything but publish.
 #
 # Anything else is passed to `dotnet build`, so `./build.sh --no-restore` works.
 #
@@ -158,8 +160,113 @@ cmd_translations() {
     python3 -I tools/import-translations.py "$po" "$@"
 }
 
+# The AppImage: one file to hand to anybody, the published folder (runtime and Chromium
+# included) under usr/lib/crea with AppRun, the desktop entry, the icon and the manual. It needs
+# fusermount3 (the fuse3 package) to run, not libfuse2: appimagetool's type2 runtime bundles
+# libfuse itself. Chromium's sandbox is off (CefGlue), so the nosuid mount does not matter.
+cmd_appimage() {
+    local version rid arch appdir image lib
+    version="$(product_version)"
+    rid="$(target_rid)"
+    case "$rid" in
+        linux-x64) arch=x86_64 ;;
+        linux-arm64) arch=aarch64 ;;
+        *) die "no AppImage architecture for $rid; AppImages are for Linux" ;;
+    esac
+    command -v appimagetool >/dev/null 2>&1 \
+        || die "appimagetool is not on the PATH; Debian does not package it: https://github.com/AppImage/appimagetool/releases"
+
+    cmd_publish
+    appdir="$ROOT/dist/Crea.AppDir"
+    image="$ROOT/dist/Crea-$version-$arch.AppImage"
+    lib="$appdir/usr/lib/crea"
+    rm -rf -- "$appdir"
+    mkdir -p "$lib" "$appdir/usr/share/applications" "$appdir/usr/share/icons/hicolor/scalable/apps" "$appdir/usr/share/man/man1"
+    cp -a "$ROOT/publish/$rid/." "$lib/"
+
+    # The manual from the binary being packaged, never a copy; --clean so it names the default
+    # folders, not this machine's (release compares it with what the binary prints).
+    "$lib/crea" --clean --man | gzip -9n > "$appdir/usr/share/man/man1/crea.1.gz"
+
+    # AppRun is started under whatever name the image was given: resolve where it really is.
+    cat > "$appdir/AppRun" <<'APPRUN'
+#!/bin/sh
+here="$(dirname "$(readlink -f "$0")")"
+exec "$here/usr/lib/crea/crea" "$@"
+APPRUN
+    chmod +x "$appdir/AppRun"
+    cp packaging/linux/crea.desktop "$appdir/crea.desktop"
+    cp packaging/linux/crea.desktop "$appdir/usr/share/applications/crea.desktop"
+    cp packaging/linux/crea.svg "$appdir/crea.svg"
+    cp packaging/linux/crea.svg "$appdir/usr/share/icons/hicolor/scalable/apps/crea.svg"
+    if command -v desktop-file-validate >/dev/null 2>&1; then
+        desktop-file-validate "$appdir/crea.desktop" || die "the desktop entry is not valid"
+    fi
+
+    [[ "$("$appdir/AppRun" --version 2>/dev/null)" == "Crea $version" ]] || die "the packaged crea does not start or reports another version"
+    rm -f -- "$image"
+    ARCH="$arch" appimagetool --no-appstream "$appdir" "$image" >/dev/null 2>&1 || die "appimagetool failed"
+    rm -rf -- "$appdir"
+
+    # Run the image itself: only that proves AppRun, the layout and the runtime agree.
+    [[ "$("$image" --version 2>/dev/null)" == "Crea $version" ]] \
+        || die "$image does not start or reports another version (running an AppImage needs fuse3)"
+    echo "Built $image"
+}
+
+# Publishing is not a build step: the value here is the refusals, each a mistake that ships
+# otherwise (an untagged or dirty build, a tag that is not the version, a manual from another
+# binary or machine, an image that does not start).
 cmd_release() {
-    die "release is not available yet: packaging (AppImage, man page, release checks) arrives in the packaging phase. See TODO.md."
+    local dry_run=false version tag rid arch image published expected packaged extract
+    if [[ "${1:-}" == --dry-run ]]; then
+        dry_run=true
+        shift
+    fi
+
+    version="$(product_version)"
+    [[ -z "$(git status --porcelain)" ]] || die "the working tree is dirty; commit or stash first"
+    tag="$(git describe --exact-match --tags HEAD 2>/dev/null)" || die "HEAD is not tagged; tag the release commit v$version first"
+    [[ "$tag" == "v$version" ]] || die "tag $tag does not match <Version> $version in Directory.Build.props"
+    command -v gh >/dev/null 2>&1 || die "gh is not installed; see https://cli.github.com"
+    gh auth status >/dev/null 2>&1 || die "gh is not logged in; run: gh auth login"
+    if gh release view "$tag" >/dev/null 2>&1; then
+        die "$tag is already released; delete it first if you mean to replace it"
+    fi
+
+    echo "Releasing $tag"
+    cmd_appimage
+    [[ -z "$(git status --porcelain)" ]] || die "building changed the working tree (lock files?); commit that and tag again"
+
+    rid="$(target_rid)"
+    arch="$( [[ "$rid" == linux-arm64 ]] && echo aarch64 || echo x86_64 )"
+    image="$ROOT/dist/Crea-$version-$arch.AppImage"
+    published="$ROOT/publish/$rid/crea"
+
+    # Everything that carries a version agrees with the tag.
+    [[ "$("$published" --version)" == "Crea $version" ]] || die "the published binary does not report $version"
+    [[ "$("$image" --version 2>/dev/null)" == "Crea $version" ]] || die "the AppImage does not start or does not report $version"
+
+    # The packaged manual is what a configuration-free run of the binary prints.
+    extract="$(mktemp -d)"
+    trap 'rm -rf -- "$extract"' RETURN
+    expected="$extract/expected.1"
+    packaged="$extract/packaged.1"
+    "$published" --clean --man > "$expected"
+    ( cd "$extract" && "$image" --appimage-extract usr/share/man/man1/crea.1.gz >/dev/null 2>&1 ) \
+        || die "could not read the manual out of the AppImage"
+    gzip -dc "$extract/squashfs-root/usr/share/man/man1/crea.1.gz" > "$packaged"
+    cmp -s "$expected" "$packaged" || die "the packaged manual is not what crea --clean --man prints"
+
+    ls -lh "$image" | awk '{ printf "  %s  %s\n", $9, $5 }'
+    if $dry_run; then
+        echo "--dry-run: every check passed; nothing was published. To publish:"
+        echo "  gh release create $tag \"$image\" --verify-tag --title \"Crea $version\" --notes-from-tag"
+        return 0
+    fi
+
+    # --verify-tag: never let gh create the tag from the remote's default branch.
+    gh release create "$tag" "$image" --verify-tag --title "Crea $version" --notes-from-tag
 }
 
 target="${1:-Debug}"
@@ -170,6 +277,7 @@ case "$target" in
     Debug | Release) exec "$DOTNET" build "$SOLUTION" --configuration "$target" "$@" ;;
     test) cmd_test "$@" ;;
     publish) cmd_publish "$@" ;;
+    appimage) cmd_appimage "$@" ;;
     translations) cmd_translations "$@" ;;
     release) cmd_release "$@" ;;
     *) exec "$DOTNET" build "$SOLUTION" "$target" "$@" ;;

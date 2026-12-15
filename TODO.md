@@ -150,9 +150,11 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - Owed by phase 15: Windows and macOS notifications and keyring behind `IDesktopNotifier` and `ISecretStorage`.
 
 ## Phase 14 — i18n, help, packaging
-- [ ] .resx localization, help pages, man page (`--clean --man`)
-- [ ] `./build.sh release` with every AGENT.md check; AppImage
-- [ ] Learn from `/home/manuj/Projects/Canger/Canger/build.sh` (read-only reference, never modify): `release` refusals (dirty tree, untagged HEAD, tag ≠ `<Version>`, already released, binary/package version mismatch, packaged manual ≠ `--clean --man` output, AppImage must start), `--dry-run`; AppImage via `appimagetool` (`AppRun` resolving itself with `readlink -f`, `.desktop` validated with `desktop-file-validate`, icon, image needs `fuse3`/`fusermount3`, not `libfuse2`); manual generated from the packaged binary, never copied
+- [x] Translations: liferea's 40 catalogues imported (`./build.sh translations`, `tools/import-translations.py`), plugins included; gettext's `LANGUAGE` on Linux; translator credits; every translation checked against its English string
+- [x] Help: liferea's pages (en, de, it, ru) at `crea://app/help/`, F1, in the user's language
+- [x] Manual page: `crea --man` from the command line's own table; `--clean` for packages
+- [x] `./build.sh appimage` and `./build.sh release [--dry-run]` with every AGENT.md refusal (lessons from Canger's build.sh: AppRun with `readlink -f`, validated desktop entry, icon, fuse3, manual from the packaged binary)
+- [x] Mutation controls (every one caught)
 
 ## Phase 15 — Later
 - [ ] Windows zip and macOS .app packaging; CI on Linux, Windows and macOS
