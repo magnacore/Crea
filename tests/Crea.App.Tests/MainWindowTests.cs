@@ -240,7 +240,11 @@ public sealed class MainWindowTests(HeadlessSession headless)
             Dispatcher.UIThread.RunJobs();
             // A popup, not an overlay: Chromium's native view is drawn above anything inside the window.
             Assert.True(toast.IsOpen);
-            Assert.Equal("Link saved to youtube.txt.", toast.Child!.GetVisualDescendants().OfType<TextBlock>().Single().Text);
+            TextBlock text = toast.Child!.GetVisualDescendants().OfType<TextBlock>().Single();
+            Assert.Equal("Link saved to youtube.txt.", text.Text);
+            // Easy to read: large white text on the accent colour, not grey on the dark background.
+            Assert.Equal(16, text.FontSize);
+            Assert.Equal(Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(window.FindResource("SystemControlHighlightAccentBrush")).Color, Assert.IsAssignableFrom<Avalonia.Media.ISolidColorBrush>(Assert.IsType<Border>(toast.Child).Background).Color);
 
             window.Hide(); // to the tray, say: the popup must not stay on screen alone
             Dispatcher.UIThread.RunJobs();

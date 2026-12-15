@@ -175,8 +175,11 @@
          and closed in code (UpdateToast), so it never shows while the window is hidden. -->
     <Popup Name="ToastPopup" PlacementTarget="{Binding #RootPanel}" Placement="AnchorAndGravity"
            PlacementAnchor="Bottom" PlacementGravity="Top" VerticalOffset="-24" IsLightDismissEnabled="False">
-      <Border Name="ToastBorder" Padding="16,10" CornerRadius="18" Background="#E0303030">
-        <TextBlock Text="{Binding Toast}" Foreground="White" TextWrapping="Wrap" MaxWidth="600" />
+      <!-- The accent colour, white text, a light edge and a shadow: it stands out on the light and the dark theme. -->
+      <Border Name="ToastBorder" Padding="22,14" CornerRadius="12" Margin="12"
+              Background="{DynamicResource SystemControlHighlightAccentBrush}"
+              BorderBrush="#40FFFFFF" BorderThickness="1" BoxShadow="0 4 18 0 #80000000">
+        <TextBlock Text="{Binding Toast}" Foreground="White" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" MaxWidth="720" />
       </Border>
     </Popup>
   </Panel>
