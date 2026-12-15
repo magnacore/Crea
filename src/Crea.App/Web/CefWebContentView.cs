@@ -31,7 +31,7 @@ public sealed class CefWebContentView : IWebContentView
     /// <param name="allowJavaScript">Whether pages may run scripts (Crea's own pages always need them; web pages follow <c>disable-javascript</c>). Chromium fixes this when the browser is created.</param>
     public CefWebContentView(bool allowJavaScript = true)
     {
-        _browser.Settings.JavaScript = allowJavaScript ? CefState.Enabled : CefState.Disabled;
+        Configure(_browser.Settings, allowJavaScript);
 
         // An empty browser paints white; it stays hidden until it has something to show.
         _browser.IsVisible = false;
@@ -254,6 +254,20 @@ public sealed class CefWebContentView : IWebContentView
             _restoreScroll = null;
             _browser.ExecuteJavaScript("window.scrollTo(0," + y.ToString(CultureInfo.InvariantCulture) + ");", "about:blank", 1);
         }
+    }
+
+    /// <summary>
+    /// The browser's settings: scripts as asked; no zoom bubble. Chromium shows its zoom bubble
+    /// whenever a page's zoom is set from code, and Crea sets it on every page load (zoom is per
+    /// host), so the bubble popped up at every click and could swallow the context menu; liferea's
+    /// WebKit view showed nothing.
+    /// </summary>
+    /// <param name="settings">The browser's settings, before the browser is created.</param>
+    /// <param name="allowJavaScript">Whether pages may run scripts.</param>
+    internal static void Configure(CefBrowserSettings settings, bool allowJavaScript)
+    {
+        settings.JavaScript = allowJavaScript ? CefState.Enabled : CefState.Disabled;
+        settings.ChromeZoomBubble = CefState.Disabled;
     }
 
     /// <summary>Chromium's zoom level for a zoom factor: the factor is 1.2 to the power of the level.</summary>

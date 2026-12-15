@@ -160,9 +160,13 @@ public sealed partial class HeadlinesPage : UserControl
         });
 
         ContextMenu menu = new() { ItemsSource = entries };
+        LastItemMenu = menu;
         menu.Open(ItemList);
         e.Handled = true;
     }
+
+    /// <summary>The item menu opened last (tests look into it).</summary>
+    internal ContextMenu? LastItemMenu { get; private set; }
 
     private static MenuItem Entry(string label, Action action, bool literal = false)
     {
