@@ -1,0 +1,9 @@
+{
+  "id": "gnome-keyring",
+  "assembly": "Crea.Plugins.Keyring.dll",
+  "name": "Libsecret Support",
+  "description": "Allow Crea to use libsecret as password store",
+  "authors": [ "Lars Windolf <lars.windolf@gmx.de>", "Bastian Germann <bastiangermann@fishpost.de>", "Crea contributors" ],
+  "copyright": "Copyright © 2012 Lars Windolf",
+  "website": "https://github.com/magnacore/Crea"
+}

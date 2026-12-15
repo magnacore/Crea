@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Crea
+GenericName=Feed Reader
+Comment=Read news feeds and blogs
+Keywords=news;feed;aggregator;blog;podcast;syndication;rss;atom;
+Exec=crea %U
+Icon=crea
+StartupNotify=true
+Terminal=false
+Categories=Network;News;
+MimeType=application/rss+xml;application/atom+xml;application/rdf+xml;x-scheme-handler/feed;

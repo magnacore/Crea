@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unit tests for Crea.Sources. xUnit v3 on the Microsoft Testing Platform (see global.json). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Crea.Sources.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Crea.Sources/Crea.Sources.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The in-memory feed list and test clock of the services tests. -->
+    <Compile Include="../Crea.Services.Tests/Harness.cs" Link="Harness.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

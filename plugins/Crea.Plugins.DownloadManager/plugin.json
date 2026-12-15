@@ -1,0 +1,10 @@
+{
+  "id": "download-manager",
+  "assembly": "Crea.Plugins.DownloadManager.dll",
+  "name": "Download Manager",
+  "description": "Allows downloading multiple files concurrently",
+  "hidden": true,
+  "authors": [ "Lars Windolf <lars.windolf@gmx.de>", "Crea contributors" ],
+  "copyright": "Copyright © 2024-2026 Lars Windolf",
+  "website": "https://github.com/magnacore/Crea"
+}

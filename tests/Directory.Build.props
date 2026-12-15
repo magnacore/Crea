@@ -1,0 +1,8 @@
+<Project>
+  <!-- Test projects: the repository's settings, plus English text whatever the machine's language. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <Compile Include="$(MSBuildThisFileDirectory)TestCulture.cs" Link="TestCulture.cs" />
+  </ItemGroup>
+</Project>

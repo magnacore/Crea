@@ -1,0 +1,37 @@
+<Project>
+  <!-- Central Package Management: every NuGet version is pinned here and only here. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <!-- Avalonia stays on 11.3: CefGlue.Next.Avalonia is built against 11.3 and fails on 12
+       (TypeLoadException for Avalonia.Input.GotFocusEventArgs, verified in the phase 0 spike). -->
+  <ItemGroup Label="UI">
+    <PackageVersion Include="Avalonia" Version="11.3.23" />
+    <PackageVersion Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageVersion Include="CefGlue.Next.Avalonia" Version="156.8078.80" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="Avalonia.Headless" Version="11.3.23" />
+    <!-- D-Bus for Linux integration (theme portal now; notifications and the feed reader interface later),
+         pinned to the version Avalonia.FreeDesktop uses, so the app loads one copy. -->
+    <PackageVersion Include="Tmds.DBus.Protocol" Version="0.21.3" />
+  </ItemGroup>
+
+  <ItemGroup Label="Core">
+    <PackageVersion Include="AngleSharp" Version="1.11.1" />
+    <!-- Rendering: item content sanitizing and article extraction (a C# port of Readability). -->
+    <PackageVersion Include="HtmlSanitizer" Version="11.0.88" />
+    <PackageVersion Include="SmartReader" Version="0.11.1" />
+    <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <!-- SkiaSharp is pinned to the version Avalonia 11.3 uses, so the app loads one copy. -->
+    <PackageVersion Include="SkiaSharp" Version="2.88.9" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="2.88.9" />
+  </ItemGroup>
+
+  <ItemGroup Label="Tests">
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="NSubstitute" Version="6.2.0" />
+  </ItemGroup>
+</Project>

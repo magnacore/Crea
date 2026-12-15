@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unit tests for the bundled plugins against a fake plugin context; Avalonia work runs in a
+       headless session. xUnit v3 on the Microsoft Testing Platform (see global.json). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Crea.Plugins.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Avalonia.Headless" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Crea.Sdk/Crea.Sdk.csproj" />
+    <ProjectReference Include="../../src/Crea.Core/Crea.Core.csproj" />
+    <ProjectReference Include="../../plugins/Crea.Plugins.TrayIcon/Crea.Plugins.TrayIcon.csproj" />
+    <ProjectReference Include="../../plugins/Crea.Plugins.Notifications/Crea.Plugins.Notifications.csproj" />
+    <ProjectReference Include="../../plugins/Crea.Plugins.Keyring/Crea.Plugins.Keyring.csproj" />
+    <ProjectReference Include="../../plugins/Crea.Plugins.DownloadManager/Crea.Plugins.DownloadManager.csproj" />
+    <ProjectReference Include="../../plugins/Crea.Plugins.AddBookmarkSite/Crea.Plugins.AddBookmarkSite.csproj" />
+    <ProjectReference Include="../../plugins/Crea.Plugins.OpenWebsite/Crea.Plugins.OpenWebsite.csproj" />
+    <ProjectReference Include="../../plugins/Crea.Plugins.GetFocus/Crea.Plugins.GetFocus.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

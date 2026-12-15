@@ -3,6 +3,7 @@ bin/
 obj/
 artifacts/
 publish/
+dist/
 *.AppImage
 
 # IDE and OS

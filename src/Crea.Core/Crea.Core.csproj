@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Crea's domain model and the text, URI, date and markup utilities every other system uses.
+       No UI, storage or network dependencies. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AngleSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Core.Tests" />
+    <InternalsVisibleTo Include="Crea.Storage" />
+  </ItemGroup>
+</Project>

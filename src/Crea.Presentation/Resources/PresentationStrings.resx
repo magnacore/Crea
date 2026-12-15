@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-visible strings of the main window logic. Translations go in PresentationStrings.<culture>.resx. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Crea</value>
+    <comment>Window title.</comment>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>Updating ({0} / {1}) ...</value>
+    <comment>Header subtitle while feeds update (done / total).</comment>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>Crea is in offline mode. No update possible.</value>
+    <comment>Toast for Update All while offline.</comment>
+  </data>
+  <data name="Headlines" xml:space="preserve">
+    <value>Headlines</value>
+    <comment>First tab: the item list and item view.</comment>
+  </data>
+  <data name="Untitled" xml:space="preserve">
+    <value>Untitled</value>
+    <comment>Tab without a title.</comment>
+  </data>
+  <data name="UpdateMonitor" xml:space="preserve">
+    <value>Update Monitor</value>
+    <comment>Update monitor tab.</comment>
+  </data>
+  <data name="ConfirmMarkAllReadTitle" xml:space="preserve">
+    <value>Mark All As Read</value>
+    <comment>Confirmation title.</comment>
+  </data>
+  <data name="ConfirmMarkAllRead" xml:space="preserve">
+    <value>Are you sure you want to mark all items in {0} as read ?</value>
+    <comment>Confirmation of mark all read.</comment>
+  </data>
+  <data name="ConfirmDeleteTitle" xml:space="preserve">
+    <value>Deletion Confirmation</value>
+    <comment>Confirmation title.</comment>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>Are you sure that you want to delete "{0}" and its contents?</value>
+    <comment>Confirmation of deleting a folder.</comment>
+  </data>
+  <data name="ConfirmDeleteFeed" xml:space="preserve">
+    <value>Are you sure that you want to delete "{0}"?</value>
+    <comment>Confirmation of deleting a feed.</comment>
+  </data>
+  <data name="DuplicateSubscriptionTitle" xml:space="preserve">
+    <value>Duplicate Subscription</value>
+    <comment>Confirmation title.</comment>
+  </data>
+  <data name="DuplicateSubscription" xml:space="preserve">
+    <value>Are you sure that you want to add a new subscription with URL "{0}"? Another subscription with the same URL already exists ("{1}").</value>
+    <comment>Confirmation of a duplicate subscription. {0} address, {1} existing title.</comment>
+  </data>
+  <data name="AllFeeds" xml:space="preserve">
+    <value>all feeds</value>
+    <comment>Stands for the whole feed list in the mark all read confirmation.</comment>
+  </data>
+  <data name="AcceptOk" xml:space="preserve">
+    <value>_OK</value>
+    <comment>Confirmation button.</comment>
+  </data>
+  <data name="AcceptDelete" xml:space="preserve">
+    <value>_Delete</value>
+    <comment>Confirmation button.</comment>
+  </data>
+  <data name="AcceptAdd" xml:space="preserve">
+    <value>_Add</value>
+    <comment>Confirmation button.</comment>
+  </data>
+  <data name="NoDownloadPlugin" xml:space="preserve">
+    <value>No download plugin is active. Enable one in Preferences → Plugins.</value>
+    <comment>Toast for Save Link As without a download plugin.</comment>
+  </data>
+  <data name="HelpTopics" xml:space="preserve">
+    <value>Help Topics</value>
+    <comment>Title of the help tab.</comment>
+  </data>
+  <data name="NoItemSelected" xml:space="preserve">
+    <value>No item has been selected</value>
+    <comment>Toast when an item action finds no selected item.</comment>
+  </data>
+  <data name="NoItemLink" xml:space="preserve">
+    <value>This item has no link.</value>
+    <comment>Toast when an item without link is opened.</comment>
+  </data>
+  <data name="SearchResult" xml:space="preserve">
+    <value>Search Result: {0}</value>
+    <comment>Title of the search results.</comment>
+  </data>
+  <data name="NewFeedTitle" xml:space="preserve">
+    <value>New Feed</value>
+    <comment>Simple subscription dialog title.</comment>
+  </data>
+  <data name="AcceptApply" xml:space="preserve">
+    <value>_Apply</value>
+    <comment>Dialog button.</comment>
+  </data>
+  <data name="AcceptCreate" xml:space="preserve">
+    <value>_Create</value>
+    <comment>Dialog button.</comment>
+  </data>
+  <data name="AcceptFind" xml:space="preserve">
+    <value>Find</value>
+    <comment>Advanced search button.</comment>
+  </data>
+  <data name="PropertiesTitle" xml:space="preserve">
+    <value>Properties</value>
+    <comment>Subscription properties dialog title.</comment>
+  </data>
+  <data name="SuggestedIntervalOne" xml:space="preserve">
+    <value>The provider of this feed suggests an update interval of {0} minute.</value>
+    <comment>{0} minutes (singular).</comment>
+  </data>
+  <data name="SuggestedInterval" xml:space="preserve">
+    <value>The provider of this feed suggests an update interval of {0} minutes.</value>
+    <comment>{0} minutes.</comment>
+  </data>
+  <data name="NoSuggestedInterval" xml:space="preserve">
+    <value>This feed specifies no default update interval.</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>minutes</value>
+    <comment>Interval unit.</comment>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>hours</value>
+    <comment>Interval unit.</comment>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>days</value>
+    <comment>Interval unit.</comment>
+  </data>
+  <data name="NewFolderTitle" xml:space="preserve">
+    <value>New Folder</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="FolderName" xml:space="preserve">
+    <value>Folder Name</value>
+    <comment>Field label.</comment>
+  </data>
+  <data name="RenameTitle" xml:space="preserve">
+    <value>Rename</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="NewName" xml:space="preserve">
+    <value>New name</value>
+    <comment>Field label.</comment>
+  </data>
+  <data name="CreateNewsBinTitle" xml:space="preserve">
+    <value>Create News Bin</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="NewsBinPropertiesTitle" xml:space="preserve">
+    <value>News Bin Properties</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="SearchFolderPropertiesTitle" xml:space="preserve">
+    <value>Search Folder Properties</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="AdvancedSearchTitle" xml:space="preserve">
+    <value>Advanced Search</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="SavedSearch" xml:space="preserve">
+    <value>Saved Search</value>
+    <comment>Title of a search saved from the advanced search.</comment>
+  </data>
+  <data name="RuleItem" xml:space="preserve">
+    <value>Item</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleItemTitle" xml:space="preserve">
+    <value>Item title</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleItemBody" xml:space="preserve">
+    <value>Item body</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleItemAuthor" xml:space="preserve">
+    <value>Item author</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleReadStatus" xml:space="preserve">
+    <value>Read status</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleFlagStatus" xml:space="preserve">
+    <value>Flag status</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleEnclosure" xml:space="preserve">
+    <value>Enclosure</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RulePodcast" xml:space="preserve">
+    <value>Podcast</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleCategory" xml:space="preserve">
+    <value>Category</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleFeedTitle" xml:space="preserve">
+    <value>Feed title</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleFeedSource" xml:space="preserve">
+    <value>Feed source</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleParentFolder" xml:space="preserve">
+    <value>Parent folder title</value>
+    <comment>Rule type.</comment>
+  </data>
+  <data name="RuleDoesContain" xml:space="preserve">
+    <value>does contain</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleDoesNotContain" xml:space="preserve">
+    <value>does not contain</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsUnread" xml:space="preserve">
+    <value>is unread</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsRead" xml:space="preserve">
+    <value>is read</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsFlagged" xml:space="preserve">
+    <value>is flagged</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsUnflagged" xml:space="preserve">
+    <value>is unflagged</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIncluded" xml:space="preserve">
+    <value>included</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleNotIncluded" xml:space="preserve">
+    <value>not included</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsSet" xml:space="preserve">
+    <value>is set</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="RuleIsNotSet" xml:space="preserve">
+    <value>is not set</value>
+    <comment>Rule logic.</comment>
+  </data>
+  <data name="ForceUpdateTitle" xml:space="preserve">
+    <value>Feed update back-off</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="ForceUpdate" xml:space="preserve">
+    <value>The subscription indicates not to update more often than every {0} {1}!</value>
+    <comment>{0} number, {1} unit.</comment>
+  </data>
+  <data name="AcceptForceUpdate" xml:space="preserve">
+    <value>_Force Update</value>
+    <comment>Dialog button.</comment>
+  </data>
+  <data name="AuthTitle" xml:space="preserve">
+    <value>Authentication required</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="AuthPrompt" xml:space="preserve">
+    <value>Credentials requested by "{0}" ({1}):</value>
+    <comment>{0} title, {1} address.</comment>
+  </data>
+  <data name="UnknownSource" xml:space="preserve">
+    <value>Unknown source</value>
+  </data>
+  <data name="PreferencesTitle" xml:space="preserve">
+    <value>Crea Preferences</value>
+    <comment>Dialog title.</comment>
+  </data>
+  <data name="SkimSpace" xml:space="preserve">
+    <value>Space</value>
+    <comment>Skim key choice.</comment>
+  </data>
+  <data name="SkimCtrlSpace" xml:space="preserve">
+    <value>&lt;Ctrl&gt; Space</value>
+    <comment>Skim key choice.</comment>
+  </data>
+  <data name="SkimAltSpace" xml:space="preserve">
+    <value>&lt;Alt&gt; Space</value>
+    <comment>Skim key choice.</comment>
+  </data>
+  <data name="NormalView" xml:space="preserve">
+    <value>Normal View</value>
+    <comment>View mode choice.</comment>
+  </data>
+  <data name="WideView" xml:space="preserve">
+    <value>Wide View</value>
+    <comment>View mode choice.</comment>
+  </data>
+  <data name="AutomaticView" xml:space="preserve">
+    <value>Automatic</value>
+    <comment>View mode choice.</comment>
+  </data>
+  <data name="DefaultBrowser" xml:space="preserve">
+    <value>Default Browser</value>
+    <comment>Browser choice.</comment>
+  </data>
+  <data name="ManualBrowser" xml:space="preserve">
+    <value>Manual</value>
+    <comment>Browser choice.</comment>
+  </data>
+  <data name="ExportItemsTitle" xml:space="preserve">
+    <value>Save items to file</value>
+    <comment>File chooser title.</comment>
+  </data>
+  <data name="RssFiles" xml:space="preserve">
+    <value>RSS 2.0 files</value>
+    <comment>File type.</comment>
+  </data>
+  <data name="ExportItemsFailed" xml:space="preserve">
+    <value>Failed to create feed file: {0}</value>
+    <comment>{0} reason.</comment>
+  </data>
+  <data name="BrowserCommandFailed" xml:space="preserve">
+    <value>Browser command failed: {0}</value>
+    <comment>{0} reason.</comment>
+  </data>
+  <data name="NotAWebAddress" xml:space="preserve">
+    <value>Only web addresses can be subscribed to from a page: {0}</value>
+    <comment>{0} the address.</comment>
+  </data>
+  <data name="SelectSourceTitle" xml:space="preserve">
+    <value>Select source</value>
+    <comment>Title of the dialog choosing a node source type (liferea string).</comment>
+  </data>
+  <data name="NewAccountTitle" xml:space="preserve">
+    <value>New Account</value>
+    <comment>Title of the dialog adding an online account (liferea string).</comment>
+  </data>
+  <data name="NewOpmlSourceTitle" xml:space="preserve">
+    <value>New OPML Source</value>
+    <comment>Title of the dialog adding an OPML source (liferea string).</comment>
+  </data>
+  <data name="OpmlSourcePrompt" xml:space="preserve">
+    <value>Please specify a local file or an URL pointing to a valid OPML feed list.</value>
+    <comment>OPML source dialog text (liferea string).</comment>
+  </data>
+  <data name="ChooseOpmlFile" xml:space="preserve">
+    <value>Choose OPML File</value>
+    <comment>File chooser title (liferea string).</comment>
+  </data>
+  <data name="OpmlFiles" xml:space="preserve">
+    <value>OPML Files</value>
+    <comment>File chooser filter (liferea string).</comment>
+  </data>
+  <data name="OptionNeedsValue" xml:space="preserve">
+    <value>Missing argument for {0}</value>
+    <comment>Command line error.</comment>
+  </data>
+  <data name="BadWindowState" xml:space="preserve">
+    <value>Unknown main window state '{0}': use 'shown' or 'hidden'.</value>
+    <comment>Command line error.</comment>
+  </data>
+  <data name="UnknownOption" xml:space="preserve">
+    <value>Unknown option {0}</value>
+    <comment>Command line error (GLib wording).</comment>
+  </data>
+  <data name="HelpUsage" xml:space="preserve">
+    <value>Usage</value>
+    <comment>Command line help.</comment>
+  </data>
+  <data name="HelpSyntax" xml:space="preserve">
+    <value>[OPTION…] [URI…]</value>
+    <comment>Command line help: the program's arguments.</comment>
+  </data>
+  <data name="HelpOptions" xml:space="preserve">
+    <value>Help Options</value>
+    <comment>Command line help group (GLib).</comment>
+  </data>
+  <data name="HelpHelp" xml:space="preserve">
+    <value>Show help options</value>
+    <comment>Command line help (GLib).</comment>
+  </data>
+  <data name="HelpAll" xml:space="preserve">
+    <value>Show all help options</value>
+    <comment>Command line help (GLib).</comment>
+  </data>
+  <data name="HelpDebug" xml:space="preserve">
+    <value>Print debugging messages for the given topic</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="HelpApplicationOptions" xml:space="preserve">
+    <value>Application Options</value>
+    <comment>Command line help group (GLib).</comment>
+  </data>
+  <data name="HelpStateArg" xml:space="preserve">
+    <value>STATE</value>
+    <comment>Command line help: argument name (liferea string).</comment>
+  </data>
+  <data name="HelpWindowState" xml:space="preserve">
+    <value>Start Crea with its main window in STATE. STATE may be `shown' or `hidden'</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="HelpVersion" xml:space="preserve">
+    <value>Show version information and exit</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="HelpUriArg" xml:space="preserve">
+    <value>uri</value>
+    <comment>Command line help: argument name (liferea string).</comment>
+  </data>
+  <data name="HelpAddFeed" xml:space="preserve">
+    <value>Add a new subscription</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="HelpMan" xml:space="preserve">
+    <value>Print the manual page and exit</value>
+    <comment>--man in --help.</comment>
+  </data>
+  <data name="HelpClean" xml:space="preserve">
+    <value>With --man: describe the default folders, not this machine's</value>
+    <comment>--clean in --help.</comment>
+  </data>
+  <data name="CleanNeedsMan" xml:space="preserve">
+    <value>--clean only applies to --man</value>
+    <comment>Command line error.</comment>
+  </data>
+  <data name="HelpDisablePlugins" xml:space="preserve">
+    <value>Start with all plugins disabled</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugAll" xml:space="preserve">
+    <value>Print debugging messages of all types</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugCache" xml:space="preserve">
+    <value>Print debugging messages for the cache handling</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugConf" xml:space="preserve">
+    <value>Print debugging messages for the configuration handling</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugDb" xml:space="preserve">
+    <value>Print debugging messages of the database handling</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugGui" xml:space="preserve">
+    <value>Print debugging messages of all GUI functions</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugHtml" xml:space="preserve">
+    <value>Enables HTML rendering debugging. Each time Crea renders HTML output it will also dump the generated HTML into the cache folder as output.html</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugNet" xml:space="preserve">
+    <value>Print debugging messages of all network activity</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugParsing" xml:space="preserve">
+    <value>Print debugging messages of all parsing functions</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugUpdate" xml:space="preserve">
+    <value>Print debugging messages of the feed update processing</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="DebugVfolder" xml:space="preserve">
+    <value>Print debugging messages of the search folder matching</value>
+    <comment>Command line help (liferea string).</comment>
+  </data>
+  <data name="NotSubscribable" xml:space="preserve">
+    <value>Only web addresses and local files can be subscribed to from outside Crea: {0}</value>
+    <comment>Toast for a refused --add-feed, argument, second start or D-Bus Subscribe.</comment>
+  </data>
+  <data name="HelpHint" xml:space="preserve">
+    <value>Run '{0} --help' to see a full list of available command line options.</value>
+    <comment>Command line error hint (GLib wording).</comment>
+  </data>
+  <data name="BookmarkAt" xml:space="preserve">
+    <value>_Bookmark at {0}</value>
+    <comment>Item menu: post the item's link to the chosen bookmark site (liferea string).</comment>
+  </data>
+</root>

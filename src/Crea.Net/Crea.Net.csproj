@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The update pipeline: fetching feeds over HTTP, files, commands and gopher, the parallel
+       update queue, subscription update logic and favicons (liferea's update*.c, net.c,
+       subscription.c, favicon.c, subscription_icon.c). -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Net</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Crea.Core/Crea.Core.csproj" />
+    <ProjectReference Include="../Crea.Parsing/Crea.Parsing.csproj" />
+    <ProjectReference Include="../Crea.Platform/Crea.Platform.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Favicons: decoding, scaling and PNG encoding. -->
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Net.Tests" />
+  </ItemGroup>
+</Project>

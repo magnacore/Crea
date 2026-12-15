@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-visible strings of Crea.Parsing. Translations go in ParsingStrings.<culture>.resx. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NoRssHeader" xml:space="preserve">
+    <value>Could not find RDF/RSS header!</value>
+    <comment>Parse error shown for a document that looked like RSS but has no rss, RDF or Channel root.</comment>
+  </data>
+  <data name="EmptyInput" xml:space="preserve">
+    <value>Empty input!</value>
+    <comment>Parse error: the download was empty.</comment>
+  </data>
+  <data name="Website" xml:space="preserve">
+    <value>Website</value>
+    <comment>Link text after a feed author's name, pointing to their website.</comment>
+  </data>
+  <data name="InvalidAtomText" xml:space="preserve">
+    <value>This attribute was invalidly specified in this Atom feed.</value>
+    <comment>Shown instead of an Atom text whose type is unknown.</comment>
+  </data>
+</root>

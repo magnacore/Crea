@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Application services above the systems: the feed list (structure, counters, saving,
+       startup), merging downloads, item state, search folders, news bins, comments, item
+       enrichment, the item list and item history (liferea's feedlist.c, itemset.c,
+       item_state.c, itemlist.c, vfolder*.c, newsbin.c, comments.c, item_history.c). -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Services</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Crea.Core/Crea.Core.csproj" />
+    <ProjectReference Include="../Crea.Net/Crea.Net.csproj" />
+    <ProjectReference Include="../Crea.Opml/Crea.Opml.csproj" />
+    <ProjectReference Include="../Crea.Parsing/Crea.Parsing.csproj" />
+    <ProjectReference Include="../Crea.Platform/Crea.Platform.csproj" />
+    <ProjectReference Include="../Crea.Rendering/Crea.Rendering.csproj" />
+    <ProjectReference Include="../Crea.Sdk/Crea.Sdk.csproj" />
+    <ProjectReference Include="../Crea.Storage/Crea.Storage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- liferea's default feed lists (opml/feedlist_<lang>.opml), used when there is no feed list yet. -->
+    <EmbeddedResource Include="DefaultFeedLists/*.opml" LogicalName="DefaultFeedLists.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Services.Tests" />
+  </ItemGroup>
+</Project>

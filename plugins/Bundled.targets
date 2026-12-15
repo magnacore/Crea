@@ -1,0 +1,25 @@
+<Project>
+  <!-- The plugins Crea ships (liferea's bundled plugins), imported by Crea.App and by Crea.App.Tests.
+       Built, never referenced: each one's build output is copied to $(OutDir)plugins/<id>, where the
+       plugin engine finds it like any plugin. build.sh publish publishes the same folders. -->
+  <ItemGroup>
+    <BundledPlugin Include="$(MSBuildThisFileDirectory)Crea.Plugins.TrayIcon/Crea.Plugins.TrayIcon.csproj" PluginId="trayicon" />
+    <BundledPlugin Include="$(MSBuildThisFileDirectory)Crea.Plugins.Notifications/Crea.Plugins.Notifications.csproj" PluginId="libnotify" />
+    <BundledPlugin Include="$(MSBuildThisFileDirectory)Crea.Plugins.Keyring/Crea.Plugins.Keyring.csproj" PluginId="gnome-keyring" />
+    <BundledPlugin Include="$(MSBuildThisFileDirectory)Crea.Plugins.DownloadManager/Crea.Plugins.DownloadManager.csproj" PluginId="download-manager" />
+    <BundledPlugin Include="$(MSBuildThisFileDirectory)Crea.Plugins.AddBookmarkSite/Crea.Plugins.AddBookmarkSite.csproj" PluginId="add-bookmark-site" />
+    <BundledPlugin Include="$(MSBuildThisFileDirectory)Crea.Plugins.OpenWebsite/Crea.Plugins.OpenWebsite.csproj" PluginId="open-website" />
+    <BundledPlugin Include="$(MSBuildThisFileDirectory)Crea.Plugins.GetFocus/Crea.Plugins.GetFocus.csproj" PluginId="getfocus" />
+    <!-- Private="false": the plugins' own files (plugin.json) stay out of the app's output and publish
+         folders; only CopyBundledPlugins puts them, each in its own folder. -->
+    <ProjectReference Include="@(BundledPlugin)" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CopyBundledPlugins" AfterTargets="Build">
+    <ItemGroup>
+      <!-- Recursive: each language's translations sit in a subfolder (de/, fr/, ...). -->
+      <_CreaPluginFile Include="%(BundledPlugin.RootDir)%(BundledPlugin.Directory)bin/$(Configuration)/$(TargetFramework)/**/*" PluginId="%(BundledPlugin.PluginId)" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_CreaPluginFile)" DestinationFiles="@(_CreaPluginFile->'$(OutDir)plugins/%(PluginId)/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

@@ -1,0 +1,83 @@
+# Crea on the three systems it runs on: build and test everywhere, then the packages each system
+# makes and can start (the AppImage on Linux, the zip on Windows). Everything goes through
+# build.sh, as on a developer's machine. Nothing is published from here: releases are
+# ./build.sh release, run by hand.
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      # The runner has no FUSE mount for AppImages; their runtime unpacks itself instead.
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+      - name: Test
+        run: ./build.sh test
+      - name: Tools for the AppImage
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y desktop-file-utils
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$HOME/.local/bin/appimagetool" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x "$HOME/.local/bin/appimagetool"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: AppImage
+        run: ./build.sh appimage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crea-linux-x64-appimage
+          path: dist/*.AppImage
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+      - name: Test
+        run: ./build.sh test
+      # Here the published crea.exe is started (--version), which a zip built on Linux cannot be.
+      - name: Zip
+        run: CREA_RID=win-x64 ./build.sh zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crea-win-x64-zip
+          path: dist/*.zip
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: "**/packages.lock.json"
+      # No package yet: the .app needs the macOS workload (TODO.md phase 15).
+      - name: Test
+        run: ./build.sh test

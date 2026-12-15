@@ -25,11 +25,15 @@ Decided with the user; change only with their agreement.
 - UI: Avalonia **11.3** + CommunityToolkit.Mvvm. Avalonia 12 is blocked: CefGlue.Next.Avalonia is built against 11.3 and throws `TypeLoadException` (`Avalonia.Input.GotFocusEventArgs`) on 12.
 - Web content: bundled Chromium via `CefGlue.Next.Avalonia`, used only behind Crea's own web-view abstraction so the engine can be swapped.
 - Storage: Microsoft.Data.Sqlite with hand-written SQL mirroring liferea's schema; settings as JSON with liferea's GSettings keys.
-- Parsing: `XmlReader`/LINQ to XML with DTDs ignored and no resolver; AngleSharp for HTML; HtmlSanitizer for item content; System.Text.Json.
+- Parsing: `XmlReader`/LINQ to XML with no resolver (nothing is ever fetched or read from disk) and entity expansion capped; internal DTD subsets are processed as libxml2 does. AngleSharp for HTML; HtmlSanitizer for item content; System.Text.Json.
 - Network: `IHttpClientFactory`, `System.Threading.Channels` update queue with bounded parallelism.
+- Images: SkiaSharp at the version Avalonia ships (favicon decoding and scaling in `Crea.Net`).
+- Linux D-Bus: Tmds.DBus.Protocol at the version Avalonia ships (`Crea.Platform`: the theme portal now, notifications and the feed reader interface later).
+- UI logic: `Crea.Presentation` holds the window's view models without any toolkit type, so they are unit-tested; `Crea.App` draws them with Avalonia.
+- Rendering: item, feed, update monitor and gopher pages are built in C# (`Crea.Rendering`, AngleSharp, HtmlSanitizer); article extraction with SmartReader (a C# port of Readability). The web view only shows them.
 - Composition: Microsoft.Extensions.DependencyInjection, Logging, Options.
 - Plugins: `Crea.Sdk` contracts loaded through collectible `AssemblyLoadContext`s.
-- Tests: xUnit v3, NSubstitute, Avalonia.Headless.XUnit.
+- Tests: xUnit v3 on the Microsoft Testing Platform (opted in via `global.json`), NSubstitute, Avalonia.Headless (sessions driven from xUnit v3; the Avalonia.Headless.XUnit integration targets xUnit v2).
 - Releases: Linux AppImage first; Windows and macOS packages later (TODO.md phase 15).
 - License: GPL-2.0-or-later (`COPYING`), as a port of liferea's GPL source.
 
@@ -50,7 +54,7 @@ Decided with the user; change only with their agreement.
 - Do not install anything on the computer. If you need any software, let the user know and she will install it and let you know.
 - The remote is <https://github.com/magnacore/Crea>, public, default branch `main`. Push when asked to; do not push unasked, and never force-push a published branch or tag.
 - Only `/home/manuj/Projects/Crea/Crea/` is a git repository.
-- Run `./build.sh publish` after merging, or `crea` keeps running the previous binary.
+- Run `./build.sh publish` after merging, or `crea` keeps running the previous binary. It writes only to `publish/<rid>/`; the user installs and tests that build themselves, so never install it anywhere.
 - Release with `./build.sh release`, never by hand. It refuses on a dirty tree, an untagged `HEAD`, a tag that disagrees with `<Version>`, a tag already released, a version mismatch between the binary and its package, a packaged manual that is not what `--clean --man` produces, or an AppImage that will not start. `--dry-run` does everything except publish.
 - Never risk data. No forced or lazy unmounts, no overwrite without a check, and read a file before deleting or replacing it.
 - If you come across an important piece of learning that will be beneficial in the future, turn it into a skill ans save in project folder, not outside it.
@@ -150,6 +154,8 @@ When the user requests a durable behavior change, record it here or in the relev
 - Item and web views use bundled Chromium, not the OS web view.
 - macOS shortcuts use Cmd where liferea uses Ctrl.
 - `./build.sh release` ships the Linux AppImage first.
+- `./build.sh publish` must not install a launcher or copy anything outside the repo; the user installs builds themselves.
+- Theme: follow the OS light/dark setting (on Linux the `org.freedesktop.appearance color-scheme` portal value); when the OS states no preference or cannot be read, use dark. Applies to the Avalonia UI and to rendered pages (`prefers-color-scheme`), in every package including the AppImage.
 - Never commit the user's personal OPML exports; tests use synthetic fixtures or an opt-in path.
 
 ## Child DOX Index
@@ -157,9 +163,15 @@ When the user requests a durable behavior change, record it here or in the relev
 This file (`AGENT.md`, imported by `../CLAUDE.md`) is the root DOX doc; child docs are named `AGENTS.md`.
 
 - `TODO.md` — phase-by-phase work list; the resume point for every session.
-- `build.sh` — build, test, publish and release driver (repo root, owned here).
+- `build.sh` — build, test, publish and release driver (repo root, owned here). `publish` is self-contained ReadyToRun with its own intermediates under `artifacts/`, staged and swapped in only after the binary reports `Crea <Version>` for `--version`. `appimage` packages that folder into `dist/Crea-<version>-<arch>.AppImage` (manual from `--clean --man`, desktop entry, icon) and runs the image. `release [--dry-run]` refuses a dirty tree, an untagged `HEAD`, a tag other than `v<Version>`, a tag already released, a build that dirties the tree, a binary or image reporting another version, and a packaged manual that is not what `--clean --man` prints; it also attaches the Windows zip (its version read from the zip, since Linux cannot start it) and `SHA256SUMS`, and publishes with `gh release create --verify-tag`. `translations` re-imports liferea's catalogues. `CREA_RID=win-x64 ./build.sh zip` cross-publishes the Windows build into `dist/Crea-<version>-win-x64.zip` (the binary is started only where it can run: CI's Windows job).
+- `.github/workflows/ci.yml` — CI through `build.sh` on Linux (test, AppImage), Windows (test, zip with `crea.exe --version`) and macOS (test); uploads the packages as artifacts, never publishes. Runs on push to `main`/`develop` and on pull requests.
+- `packaging/linux/` — the desktop entry (`crea.desktop`, the id notifications name) and the icon (`crea.svg`, the tray icon's design) the AppImage carries.
 - `src/AGENTS.md` — production projects: layout, project boundaries, coding rules.
 - `docs/AGENTS.md` — liferea reference inventories and the divergence log.
-- `.claude/skills/` — project skills distilled from hard-won lessons (`cefglue-avalonia`: hosting Chromium).
+- `plugins/AGENTS.md` — plugins built in this repository: the sample and liferea's bundled plugins, ported (`Bundled.targets`).
+- `tests/AGENTS.md` — test projects, fixtures and the mutation-control workflow.
+- `tools/mutate.sh` — the mutation control every fix ends with (usage in `tests/AGENTS.md`).
+- `tools/import-translations.py` — liferea's translations into the generated `<Name>Strings.<culture>.resx` files (`./build.sh translations`).
+- `.claude/skills/` — project skills distilled from hard-won lessons (`cefglue-avalonia`: hosting Chromium, keys in pages, schemes, shutdown, running the app against a throwaway profile).
 
-Root-owned files: `Crea.slnx`, `global.json`, `Directory.Build.props`, `Directory.Packages.props` (all package versions), `.editorconfig` (style rules, including the `var` ban), `.gitignore`, `COPYING`.
+Root-owned files: `README.md` (what Crea is, install, build; for people finding it on GitHub), `Crea.slnx`, `global.json`, `Directory.Build.props`, `Directory.Packages.props` (all package versions), `.editorconfig` (style rules, including the `var` ban), `.gitignore`, `COPYING`.

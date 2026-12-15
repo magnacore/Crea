@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-visible strings of the rendered pages. Translations go in RenderingStrings.<culture>.resx. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LinkToPost" xml:space="preserve">
+    <value>Link to post</value>
+    <comment>Item title link when the item has no title.</comment>
+  </data>
+  <data name="Section" xml:space="preserve">
+    <value>Section</value>
+    <comment>Slashdot section label.</comment>
+  </data>
+  <data name="Department" xml:space="preserve">
+    <value>Department</value>
+    <comment>Slashdot department label.</comment>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Author</value>
+    <comment>Item and feed author label.</comment>
+  </data>
+  <data name="Creator" xml:space="preserve">
+    <value>Creator</value>
+    <comment>Item creator label.</comment>
+  </data>
+  <data name="SharedBy" xml:space="preserve">
+    <value>Shared By</value>
+    <comment>Item shared-by label.</comment>
+  </data>
+  <data name="Via" xml:space="preserve">
+    <value>Via</value>
+    <comment>Item via label.</comment>
+  </data>
+  <data name="FiledUnder" xml:space="preserve">
+    <value>Filed under:</value>
+    <comment>Item categories label.</comment>
+  </data>
+  <data name="StarRating" xml:space="preserve">
+    <value>{0} ⭐ ({1} votes)</value>
+    <comment>Average rating and vote count.</comment>
+  </data>
+  <data name="Views" xml:space="preserve">
+    <value>{0} Views</value>
+    <comment>View count.</comment>
+  </data>
+  <data name="CommentCount" xml:space="preserve">
+    <value>{0} Comments</value>
+    <comment>Comment count from slash:comments.</comment>
+  </data>
+  <data name="Likes" xml:space="preserve">
+    <value>{0} Likes</value>
+    <comment>Favourite count.</comment>
+  </data>
+  <data name="Comments" xml:space="preserve">
+    <value>Comments</value>
+    <comment>Comments heading and link.</comment>
+  </data>
+  <data name="CommentsLoading" xml:space="preserve">
+    <value>Loading comments…</value>
+    <comment>Shown while the comment feed is fetched.</comment>
+  </data>
+  <data name="CommentsFailed" xml:space="preserve">
+    <value>The comments could not be loaded: {0}</value>
+    <comment>Shown when the comment feed failed.</comment>
+  </data>
+  <data name="MoreVideos" xml:space="preserve">
+    <value>Other videos</value>
+    <comment>Label of the video choice.</comment>
+  </data>
+  <data name="MoreAudio" xml:space="preserve">
+    <value>Other recordings</value>
+    <comment>Label of the audio choice.</comment>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Source</value>
+    <comment>Feed source label.</comment>
+  </data>
+  <data name="Publisher" xml:space="preserve">
+    <value>Publisher</value>
+    <comment>Feed publisher label.</comment>
+  </data>
+  <data name="Copyright" xml:space="preserve">
+    <value>Copyright</value>
+    <comment>Feed copyright label.</comment>
+  </data>
+  <data name="Topics" xml:space="preserve">
+    <value>Topics:</value>
+    <comment>Feed categories label.</comment>
+  </data>
+  <data name="UnknownAccountType" xml:space="preserve">
+    <value>⛔ Unknown account type '{0}'! This can happen if you downgrade Crea and this version does not support this account type yet or when support for this account type was dropped. You can 'Convert To Local Subscriptions' from the feed list context menu!</value>
+    <comment>Node source of an unknown type.</comment>
+  </data>
+  <data name="LoginFailed" xml:space="preserve">
+    <value>⛔ Account login for '{0}' failed!</value>
+    <comment>Node source login failed.</comment>
+  </data>
+  <data name="CheckCredentials" xml:space="preserve">
+    <value>Please check your credentials!</value>
+    <comment>After a failed login.</comment>
+  </data>
+  <data name="LoginInProgress" xml:space="preserve">
+    <value>⚠️ Account login for '{0}' is in progress...</value>
+    <comment>Node source logging in.</comment>
+  </data>
+  <data name="LoginNotStarted" xml:space="preserve">
+    <value>⚠️ Account login for '{0}' has not yet started.</value>
+    <comment>Node source not logged in yet.</comment>
+  </data>
+  <data name="Discontinued" xml:space="preserve">
+    <value>This feed is discontinued. Crea won't update it anymore.</value>
+    <comment>Discontinued feed (HTTP 410).</comment>
+  </data>
+  <data name="FetchProblem" xml:space="preserve">
+    <value>There was a problem when fetching this subscription!</value>
+    <comment>Error box heading.</comment>
+  </data>
+  <data name="StepAuthentication" xml:space="preserve">
+    <value>1. Authentication</value>
+    <comment>Error checklist step.</comment>
+  </data>
+  <data name="StepDownload" xml:space="preserve">
+    <value>2. Download</value>
+    <comment>Error checklist step.</comment>
+  </data>
+  <data name="StepDiscovery" xml:space="preserve">
+    <value>3. Feed Discovery</value>
+    <comment>Error checklist step.</comment>
+  </data>
+  <data name="StepParsing" xml:space="preserve">
+    <value>4. Parsing</value>
+    <comment>Error checklist step.</comment>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details:</value>
+    <comment>Error details label.</comment>
+  </data>
+  <data name="AuthFailedDetail" xml:space="preserve">
+    <value>Authentication failed. Please check the credentials and try again!</value>
+    <comment>Authentication error detail.</comment>
+  </data>
+  <data name="DownloadErrorDetail" xml:space="preserve">
+    <value>There was an error when downloading the feed source:</value>
+    <comment>Download error detail.</comment>
+  </data>
+  <data name="FilterErrorDetail" xml:space="preserve">
+    <value>There was an error when running the feed filter command:</value>
+    <comment>Filter error detail.</comment>
+  </data>
+  <data name="DiscoveryErrorDetail" xml:space="preserve">
+    <value>The source does not point directly to a feed or a webpage with a link to a feed!</value>
+    <comment>Discovery error detail.</comment>
+  </data>
+  <data name="ParseErrorDetail" xml:space="preserve">
+    <value>Sorry, the feed could not be parsed!</value>
+    <comment>Parse error detail.</comment>
+  </data>
+  <data name="ContactWebmaster" xml:space="preserve">
+    <value>You may want to contact the author/webmaster of the feed about this!</value>
+    <comment>After a parse error.</comment>
+  </data>
+  <data name="FeedLogo" xml:space="preserve">
+    <value>Feed logo</value>
+    <comment>Alternative text of the feed logo.</comment>
+  </data>
+  <data name="Blogroll" xml:space="preserve">
+    <value>Blogroll</value>
+    <comment>Blogroll heading.</comment>
+  </data>
+  <data name="Feed" xml:space="preserve">
+    <value>Feed</value>
+    <comment>Link to a blogroll entry's feed.</comment>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Last updated: {0}</value>
+    <comment>Blogroll date.</comment>
+  </data>
+  <data name="UpdateMonitor" xml:space="preserve">
+    <value>Update Monitor</value>
+    <comment>Update monitor title.</comment>
+  </data>
+  <data name="UpdateMonitorIntro" xml:space="preserve">
+    <value>Each box represents a subscription and color coded update state. Hover to see details.</value>
+    <comment>Update monitor introduction.</comment>
+  </data>
+  <data name="Legend" xml:space="preserve">
+    <value>Legend</value>
+    <comment>Update monitor legend label.</comment>
+  </data>
+  <data name="StateFresh" xml:space="preserve">
+    <value>Fresh, can update now</value>
+    <comment>Legend entry.</comment>
+  </data>
+  <data name="StateFreshHint" xml:space="preserve">
+    <value>This state indicates that the feed is up-to-date and can be updated again right now.</value>
+    <comment>Legend tooltip.</comment>
+  </data>
+  <data name="StateRefrain" xml:space="preserve">
+    <value>Fresh, refrain from update</value>
+    <comment>Legend entry.</comment>
+  </data>
+  <data name="StateRefrainHint" xml:space="preserve">
+    <value>This state indicates the feed is up-to-date and should not yet be pulled again (as requested by the feed author / webmaster)</value>
+    <comment>Legend tooltip.</comment>
+  </data>
+  <data name="StateUpdating" xml:space="preserve">
+    <value>Updating</value>
+    <comment>Legend entry.</comment>
+  </data>
+  <data name="StateOutdated" xml:space="preserve">
+    <value>Outdated</value>
+    <comment>Legend entry.</comment>
+  </data>
+  <data name="StateOutdatedHint" xml:space="preserve">
+    <value>This state indicates that the feed should be updated.</value>
+    <comment>Legend tooltip.</comment>
+  </data>
+  <data name="StateError" xml:space="preserve">
+    <value>Error</value>
+    <comment>Legend entry.</comment>
+  </data>
+  <data name="AccountSync" xml:space="preserve">
+    <value>Account Sync</value>
+    <comment>Update monitor heading.</comment>
+  </data>
+  <data name="NoAccounts" xml:space="preserve">
+    <value>You currently have no accounts configured.</value>
+    <comment>No node sources.</comment>
+  </data>
+  <data name="AccountNotConnected" xml:space="preserve">
+    <value>Not connected yet.</value>
+    <comment>Node source state 0.</comment>
+  </data>
+  <data name="AccountLoggingIn" xml:space="preserve">
+    <value>Logging in...</value>
+    <comment>Node source state 1.</comment>
+  </data>
+  <data name="AccountActive" xml:space="preserve">
+    <value>Active</value>
+    <comment>Node source state 2.</comment>
+  </data>
+  <data name="AccountLoginFailed" xml:space="preserve">
+    <value>Login failed!</value>
+    <comment>Node source state 3.</comment>
+  </data>
+  <data name="AccountCode" xml:space="preserve">
+    <value>code {0}</value>
+    <comment>Other node source states.</comment>
+  </data>
+  <data name="ThreadPools" xml:space="preserve">
+    <value>Thread Pools</value>
+    <comment>Update monitor heading.</comment>
+  </data>
+  <data name="Pool" xml:space="preserve">
+    <value>Pool</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="Pending" xml:space="preserve">
+    <value>Pending</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="Running" xml:space="preserve">
+    <value>Running</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="Max" xml:space="preserve">
+    <value>Max</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="Fetching" xml:space="preserve">
+    <value>Fetching</value>
+    <comment>Update monitor heading.</comment>
+  </data>
+  <data name="Url" xml:space="preserve">
+    <value>URL</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>State</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="Flags" xml:space="preserve">
+    <value>Flags</value>
+    <comment>Table header.</comment>
+  </data>
+  <data name="RequestRunning" xml:space="preserve">
+    <value>running</value>
+    <comment>Request state.</comment>
+  </data>
+  <data name="RequestQueued" xml:space="preserve">
+    <value>queued</value>
+    <comment>Request state.</comment>
+  </data>
+  <data name="HighPriorityLane" xml:space="preserve">
+    <value>high priority requests</value>
+    <comment>Queue lane name.</comment>
+  </data>
+  <data name="NormalLane" xml:space="preserve">
+    <value>normal requests</value>
+    <comment>Queue lane name.</comment>
+  </data>
+  <data name="GopherUnsupported" xml:space="preserve">
+    <value>Crea does not support this Gopher item type for rendering. You can open this link using the floodgap.com proxy:</value>
+    <comment>Unsupported gopher item.</comment>
+  </data>
+  <data name="GopherProxy" xml:space="preserve">
+    <value>open via floodgap.com</value>
+    <comment>Link to the gopher web proxy.</comment>
+  </data>
+</root>

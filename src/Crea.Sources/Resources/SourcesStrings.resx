@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-visible strings of Crea.Sources. Translations go in SourcesStrings.<culture>.resx. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="OpmlSourceName" xml:space="preserve">
+    <value>Planet, BlogRoll, OPML</value>
+    <comment>Node source type in the "Select source" dialog (liferea string).</comment>
+  </data>
+  <data name="OpmlSourceDefaultTitle" xml:space="preserve">
+    <value>New OPML Subscription</value>
+    <comment>Title of a new OPML source until the document names itself (liferea string).</comment>
+  </data>
+  <data name="OpmlUnreadable" xml:space="preserve">
+    <value>Cannot parse downloaded OPML document! {0}</value>
+    <comment>Parse error of an OPML source's document.</comment>
+  </data>
+  <data name="OpmlCommandSkipped" xml:space="preserve">
+    <value>Skipped a subscription that would run a command: {0}</value>
+    <comment>An OPML source's document listed a command as a feed.</comment>
+  </data>
+  <data name="TtrssName" xml:space="preserve">
+    <value>Tiny Tiny RSS</value>
+    <comment>Node source type (liferea string).</comment>
+  </data>
+  <data name="TtrssAddInfo" xml:space="preserve">
+    <value>Please provide your TinyTinyRSS instance and credentials.</value>
+    <comment>Account dialog text for TinyTinyRSS (liferea string).</comment>
+  </data>
+  <data name="TtrssLoginHttpError" xml:space="preserve">
+    <value>Login request failed with HTTP error {0}</value>
+    <comment>TinyTinyRSS login error (liferea string).</comment>
+  </data>
+  <data name="TtrssLoginInvalidJson" xml:space="preserve">
+    <value>Invalid JSON returned on login!</value>
+    <comment>TinyTinyRSS login error (liferea string).</comment>
+  </data>
+  <data name="TtrssNoSession" xml:space="preserve">
+    <value>No session_id found in response!</value>
+    <comment>TinyTinyRSS login error (liferea string).</comment>
+  </data>
+  <data name="TtrssInvalidJson" xml:space="preserve">
+    <value>Could not parse JSON returned by TinyTinyRSS API!</value>
+    <comment>TinyTinyRSS headlines error (liferea string).</comment>
+  </data>
+  <data name="TtrssApiError" xml:space="preserve">
+    <value>TinyTinyRSS API error: {0}</value>
+    <comment>The TinyTinyRSS API answered with an error.</comment>
+  </data>
+  <data name="TtrssNotReachable" xml:space="preserve">
+    <value>TinyTinyRSS HTTP API not reachable!</value>
+    <comment>TinyTinyRSS request error (liferea string).</comment>
+  </data>
+  <data name="TtrssSubscribeFailed" xml:space="preserve">
+    <value>TinyTinyRSS subscribing to feed failed! Check if you really passed a feed URL!</value>
+    <comment>TinyTinyRSS subscribe error (liferea string).</comment>
+  </data>
+  <data name="TtrssUnsubscribeFailed" xml:space="preserve">
+    <value>TinyTinyRSS unsubscribing feed failed!</value>
+    <comment>TinyTinyRSS unsubscribe error (liferea string).</comment>
+  </data>
+  <data name="GoogleReaderName" xml:space="preserve">
+    <value>Google Reader API</value>
+    <comment>Node source type (liferea string).</comment>
+  </data>
+  <data name="MinifluxName" xml:space="preserve">
+    <value>Miniflux</value>
+    <comment>Node source type (liferea string).</comment>
+  </data>
+  <data name="TheOldReaderName" xml:space="preserve">
+    <value>TheOldReader</value>
+    <comment>Node source type (liferea string).</comment>
+  </data>
+  <data name="ReedahName" xml:space="preserve">
+    <value>Reedah</value>
+    <comment>Node source type (liferea string).</comment>
+  </data>
+  <data name="GoogleReaderAddInfo" xml:space="preserve">
+    <value>Please enter the details of the new Google Reader API compatible subscription.</value>
+    <comment>Account dialog text for Google Reader API and Miniflux (liferea string).</comment>
+  </data>
+  <data name="TheOldReaderAddInfo" xml:space="preserve">
+    <value>Please provide your &lt;a href='https://theoldreader.com'&gt;TheOldReader&lt;/a&gt; account credentials.</value>
+    <comment>Account dialog text (liferea string, markup).</comment>
+  </data>
+  <data name="ReedahAddInfo" xml:space="preserve">
+    <value>Please provide your &lt;a href='https://reedah.com'&gt;reedah.com&lt;/a&gt; account credentials.</value>
+    <comment>Account dialog text (liferea string, markup).</comment>
+  </data>
+  <data name="GoogleReaderLoginFailed" xml:space="preserve">
+    <value>Login failed (HTTP {0}): {1}</value>
+    <comment>Google Reader API login error.</comment>
+  </data>
+  <data name="GoogleReaderSubscribeFailed" xml:space="preserve">
+    <value>Subscribing to {0} failed!</value>
+    <comment>Google Reader API subscribe error.</comment>
+  </data>
+  <data name="GoogleReaderInvalidList" xml:space="preserve">
+    <value>The server did not return a subscription list.</value>
+    <comment>Google Reader API list error.</comment>
+  </data>
+  <data name="GoogleReaderInvalidJson" xml:space="preserve">
+    <value>Could not parse JSON returned by Google Reader API!</value>
+    <comment>Google Reader API feed error (liferea string).</comment>
+  </data>
+  <data name="WebDavName" xml:space="preserve">
+    <value>WebDAV Sync</value>
+    <comment>Node source type (liferea string).</comment>
+  </data>
+  <data name="WebDavAddInfo" xml:space="preserve">
+    <value>Setup a synchronization using WebDAV. Please check your WebDAV provider documentation for the exact URL.</value>
+    <comment>Account dialog text (liferea string).</comment>
+  </data>
+  <data name="WebDavNoAddress" xml:space="preserve">
+    <value>The WebDAV address must be a web address.</value>
+    <comment>WebDAV sync without a usable address.</comment>
+  </data>
+  <data name="WebDavCancelled" xml:space="preserve">
+    <value>The update request was cancelled</value>
+    <comment>WebDAV request without an answer (liferea string).</comment>
+  </data>
+  <data name="WebDavInvalidIndex" xml:space="preserve">
+    <value>The WebDAV folder holds no readable index.json.</value>
+    <comment>WebDAV index error.</comment>
+  </data>
+  <data name="NewSubscription" xml:space="preserve">
+    <value>New Subscription</value>
+    <comment>Title of a subscription until its feed is downloaded (liferea string).</comment>
+  </data>
+</root>

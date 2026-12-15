@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- liferea's getfocus plugin: dims the feed list while the pointer is elsewhere. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Plugins.GetFocus</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The SDK and Core come from Crea at run time: reference them without copying them. -->
+    <ProjectReference Include="../../src/Crea.Sdk/Crea.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="../../src/Crea.Core/Crea.Core.csproj" Private="false" ExcludeAssets="runtime" />
+    <!-- Avalonia comes from Crea too. -->
+    <PackageReference Include="Avalonia" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Plugins.Tests" />
+  </ItemGroup>
+</Project>

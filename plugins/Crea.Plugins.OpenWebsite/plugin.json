@@ -1,0 +1,9 @@
+{
+  "id": "open-website",
+  "assembly": "Crea.Plugins.OpenWebsite.dll",
+  "name": "Open Website",
+  "description": "Adds a Tools menu entry that opens a defined website in a new browser tab",
+  "authors": [ "Lars Windolf <lars.windolf@gmx.de>", "Crea contributors" ],
+  "copyright": "Lars Windolf <lars.windolf@gmx.de>",
+  "website": "https://github.com/magnacore/Crea"
+}

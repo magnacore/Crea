@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Headless UI tests for Crea.App: the real App and its dialogs rendered off-screen with Skia,
+       never on the user's desktop. xUnit v3 on the Microsoft Testing Platform (see global.json). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Crea.App.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Avalonia.Headless" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Crea.App/Crea.App.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The runtime harness of the presentation tests (a started CreaRuntime over a temporary profile). -->
+    <Compile Include="../Crea.Presentation.Tests/TestSupport.cs" Link="TestSupport.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- The bundled plugins in plugins/<id>/ beside the tests, as beside the app, for the loading tests. -->
+  <Import Project="../../plugins/Bundled.targets" />
+</Project>

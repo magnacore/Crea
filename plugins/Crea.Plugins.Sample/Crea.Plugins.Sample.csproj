@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A sample plugin for plugin authors (docs/plugins.md): logs how many new items arrive and adds
+       a Tools menu action. Not shipped with Crea. -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Plugins.Sample</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The SDK and Core come from Crea at run time: reference them without copying them. -->
+    <ProjectReference Include="../../src/Crea.Sdk/Crea.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="../../src/Crea.Core/Crea.Core.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

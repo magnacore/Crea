@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User-visible strings of Crea.Services. Translations go in ServicesStrings.<culture>.resx. -->
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NewSubscription" xml:space="preserve">
+    <value>New Subscription</value>
+    <comment>Title of a subscription until its feed is downloaded.</comment>
+  </data>
+  <data name="ExportedFeedDescription" xml:space="preserve">
+    <value>Feed file exported from Crea</value>
+    <comment>Channel description of an "Export Items To File" RSS file.</comment>
+  </data>
+  <data name="ImportedFeedList" xml:space="preserve">
+    <value>Imported feed list</value>
+    <comment>Folder title for an imported OPML file without a title.</comment>
+  </data>
+  <data name="FeedListUnreadable" xml:space="preserve">
+    <value>The feed list {0} could not be read: {1}. A copy of the last good feed list is in {2}.</value>
+    <comment>Startup error; Crea does not start with an unreadable feed list.</comment>
+  </data>
+  <data name="NoDefaultFeedList" xml:space="preserve">
+    <value>No default feed list was found.</value>
+    <comment>Startup error when there is no feed list and no bundled default.</comment>
+  </data>
+  <data name="UnsupportedAddress" xml:space="preserve">
+    <value>Only web addresses can be fetched: {0}</value>
+    <comment>Error shown instead of comments when a feed names a file or command as its comment feed.</comment>
+  </data>
+  <data name="SourceTreeUnreadable" xml:space="preserve">
+    <value>The subscriptions of a node source could not be read from {0}. The file is kept as it is; stored items are not cleaned up until it can be read.</value>
+    <comment>Feed list load problem.</comment>
+  </data>
+  <data name="LoginNotCompleted" xml:space="preserve">
+    <value>Login for '{0}' has not yet completed! Please wait until login is done.</value>
+    <comment>Error box when the user changes a node source that is still logging in (liferea string).</comment>
+  </data>
+  <data name="ConvertedToLocal" xml:space="preserve">
+    <value>The '{0}' subscription was successfully converted to local feeds!</value>
+    <comment>Info box after "Convert To Local Subscriptions..." (liferea string).</comment>
+  </data>
+</root>

@@ -1,0 +1,486 @@
+/**
+ * @file crea.css  Crea rendering stylesheet, ported from liferea.css
+ *
+ * Copyright (C) 2004-2026 Lars Windolf <lars.windolf@gmx.de>
+ * Copyright (C) 2004 delusional <delusional@dx13.co.uk>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
+/* Note: color-wise we follow the Devhelp colors. Idea is to have
+   somewhat consistent GNOME "theme" color. Sadly GTK+4 themes do not
+   provide applications with sensible color information, so all apps
+   have to hard-code stuff */
+
+:root {
+  --text-color: rgb(10, 10, 10);
+  --text-color-light: rgb(120, 120, 120);
+  --primary: rgb(28, 118, 228);
+  --body-bg: #fff;
+  --box-bg: rgba(135, 135, 135, 0.085);
+  --box-radius: 0.35rem;
+  --box-padding: 0.75rem 1.5rem;
+  --box-margin: 0.75rem 0;
+  --box-text-color: #111;
+
+  --error-bg: #ffa;
+
+  --body-font-family: "Red Hat Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+  --body-font-scale: 0.95;
+  --body-font-size: calc(var(--body-font-scale) * clamp(16px, 1vw, 18px));
+  --body-font-weight: normal;
+
+  --preferred-content-width: 90ch; /* The preferred width for the readable content */
+}
+
+/* Crea: the dark theme follows Crea's resolved theme (data-theme on <html>), not the
+   browser's own prefers-color-scheme guess. */
+:root[data-theme="dark"] {
+    --text-color: #ccc;
+    --text-color-light: #a7a7a7;
+    --primary: rgb(144, 194, 255);
+    --body-bg: #121212;
+    --box-bg: rgba(135, 135, 135, 0.1);
+    --box-text-color: #fff;
+    color-scheme: dark;
+}
+
+::selection {
+  color: white;
+  background: var(--primary);
+}
+
+body {
+  font: 16px/1.5 var(--body-font-family);
+  font-weight: var(--body-font-weight);
+  font-size: var(--body-font-size);
+  padding:0;
+  padding-top: 1rem;
+
+  -webkit-font-feature-settings: "kern", "liga";
+  -moz-font-feature-settings: "kern", "liga";
+  font-feature-settings: "kern", "liga";
+  color: var(--text-color);
+  background: var(--body-bg);
+
+  max-width: 800px;
+  margin: 0 auto;
+  margin-bottom: 16px;
+
+  line-height: 1.8;
+}
+
+blockquote {
+  border-left: 3px solid var(--primary);
+  background: var(--box-bg);
+  padding: var(--box-padding);
+  margin: var(--box-margin);
+  border-radius: var(--box-radius);
+  font-style: italic;
+  clear:both;
+}
+
+pre {
+  background: var(--box-bg);
+  padding: var(--box-padding);
+  border-radius: var(--box-radius);
+  overflow: auto;
+}
+
+code {
+  background: var(--box-bg);
+  padding: 0 0.35em;
+  border-radius: 0.35rem;
+  word-break: break-word;
+}
+
+a > code {
+  color: var(--primary);
+}
+
+pre pre,
+pre code {
+  padding: 0;
+  margin: 0;
+  font-size: 1em;
+  background: none;
+  color: inherit;
+}
+
+strong, b {
+  font-weight: 600;
+}
+
+a[href] {
+  color: var(--primary);
+}
+
+div.item header h1 a:not(.missingTitle) {
+  color: var(--text-color);
+  text-decoration: none;
+}
+
+div.item header {
+  color: var(--text-color-light);
+  line-height: 1.5rem;
+}
+
+div.item header > h1 {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+h1 {
+  line-height: 2.8rem;
+}
+h2 {
+  line-height: 2.2rem;
+}
+h3 {
+  line-height: 1.8rem;
+}
+h4 {
+  line-height: 1.6rem;
+}
+
+dd {
+  padding-left: 30px;
+}
+
+section,
+div.content svg,
+div.content img {
+	max-width: 100%;
+	height: auto !important;
+}
+
+svg .node polygon, svg .node path {
+  transition: fill 150ms ease;
+  fill: var(--box-bg);
+  stroke: none;
+}
+
+svg .node a {
+  text-decoration: none !important;
+}
+
+svg .node a text {
+  fill: var(--text-color);
+  font-family: var(--body-font-family);
+}
+
+svg .node.link text {
+  fill: var(--primary);
+}
+
+svg .node.link:hover polygon, svg .node.link:hover path {
+  fill: var(--sidebar-hover-bg);
+}
+svg .node.link:hover text {
+  fill: var(--box-text-color);
+}
+svg .edge path {
+  stroke: var(--text-color);
+}
+
+/* HTML content extraction sometimes give us nav elements */
+div.content nav {
+	display: none;
+}
+
+figure, iframe {
+	max-width: 100%;
+	box-sizing: border-box;
+
+	/* Note: object-fit would be best practice here, but it fails
+	   on embedded Youtube videos (pushing the embed iframe far
+	   to the right with the controls being not in the place
+	   visually shown) */
+}
+
+div.content * img {
+	border:0;
+	margin:2px;
+}
+
+div.content img.thumbnail {
+	border:0;
+	margin-right:12px;
+}
+
+div#content.gopher * p {
+	font-family: monospace;
+	white-space: pre;
+}
+
+img.gravatar {
+	/* gravatars have align="left" so we need proper margin */
+	margin-right:12px;
+}
+
+#map img {
+	/* OpenStreeMap map tiles must have no border */
+	border:0px;
+	margin:0px;
+}
+
+.hidden {
+	visibility:hidden;
+	display:none;
+}
+
+.meta {
+  padding:0;
+}
+.meta + .meta::before {
+  content: "---";
+  margin-left: 0.2rem;
+  margin-right: 0.2rem;
+}
+
+.category {
+  display: inline-block;
+  border: 1px solid var(--text-color-light);
+  border-radius: 0.35rem;
+  padding-left:0.2rem;
+  padding-right: 0.2rem;
+  margin-bottom: 0.2rem;
+}
+
+.blogroll .categories {
+  display: block;
+  float: right;
+}
+.blogroll .category {
+  display: inline !important;
+}
+
+.date {
+	white-space:nowrap;
+	text-align:right;
+	padding-right:5px;
+}
+
+.content, div.item_comments {
+	padding:0px 6px 0px 12px;
+}
+
+div.comment {
+	border:1px solid var(--text-color-light);
+	margin-bottom:0.4rem;
+  padding:0.8rem;
+}
+
+div.comment_body {
+}
+
+div.comment_title {
+	font-weight:bold;
+}
+
+a.favicon {
+	text-decoration:none;
+}
+
+a.favicon img {
+	width:16px;
+	border:0;
+	margin:0;
+	padding:0;
+}
+
+/* style for the feed fetch error box at the beginning
+   of the feed description and for item comment feeds */
+#errors {
+	border:0;
+	border-bottom:1px solid black;
+	margin:24px 12px;
+	padding:12px;
+	background:var(--error-bg);
+	color:black;
+	border:1px solid var(--box-bg);
+}
+
+#errors ul {
+	list-style-type: none;
+	padding-inline-start: 15px;
+}
+
+#errors * li {
+	padding:1px;
+}
+
+pre.errorOutput {
+	margin:10px 15px;
+	padding:5px;
+	background: var(--box-bg);
+	overflow:auto;
+}
+
+del {
+	text-decoration: line-through;
+}
+
+ins {
+	text-decoration: underline;
+}
+
+/* namespace specific styles */
+
+.slash {
+	background:#60A080;
+	padding-left:0.2rem;
+	padding-right:0.2rem;
+	margin-bottom: 0.5rem;
+}
+
+.slashSection, .slashDepartment {
+	padding-left:0.5rem;
+	padding-right:0.2rem;
+	color:black;
+}
+
+.slashValue {
+	padding-left:0.2rem;
+	padding-right:0.2rem;
+	color:white;
+}
+
+#enclosureVideo select,
+#enclosureAudio select {
+	max-width: 100%;
+}
+
+#enclosureVideo select option,
+#enclosureAudio select option {
+	/* does not work, but might some day */
+	text-overflow: ellipsis
+}
+
+video {
+	max-width: 100%;
+        height: auto;
+}
+
+#enclosureVideo video {
+	background: black;
+	min-width: 640px;
+	min-height: 480px;
+        display: block;
+}
+
+#enclosureAudio audio {
+	width: 100% !important;
+}
+
+/* dark mode image glaring #1303 */
+:root[data-theme="dark"] img {
+  filter: brightness(.8) contrast(1.2);
+}
+:root[data-theme="dark"] img:hover {
+  filter: none;
+}
+
+/* Crea additions */
+
+/* A media description (YouTube) shown as text below the thumbnail */
+div.mediaDescription {
+  white-space: pre-line;
+  margin: var(--box-margin);
+}
+
+/* Comment feed status */
+p.commentsStatus {
+  color: var(--text-color-light);
+}
+
+/* Gopher pages */
+div.gopher-item {
+  white-space: pre;
+}
+
+/* Update monitor (liferea's update_monitor.xml styles): one box per subscription, coloured by state */
+body[data-kind="update_monitor"] .update_monitor_feed {
+  float: left;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid gray;
+  margin-right: 0.1rem;
+  margin-bottom: 0.1rem;
+  display: block;
+  padding: 0;
+}
+
+body[data-kind="update_monitor"] h2,
+body[data-kind="update_monitor"] h3,
+body[data-kind="update_monitor"] div {
+  clear: both;
+}
+
+body[data-kind="update_monitor"] div {
+  margin-bottom: 0.2rem;
+  margin-top: 0.2rem;
+}
+
+body[data-kind="update_monitor"] .update_monitor_status {
+  border: 1px solid gray;
+  padding-left: 0.1rem;
+  padding-right: 0.1rem;
+  display: inline-block;
+}
+
+body[data-kind="update_monitor"] .ok {
+  background: #ccf;
+  border-color: #66f;
+  color: black;
+}
+
+body[data-kind="update_monitor"] .ok.refrain_from_update {
+  background: #77f;
+  border-color: #44f;
+  color: black;
+}
+
+body[data-kind="update_monitor"] .warn {
+  background: yellow;
+  border-color: #cc5;
+  color: black;
+}
+
+body[data-kind="update_monitor"] .bad {
+  background: red;
+  border-color: #a00;
+  color: white;
+}
+
+body[data-kind="update_monitor"] .updating {
+  background: purple;
+  border-color: #a0a;
+  color: white;
+}
+
+body[data-kind="update_monitor"] table {
+  border-collapse: collapse;
+}
+
+body[data-kind="update_monitor"] td,
+body[data-kind="update_monitor"] th {
+  border: 1px solid gray;
+  padding: 0.4rem;
+}
+
+body[data-kind="update_monitor"] #update_monitor_legend {
+  font-size: 80%;
+}

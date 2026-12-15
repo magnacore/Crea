@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- OPML import and export of the feed list, in liferea's format (byte-identical output). -->
+  <PropertyGroup>
+    <RootNamespace>Crea.Opml</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Crea.Core/Crea.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Crea.Opml.Tests" />
+  </ItemGroup>
+</Project>

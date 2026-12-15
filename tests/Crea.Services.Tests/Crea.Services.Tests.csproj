@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Unit tests for Crea.Services. xUnit v3 on the Microsoft Testing Platform (see global.json). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Crea.Services.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Crea.Services/Crea.Services.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Plugins built for the plugin host tests; copied, never referenced, so they load like real plugins. -->
+    <ProjectReference Include="../../plugins/Crea.Plugins.Sample/Crea.Plugins.Sample.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../Crea.TestPlugin/Crea.TestPlugin.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <Target Name="CopyTestPlugins" AfterTargets="Build">
+    <ItemGroup>
+      <SamplePluginFiles Include="$(MSBuildThisFileDirectory)../../plugins/Crea.Plugins.Sample/bin/$(Configuration)/$(TargetFramework)/*" />
+      <TestPluginFiles Include="$(MSBuildThisFileDirectory)../Crea.TestPlugin/bin/$(Configuration)/$(TargetFramework)/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SamplePluginFiles)" DestinationFolder="$(OutDir)TestPlugins/sample" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(TestPluginFiles)" DestinationFolder="$(OutDir)TestPlugins/test-plugin" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
