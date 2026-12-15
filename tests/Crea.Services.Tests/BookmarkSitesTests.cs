@@ -38,12 +38,13 @@ public sealed class BookmarkSitesTests
     {
         BookmarkSites sites = Create();
 
-        Assert.Equal(11, sites.Sites.Count);
-        Assert.Equal(["blogmarks", "digg", "diigo", "Facebook", "Google Bookmarks", "Instapaper", "Linkagogo", "Linkroll", "netvouz", "Reddit", "Twitter"], sites.Sites.Select(static site => site.Name));
+        Assert.Equal(["blogmarks", "diigo", "Facebook", "Instapaper", "Reddit", "Twitter"], sites.Sites.Select(static site => site.Name)); // liferea's, without the dead services
         Assert.Equal("blogmarks", sites.Selected.Name);
         _settings.SocialBookmarkSite = "Reddit";
         Assert.Equal("Reddit", sites.Selected.Name);
         _settings.SocialBookmarkSite = "Gone";
+        Assert.Equal("blogmarks", sites.Selected.Name);
+        _settings.SocialBookmarkSite = "Google Bookmarks"; // saved by liferea or an older Crea: that service is gone
         Assert.Equal("blogmarks", sites.Selected.Name);
     }
 
@@ -60,12 +61,12 @@ public sealed class BookmarkSitesTests
     public void ChoosingSavesAndUnknownNamesChangeNothing()
     {
         BookmarkSites sites = Create();
-        sites.Select("digg");
+        sites.Select("diigo");
 
         Assert.False(sites.Select("nowhere"));
         sites.Unregister("nowhere");
 
-        Assert.Equal(("digg", "digg", 1), (sites.Selected.Name, _settings.SocialBookmarkSite, _saves)); // liferea's lookup changed the choice
+        Assert.Equal(("diigo", "diigo", 1), (sites.Selected.Name, _settings.SocialBookmarkSite, _saves)); // liferea's lookup changed the choice
     }
 
     [Fact]

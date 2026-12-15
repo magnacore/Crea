@@ -34,18 +34,17 @@ public sealed class BookmarkSites
     /// <summary>Raised when the sites or the choice changed.</summary>
     public event EventHandler? Changed;
 
-    /// <summary>liferea's built-in sites (social_init), in its order.</summary>
+    /// <summary>
+    /// liferea's built-in sites (social_init), in its order, without those that no longer exist
+    /// (digg's submit page, Google Bookmarks, Linkagogo, Linkroll, netvouz): their entries led to
+    /// dead pages (user decision). A choice saved for one of them falls back to the first site.
+    /// </summary>
     public static IReadOnlyList<BookmarkSite> Defaults { get; } =
     [
         new("blogmarks", "https://blogmarks.net/my/new.php?mini=1&title={title}&url={url}"),
-        new("digg", "https://digg.com/submit?phase=2&url={url}"),
         new("diigo", "https://www.diigo.com/post?url={url}&title={title}&desc="),
         new("Facebook", "https://www.facebook.com/share.php?u={url}"),
-        new("Google Bookmarks", "https://www.google.com/bookmarks/mark?op=edit&output=&bkmk={url}&title={title}"),
         new("Instapaper", "https://www.instapaper.com/hello2?url={url}&title={title}"),
-        new("Linkagogo", "http://www.linkagogo.com/go/AddNoPopup?title={title}&url={url}"),
-        new("Linkroll", "https://www.linkroll.com/index.php?action=insertLink&url={url}&title={title}"),
-        new("netvouz", "https://netvouz.com/action/submitBookmark?url={url}&title={title}"),
         new("Reddit", "https://www.reddit.com/submit?url={url}&title={title}"),
         new("Twitter", "https://twitter.com/intent/tweet?text={title}&url={url}"),
     ];
