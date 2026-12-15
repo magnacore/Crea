@@ -69,11 +69,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         };
         runtime.Plugins.ActionsChanged += (_, _) => SyncPluginActions();
         FeedList.ExpansionToggled += (_, _) => runtime.FeedList.ScheduleSave();
-        runtime.History.Changed += (_, _) =>
+        runtime.History.Changed += (_, _) => NavigationChanged();
+        Items.PropertyChanged += (_, e) =>
         {
-            OnPropertyChanged(nameof(CanGoPrevious));
-            OnPropertyChanged(nameof(CanGoNext));
+            if (e.PropertyName == nameof(ItemListViewModel.Selected))
+            {
+                NavigationChanged();
+            }
         };
+        Items.Rows.CollectionChanged += (_, _) => NavigationChanged();
         runtime.Updater.AuthRequired += (_, e) => _ = AskForCredentialsAsync(e.Subscription);
         runtime.Sources.AuthRequired += (_, e) => _ = AskForCredentialsAsync(e.Subscription);
         runtime.Sources.ErrorShown += (_, message) => _ = _ui.ShowErrorAsync(message);
@@ -84,11 +88,27 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     /// <summary>Raised when <c>disable-javascript</c> changed: web views are created again.</summary>
     public event EventHandler? JavaScriptChanged;
 
-    /// <summary>Whether there is a previous read item (the header bar's Previous Item button).</summary>
-    public bool CanGoPrevious => _runtime.History.HasPrevious;
+    /// <summary>Whether Previous Item can go anywhere: back in the history, or up the item list.</summary>
+    public bool CanGoPrevious => _runtime.History.HasPrevious || (Items.Selected is ItemRowViewModel row && Items.Rows.IndexOf(row) > 0);
 
-    /// <summary>Whether there is a next read item (the header bar's Next Item button).</summary>
-    public bool CanGoNext => _runtime.History.HasNext;
+    /// <summary>Whether Next Item can go anywhere: forward in the history, or down the item list.</summary>
+    public bool CanGoNext => _runtime.History.HasNext || (Items.Selected is ItemRowViewModel row ? Items.Rows.IndexOf(row) < Items.Rows.Count - 1 : Items.Rows.Count > 0);
+
+    /// <summary>
+    /// Previous Item (the header bar's back arrow, Ctrl+Shift+N): back through the items read, as
+    /// liferea's prev-read-item; at the start of that history, the item above in the item list
+    /// (user decision: liferea stopped there).
+    /// </summary>
+    /// <returns>Whether an item was selected.</returns>
+    public bool GoBack() => Navigate(_runtime.SelectFromHistory(back: true) || (Items.Selected is not null && Items.MoveCursor(-1)));
+
+    /// <summary>
+    /// Next Item (the header bar's forward arrow): forward through the items read, as liferea's
+    /// next-read-item; at the end of that history, the item below in the item list, so it reaches
+    /// items not read yet (user decision: liferea stopped there).
+    /// </summary>
+    /// <returns>Whether an item was selected.</returns>
+    public bool GoForward() => Navigate(_runtime.SelectFromHistory(back: false) || Items.MoveCursor(+1));
 
     /// <summary>Whether web pages may run scripts (<c>disable-javascript</c>; Crea's own pages always may).</summary>
     public bool WebJavaScriptAllowed => !_runtime.Settings.DisableJavaScript;
@@ -185,10 +205,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 NextUnread();
                 break;
             case AppAction.PrevReadItem:
-                _runtime.SelectFromHistory(back: true);
+                GoBack();
                 break;
             case AppAction.NextReadItem:
-                _runtime.SelectFromHistory(back: false);
+                GoForward();
                 break;
             case AppAction.ToggleSelectedItemReadStatus:
                 if (Items.Selected is ItemRowViewModel readRow)
@@ -1128,6 +1148,23 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     partial void OnEffectiveViewModeChanged(ViewMode value) => Items.IsWide = value == ViewMode.Wide;
+
+    private void NavigationChanged()
+    {
+        OnPropertyChanged(nameof(CanGoPrevious));
+        OnPropertyChanged(nameof(CanGoNext));
+    }
+
+    /// <summary>After Previous or Next Item selected something, the item list shows it.</summary>
+    private bool Navigate(bool moved)
+    {
+        if (moved)
+        {
+            Tabs.ShowHeadlines();
+        }
+
+        return moved;
+    }
 
     private void Zoom(double zoom)
     {

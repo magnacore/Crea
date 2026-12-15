@@ -304,4 +304,78 @@ public sealed class MainDialogTests : IAsyncDisposable
         _shell.Runtime.SelectFromHistory(back: true);
         Assert.True(_vm.CanGoNext);
     }
+
+    [Fact]
+    public async Task NextItemGoesOnToItemsNotReadYetOnceTheHistoryEnds()
+    {
+        _shell.AddItem(_shell.A, "c", day: 0);
+        _shell.AddItem(_shell.A, "b", day: 1);
+        _shell.AddItem(_shell.A, "a", day: 2);
+        _shell.Runtime.FeedList.Selected = _shell.A;
+        string[] order = [.. _vm.Items.Rows.Select(static row => row.Headline)];
+        Assert.True(_vm.CanGoNext); // nothing read yet, but there are items to go to
+
+        Assert.True(_vm.GoForward()); // no history: the first item
+        Assert.Equal(order[0], _vm.Items.Selected!.Headline);
+        _vm.Tabs.Open("https://elsewhere.example");
+        await _vm.ExecuteAsync(AppAction.NextReadItem); // the shortcut and the button do the same
+        Assert.Equal(order[1], _vm.Items.Selected!.Headline);
+        Assert.Same(_vm.Tabs.Headlines, _vm.Tabs.Current); // shown, not hidden behind a tab
+
+        Assert.True(_vm.GoBack()); // history
+        Assert.Equal(order[0], _vm.Items.Selected!.Headline);
+        Assert.True(_vm.GoForward()); // history
+        Assert.Equal(order[1], _vm.Items.Selected!.Headline);
+        Assert.True(_vm.GoForward()); // history ended: the next item in the list
+        Assert.Equal(order[2], _vm.Items.Selected!.Headline);
+        Assert.False(_vm.CanGoNext);
+        Assert.False(_vm.GoForward());
+        Assert.Equal(order[2], _vm.Items.Selected!.Headline);
+    }
+
+    [Fact]
+    public async Task PreviousItemFollowsTheHistoryAcrossFeedsThenTheList()
+    {
+        _shell.AddItem(_shell.A, "a1");
+        _shell.AddItem(_shell.C, "c2", day: 0);
+        _shell.AddItem(_shell.C, "c1", day: 1);
+        _shell.Runtime.FeedList.Selected = _shell.A;
+        _vm.Items.Selected = _vm.Items.Rows[0];
+        _shell.Runtime.FeedList.Selected = _shell.C;
+        _vm.Items.Selected = _vm.Items.Rows[1];
+
+        await _vm.ExecuteAsync(AppAction.PrevReadItem); // Ctrl+Shift+N
+        Assert.Same(_shell.A, _shell.Runtime.FeedList.Selected); // the history, not the row above
+        Assert.Equal("Title a1", _vm.Items.Selected!.Headline);
+
+        _shell.Runtime.FeedList.Selected = _shell.C;
+        _vm.Items.Selected = _vm.Items.Rows[1];
+        _shell.Runtime.History.Previous(static _ => false); // nothing left to go back to
+        Assert.True(_vm.CanGoPrevious); // the row above
+        ItemRowViewModel from = _vm.Items.Selected!;
+        await _vm.ExecuteAsync(AppAction.PrevReadItem); // Ctrl+Shift+N too goes up the list
+        Assert.Same(_vm.Items.Rows[0], _vm.Items.Selected);
+        Assert.True(_vm.GoBack()); // the list move was read too: back to where it came from
+        Assert.Same(from, _vm.Items.Selected);
+    }
+
+    [Fact]
+    public void PreviousItemWithNothingSelectedAndNoHistoryDoesNothing()
+    {
+        _shell.AddItem(_shell.A, "a");
+        _shell.Runtime.FeedList.Selected = _shell.A;
+        List<string?> changed = [];
+        _vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        Assert.False(_vm.CanGoPrevious);
+        Assert.False(_vm.GoBack());
+        Assert.Null(_vm.Items.Selected);
+        _vm.Items.Selected = _vm.Items.Rows[0];
+        Assert.False(_vm.CanGoNext);
+        changed.Clear();
+
+        _vm.Items.Selected = null; // no history change, yet Next Item can go to the first item again
+        Assert.True(_vm.CanGoNext);
+        Assert.Contains(nameof(MainViewModel.CanGoNext), changed); // the buttons follow the selection
+    }
 }
