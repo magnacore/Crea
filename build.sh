@@ -17,7 +17,8 @@
 #   ./build.sh release [--dry-run]
 #                               Check, build the AppImage and the Windows zip, and publish them
 #                               (with SHA256SUMS) as the GitHub release of the tag on HEAD.
-#                               --dry-run does everything but publish.
+#                               --dry-run does everything but publish. A published release
+#                               removes artifacts/ (the publish intermediates) afterwards.
 #
 # Anything else is passed to `dotnet build`, so `./build.sh --no-restore` works.
 #
@@ -305,6 +306,12 @@ cmd_release() {
 
     # --verify-tag: never let gh create the tag from the remote's default branch.
     gh release create "$tag" "$image" "$zip" "$ROOT/dist/SHA256SUMS" --verify-tag --title "Crea $version" --notes-from-tag
+
+    # Released: the publish intermediates (artifacts/, build output only, gitignored) have done
+    # their job; the next build recreates them. Not after a failure or a dry run (set -e stops
+    # before this line), where they make the retry quicker.
+    rm -rf -- "$ROOT/artifacts"
+    echo "Removed artifacts/ (publish intermediates)"
 }
 
 target="${1:-Debug}"
