@@ -27,6 +27,8 @@ public sealed class CefWebContentView : IWebContentView
     private double? _restoreScroll;
     private CefBrowser? _cef;
 
+    private ContextMenu? _openMenu;
+
     /// <summary>Creates the view.</summary>
     /// <param name="allowJavaScript">Whether pages may run scripts (Crea's own pages always need them; web pages follow <c>disable-javascript</c>). Chromium fixes this when the browser is created.</param>
     public CefWebContentView(bool allowJavaScript = true)
@@ -352,6 +354,71 @@ public sealed class CefWebContentView : IWebContentView
     private void RequestNewTab(string url) =>
         Dispatcher.UIThread.Post(() => LinkRequested?.Invoke(this, new WebLinkRequest(url, NewTab: true)));
 
+    /// <summary>
+    /// An Avalonia menu of web menu entries: choosing one calls <paramref name="choose"/> with its
+    /// command; closing it without a choice calls <paramref name="cancel"/>. Exactly one of the two
+    /// is called, once (Chromium waits for the answer).
+    /// </summary>
+    /// <param name="entries">The entries.</param>
+    /// <param name="choose">Runs the chosen command.</param>
+    /// <param name="cancel">Tells Chromium nothing was chosen.</param>
+    /// <returns>The menu, not yet open.</returns>
+    internal static ContextMenu BuildMenu(IReadOnlyList<WebMenuEntry> entries, Action<int> choose, Action cancel)
+    {
+        bool answered = false;
+        ContextMenu menu = new();
+        foreach (WebMenuEntry entry in entries)
+        {
+            if (entry.IsSeparator)
+            {
+                menu.Items.Add(new Separator());
+                continue;
+            }
+
+            MenuItem item = new() { Header = entry.Label };
+            int command = entry.CommandId;
+            item.Click += (_, _) =>
+            {
+                if (!answered)
+                {
+                    answered = true;
+                    choose(command);
+                }
+            };
+            menu.Items.Add(item);
+        }
+
+        menu.Closed += (_, _) =>
+        {
+            if (!answered)
+            {
+                answered = true;
+                cancel();
+            }
+        };
+        return menu;
+    }
+
+    /// <summary>Opens the web menu at a point of the browser (Chromium's view coordinates); one menu at a time.</summary>
+    private void ShowContextMenu(IReadOnlyList<WebMenuEntry> entries, int x, int y, Action<int> choose, Action cancel)
+    {
+        _openMenu?.Close();
+        if (entries.Count == 0)
+        {
+            cancel();
+            return;
+        }
+
+        ContextMenu menu = BuildMenu(entries, choose, cancel);
+        menu.Placement = PlacementMode.AnchorAndGravity;
+        menu.PlacementAnchor = Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft;
+        menu.PlacementGravity = Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
+        menu.PlacementRect = new Avalonia.Rect(x, y, 1, 1);
+        menu.Closed += (_, _) => _openMenu = _openMenu == menu ? null : _openMenu;
+        _openMenu = menu;
+        menu.Open(_browser);
+    }
+
     private void PostMenu(WebMenuCommand command, string? link) =>
         Dispatcher.UIThread.Post(() => MenuCommand?.Invoke(this, new WebMenuRequest(command, link)));
 
@@ -506,64 +573,102 @@ public sealed class CefWebContentView : IWebContentView
     }
 
     /// <summary>liferea's web view popup menu: link entries, image entries, or copy and zoom.</summary>
-    private sealed class MenuHandler(CefWebContentView owner) : ContextMenuHandler
+    internal sealed class MenuHandler(CefWebContentView owner) : ContextMenuHandler
     {
-        private const int OpenLinkInTab = 26501;
-        private const int OpenLinkInBrowser = 26502;
-        private const int OpenLinkInExternalBrowser = 26503;
-        private const int CopyLink = 26504;
-        private const int ViewImage = 26505;
-        private const int CopyImage = 26506;
-        private const int SaveLink = 26507;
-        private const int SaveImage = 26508;
-        private const int Subscribe = 26509;
-        private const int Copy = 26510;
-        private const int ZoomIn = 26511;
-        private const int ZoomOut = 26512;
+        internal const int OpenLinkInTab = 26501;
+        internal const int OpenLinkInBrowser = 26502;
+        internal const int OpenLinkInExternalBrowser = 26503;
+        internal const int CopyLink = 26504;
+        internal const int ViewImage = 26505;
+        internal const int CopyImage = 26506;
+        internal const int SaveLink = 26507;
+        internal const int SaveImage = 26508;
+        internal const int Subscribe = 26509;
+        internal const int Copy = 26510;
+        internal const int ZoomIn = 26511;
+        internal const int ZoomOut = 26512;
 
-        protected override void OnBeforeContextMenu(CefBrowser browser, CefFrame frame, CefContextMenuParams state, CefMenuModel model)
+        /// <summary>
+        /// The menu for what was right-clicked (liferea's web view menu): link entries, image
+        /// entries, Save As, Subscribe; Copy and the text size elsewhere. A command id of 0 is a separator.
+        /// </summary>
+        /// <param name="link">The link under the pointer, or null.</param>
+        /// <param name="image">The image under the pointer, or null.</param>
+        /// <returns>The entries, in order.</returns>
+        internal static IReadOnlyList<WebMenuEntry> Entries(string? link, string? image)
         {
-            string? link = Link(state);
-            string? image = state.MediaType == CefContextMenuMediaType.Image && !string.IsNullOrEmpty(state.SourceUrl) ? state.SourceUrl : null;
-            model.Clear();
+            List<WebMenuEntry> entries = [];
             if (link is not null)
             {
-                model.AddItem(OpenLinkInTab, AppText.Plain("OpenLinkInTab"));
-                model.AddItem(OpenLinkInBrowser, AppText.Plain("OpenLinkInBrowser"));
-                model.AddItem(OpenLinkInExternalBrowser, AppText.Plain("OpenLinkInExternalBrowser"));
-                model.AddSeparator();
-                model.AddItem(CopyLink, AppText.Plain("CopyLinkLocation"));
+                entries.Add(new(OpenLinkInTab, AppText.Plain("OpenLinkInTab")));
+                entries.Add(new(OpenLinkInBrowser, AppText.Plain("OpenLinkInBrowser")));
+                entries.Add(new(OpenLinkInExternalBrowser, AppText.Plain("OpenLinkInExternalBrowser")));
+                entries.Add(WebMenuEntry.Separator);
+                entries.Add(new(CopyLink, AppText.Plain("CopyLinkLocation")));
             }
 
             if (image is not null)
             {
-                model.AddItem(ViewImage, AppText.Plain("ViewImage"));
-                model.AddItem(CopyImage, AppText.Plain("CopyImageLocation"));
+                entries.Add(new(ViewImage, AppText.Plain("ViewImage")));
+                entries.Add(new(CopyImage, AppText.Plain("CopyImageLocation")));
             }
 
             if (link is not null)
             {
-                model.AddItem(SaveLink, AppText.Plain("SaveLinkAs"));
+                entries.Add(new(SaveLink, AppText.Plain("SaveLinkAs")));
             }
 
             if (image is not null)
             {
-                model.AddItem(SaveImage, AppText.Plain("SaveImageAs"));
+                entries.Add(new(SaveImage, AppText.Plain("SaveImageAs")));
             }
 
             if (link is not null)
             {
-                model.AddSeparator();
-                model.AddItem(Subscribe, AppText.Plain("SubscribeLink"));
+                entries.Add(WebMenuEntry.Separator);
+                entries.Add(new(Subscribe, AppText.Plain("SubscribeLink")));
             }
 
             if (link is null && image is null)
             {
-                model.AddItem(Copy, AppText.Plain("Copy"));
-                model.AddSeparator();
-                model.AddItem(ZoomIn, AppText.Plain("IncreaseTextSize"));
-                model.AddItem(ZoomOut, AppText.Plain("DecreaseTextSize"));
+                entries.Add(new(Copy, AppText.Plain("Copy")));
+                entries.Add(WebMenuEntry.Separator);
+                entries.Add(new(ZoomIn, AppText.Plain("IncreaseTextSize")));
+                entries.Add(new(ZoomOut, AppText.Plain("DecreaseTextSize")));
             }
+
+            return entries;
+        }
+
+        protected override void OnBeforeContextMenu(CefBrowser browser, CefFrame frame, CefContextMenuParams state, CefMenuModel model)
+        {
+            model.Clear();
+            foreach (WebMenuEntry entry in Entries(Link(state), Image(state)))
+            {
+                if (entry.IsSeparator)
+                {
+                    model.AddSeparator();
+                }
+                else
+                {
+                    model.AddItem(entry.CommandId, entry.Label);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Crea shows the menu itself, as an Avalonia menu at the pointer: Chromium's own native menu
+        /// stopped appearing in Crea's embedded browser (it depends on Chromium's focus and windows,
+        /// which Crea manages), so right-clicking an item's title offered nothing. Chromium still
+        /// decides when a menu is wanted, and a chosen entry comes back through OnContextMenuCommand.
+        /// </summary>
+        protected override bool RunContextMenu(CefBrowser browser, CefFrame frame, CefContextMenuParams parameters, CefMenuModel model, CefRunContextMenuCallback callback)
+        {
+            IReadOnlyList<WebMenuEntry> entries = Entries(Link(parameters), Image(parameters));
+            int x = parameters.X;
+            int y = parameters.Y;
+            Dispatcher.UIThread.Post(() => owner.ShowContextMenu(entries, x, y, id => callback.Continue(id, CefEventFlags.None), callback.Cancel));
+            return true;
         }
 
         protected override bool OnContextMenuCommand(CefBrowser browser, CefFrame frame, CefContextMenuParams state, int commandId, CefEventFlags eventFlags)
@@ -613,6 +718,10 @@ public sealed class CefWebContentView : IWebContentView
             }
         }
 
+        /// <summary>The image under the pointer, or null.</summary>
+        private static string? Image(CefContextMenuParams state) =>
+            state.MediaType == CefContextMenuMediaType.Image && !string.IsNullOrEmpty(state.SourceUrl) ? state.SourceUrl : null;
+
         /// <summary>The link under the pointer; javascript: and data: links are not offered (liferea: "do not expose internal links").</summary>
         private static string? Link(CefContextMenuParams state)
         {
@@ -620,4 +729,16 @@ public sealed class CefWebContentView : IWebContentView
             return url.Length == 0 || url.StartsWith("javascript:", StringComparison.OrdinalIgnoreCase) || url.StartsWith("data:", StringComparison.OrdinalIgnoreCase) ? null : url;
         }
     }
+}
+
+/// <summary>One entry of the web view's context menu.</summary>
+/// <param name="CommandId">The command; 0 for a separator.</param>
+/// <param name="Label">What the menu shows.</param>
+internal sealed record WebMenuEntry(int CommandId, string Label)
+{
+    /// <summary>A separator.</summary>
+    public static WebMenuEntry Separator { get; } = new(0, string.Empty);
+
+    /// <summary>Whether this is a separator.</summary>
+    public bool IsSeparator => CommandId == 0;
 }
