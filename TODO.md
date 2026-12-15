@@ -147,7 +147,7 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - [x] Bundled plugins built beside the app (`plugins/Bundled.targets`) and published to `publish/<rid>/plugins/<id>`; loaded as shipped in `Crea.App.Tests`
 - [x] Python console: not ported (divergence recorded)
 - [x] Mutation controls (36, every one caught)
-- Owed by phase 15: Windows and macOS notifications and keyring behind `IDesktopNotifier` and `ISecretStorage`.
+- Done in phase 15: keyrings on Windows and macOS, notifications on macOS (Windows toasts still open, see phase 15).
 
 ## Phase 14 — i18n, help, packaging
 - [x] Translations: liferea's 40 catalogues imported (`./build.sh translations`, `tools/import-translations.py`), plugins included; gettext's `LANGUAGE` on Linux; translator credits; every translation checked against its English string
@@ -162,4 +162,6 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - [ ] macOS .app packaging (add the osx runtimes to `<RuntimeIdentifiers>` with it)
 - [ ] CI on Linux, Windows and macOS
 - [ ] macOS: CEF runtime packages copy only for a `net10.0-macos` target framework (see cefglue-avalonia skill)
-- [ ] Windows and macOS desktop notifications (toasts, UserNotifications) and keyrings (Credential Manager, Keychain) behind `IDesktopNotifier` and `ISecretStorage`
+- [x] Keyrings: Windows Credential Manager and macOS Keychain behind `ISecretStorage` (`DesktopServices`); real-store tests run on their own system in CI
+- [x] macOS notifications through osascript
+- [ ] Windows toast notifications: need an AppUserModelID registered for an unpackaged app (Start menu shortcut or registry) and WinRT; do it with a Windows machine to test on
