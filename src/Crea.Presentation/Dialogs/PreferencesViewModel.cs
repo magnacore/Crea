@@ -237,6 +237,13 @@ public sealed partial class PreferencesViewModel : ObservableObject
         set => Set(() => _settings.DoNotSell = value);
     }
 
+    /// <summary>The text file "Save Link" appends links to (<c>save-link-file</c>), e.g. <c>~/Backups/youtube.txt</c>.</summary>
+    public string SaveLinkFile
+    {
+        get => _settings.SaveLinkFile;
+        set => Set(() => _settings.SaveLinkFile = value?.Trim() ?? string.Empty);
+    }
+
     /// <summary>"Update all favicons now".</summary>
     public void UpdateAllFavicons() => _runtime.UpdateAllFavicons();
 

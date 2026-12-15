@@ -31,8 +31,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly CreaRuntime _runtime;
     private readonly IUiServices _ui;
     private readonly TimeProvider _time;
-    private readonly Queue<string> _toasts = new();
-    private ITimer? _toastTimer;
+    private readonly Dictionary<ToastViewModel, ITimer> _toastTimers = [];
     private CancellationTokenSource? _search;
     private readonly HashSet<Subscription> _askingCredentials = [];
 
@@ -153,9 +152,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string? _subtitle;
 
-    /// <summary>The toast shown, or null.</summary>
+    /// <summary>The newest toast's message, or null when none is shown.</summary>
     [ObservableProperty]
     private string? _toast;
+
+    /// <summary>The most toasts shown at once; a new one beyond that pushes the oldest out.</summary>
+    public const int MaxToasts = 4;
+
+    /// <summary>
+    /// The toasts shown, oldest first: each stays for <see cref="ToastDuration"/> on its own, so quick
+    /// actions (Save Link pressed again and again) each show theirs at once, below the earlier ones,
+    /// instead of waiting behind the first (liferea's libadwaita toasts came one at a time).
+    /// </summary>
+    public ObservableCollection<ToastViewModel> Toasts { get; } = [];
 
     /// <summary>The page the item view shows.</summary>
     [ObservableProperty]
@@ -305,6 +314,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             case KeyCommand.NextFeed:
                 FeedList.MoveCursor(+1);
                 Items.MoveCursorToFirst();
+                return true;
+            case KeyCommand.SaveLink:
+                SaveLinkToFile();
                 return true;
             case KeyCommand.RemoveItem:
                 if (Items.Selected is ItemRowViewModel row)
@@ -847,6 +859,50 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// "Save Link" (the header bar button, Crea's own feature): appends the link of what is shown,
+    /// the selected item or the page in the browser tab in front, to the file chosen in Preferences
+    /// → Folders, and says how it went.
+    /// </summary>
+    /// <returns>What happened.</returns>
+    public LinkFileResult SaveLinkToFile()
+    {
+        string? link = Tabs.Current.IsHeadlines
+            ? Items.Selected?.Item.MakeLink(_runtime.FeedList.Find(Items.Selected.Item.NodeId)?.BaseUrl)
+            : Tabs.Current.Url;
+        string? title = Tabs.Current.IsHeadlines ? Items.Selected?.Item.Title : Tabs.Current.Title;
+        LinkFileResult result = LinkFile.Append(_runtime.Settings.SaveLinkFile, link, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        ShowToast(result.Problem switch
+        {
+            LinkFileProblem.None => PresentationText.Get("LinkSaved", Shorten(string.IsNullOrWhiteSpace(title) ? link! : title.Trim()), Path.GetFileName(result.Path!)),
+            LinkFileProblem.NoFile => PresentationText.Get("LinkFileNotChosen"),
+            LinkFileProblem.NotAbsolute => PresentationText.Get("LinkFileNotAbsolute", result.Path!),
+            LinkFileProblem.NoFolder => PresentationText.Get("LinkFileNoFolder", Path.GetDirectoryName(result.Path!) ?? result.Path!),
+            LinkFileProblem.NoLink => PresentationText.Get("NoLinkToSave"),
+            _ => PresentationText.Get("LinkNotSaved", result.Path!, result.Error ?? string.Empty),
+        });
+        return result;
+    }
+
+    /// <summary>A title short enough for a toast: at most 80 characters, cut at a word with "…".</summary>
+    /// <param name="text">The title.</param>
+    /// <returns>The shortened title.</returns>
+    internal static string Shorten(string text)
+    {
+        const int Limit = 80;
+        if (text.Length <= Limit)
+        {
+            return text;
+        }
+
+        int cut = text.LastIndexOf(' ', Limit - 1);
+        return text[..(cut > Limit / 2 ? cut : Limit - 1)].TrimEnd() + "…";
+    }
+
+    /// <summary>The Save Link button.</summary>
+    [RelayCommand]
+    private void SaveLinkButton() => SaveLinkToFile();
+
     /// <summary>Copies an item's link (Copy Item Location).</summary>
     /// <param name="row">The item.</param>
     public void CopyItemLocation(ItemRowViewModel row)
@@ -1127,26 +1183,31 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Shows a toast for <see cref="ToastDuration"/>; toasts queue up.</summary>
+    /// <summary>Shows a toast for <see cref="ToastDuration"/>, below those already shown (at most <see cref="MaxToasts"/>).</summary>
     /// <param name="message">The message.</param>
     public void ShowToast(string message)
     {
         ArgumentNullException.ThrowIfNull(message);
-        if (Toast is null)
+        ToastViewModel toast = new(message);
+        Toasts.Add(toast);
+        _toastTimers[toast] = _time.CreateTimer(_ => _runtime.Dispatcher.InvokeAsync(() => RemoveToast(toast)), null, ToastDuration, Timeout.InfiniteTimeSpan);
+        while (Toasts.Count > MaxToasts)
         {
-            Toast = message;
-            _toastTimer = _time.CreateTimer(_ => _runtime.Dispatcher.InvokeAsync(NextToast), null, ToastDuration, Timeout.InfiniteTimeSpan);
+            RemoveToast(Toasts[0]);
         }
-        else
-        {
-            _toasts.Enqueue(message);
-        }
+
+        Toast = message;
     }
 
     /// <inheritdoc />
     public void Dispose()
     {
-        _toastTimer?.Dispose();
+        foreach (ITimer timer in _toastTimers.Values)
+        {
+            timer.Dispose();
+        }
+
+        _toastTimers.Clear();
         _search?.Cancel();
         _search?.Dispose();
     }
@@ -1205,15 +1266,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Subtitle = progress.Count > 1 ? PresentationText.Get("Updating", progress.Max - progress.Count, progress.Max) : null;
     }
 
-    private void NextToast()
+    private void RemoveToast(ToastViewModel toast)
     {
-        _toastTimer?.Dispose();
-        _toastTimer = null;
-        Toast = null;
-        if (_toasts.TryDequeue(out string? next))
+        if (_toastTimers.Remove(toast, out ITimer? timer))
         {
-            ShowToast(next);
+            timer.Dispose();
         }
+
+        Toasts.Remove(toast);
+        Toast = Toasts.Count > 0 ? Toasts[^1].Message : null;
     }
 
     private void SyncPluginActions()
@@ -1224,4 +1285,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             ToolsActions.Add(action);
         }
     }
+}
+
+/// <summary>One toast: a short message at the bottom of the window.</summary>
+/// <param name="Message">The message.</param>
+public sealed record ToastViewModel(string Message)
+{
+    /// <summary>Two toasts with the same message are still two toasts (each goes on its own timer).</summary>
+    public bool Equals(ToastViewModel? other) => ReferenceEquals(this, other);
+
+    /// <inheritdoc />
+    public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
 }

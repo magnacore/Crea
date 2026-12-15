@@ -45,6 +45,9 @@ public enum KeyCommand
     /// <summary>Next feed, then its first item.</summary>
     NextFeed,
 
+    /// <summary>Save Link: the selected item's link to the chosen file (Crea's own key, y).</summary>
+    SaveLink,
+
     /// <summary>Remove the selected item.</summary>
     RemoveItem,
 
@@ -144,6 +147,7 @@ public static class KeyboardRouter
             "B" => KeyCommand.PreviousItem,
             "U" => KeyCommand.PreviousFeed,
             "D" => KeyCommand.NextFeed,
+            "Y" => KeyCommand.SaveLink, // Crea's own: liferea left y free
             _ => KeyCommand.None,
         };
     }

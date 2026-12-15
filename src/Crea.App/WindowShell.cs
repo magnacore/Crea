@@ -68,7 +68,15 @@ public sealed class WindowShell : IShell
     public object FeedListView => _feedList;
 
     /// <inheritdoc />
-    public ITrayIcon? CreateTrayIcon(string tooltip) => new AppTrayIcon(tooltip);
+    public ITrayIcon? CreateTrayIcon(string tooltip) => HasNotificationArea ? new AppTrayIcon(tooltip) : null;
+
+    /// <summary>
+    /// Whether the desktop shows tray icons (<see cref="Crea.Platform.NotificationArea"/>). Without one there is no
+    /// icon (as in liferea), so the tray plugin cannot turn closing the window into hiding it: on a
+    /// desktop with only an XEmbed tray (qtile's Systray) Crea hid itself with no way back and kept
+    /// running after its window was closed.
+    /// </summary>
+    public bool HasNotificationArea { get; set; } = true;
 
     /// <inheritdoc />
     public void OpenTab(string url, string title) => _main.Tabs.Open(url, title);
