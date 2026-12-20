@@ -16,14 +16,15 @@
     <NoWarn>$(NoWarn);AVLN3001</NoWarn>
   </PropertyGroup>
 
-  <!-- The cef.runtime packages copy Chromium into $(TargetDir) only. When publishing, point their
-       copy at the publish folder instead so the published app carries Chromium.
+  <!-- The Linux cef.runtime packages copy Chromium into $(TargetDir) only. When publishing, point
+       their copy at the publish folder instead so the published app carries Chromium (they add the
+       separator themselves). The Windows packages need nothing: they copy into $(PublishDir) on
+       publish themselves, and redirecting their build copy wrote Chromium beside the publish folder
+       ("publish/win-x64.staginglibcef.dll": $(PublishDir) has no trailing slash yet here).
        macOS packages copy only for a net10.0-macos target framework: handled in the macOS packaging phase. -->
   <PropertyGroup Condition="'$(_IsPublishing)' == 'true' AND '$(PublishDir)' != ''">
     <CefRedistLinuxX64TargetDir>$(PublishDir)</CefRedistLinuxX64TargetDir>
     <CefRedistLinuxArm64TargetDir>$(PublishDir)</CefRedistLinuxArm64TargetDir>
-    <CefRedistWinX64TargetDir>$(PublishDir)</CefRedistWinX64TargetDir>
-    <CefRedistWinArm64TargetDir>$(PublishDir)</CefRedistWinArm64TargetDir>
   </PropertyGroup>
 
   <ItemGroup>

@@ -170,6 +170,7 @@ References: `docs/liferea/node-source-framework.md`, `node-source-ttrss.md`, `no
 - [ ] Windows toast notifications: need an AppUserModelID registered for an unpackaged app (Start menu shortcut or registry) and WinRT; do it with a Windows machine to test on
 
 ## Releases
+- Unreleased: `./build.sh clean`, run after every release (3.9 GB down to 0.8 GB); the Windows publish no longer writes a stray 406 MB copy of Chromium beside its folder.
 - v0.2.1: Crea's own icon everywhere (windows, tray, About, `crea.exe`, the AppImage's desktop sizes).
 - v0.2.0: Save Link (header button and `y`: the selected item's link appended to a chosen text file), stacked toasts above the web view, right-click menus drawn by Crea, no zoom bubble, no crash after Reverse Order in folders, no closing to the tray without a tray host, dead bookmark services removed, `dist/` and `artifacts/` clean-up.
 - v0.1.1: Windows fixes from CI's first run: embedded files were not found on Windows (the 0.1.0 zip could not start Crea), plugin files stayed locked, test files are checked out LF; macOS tests build.
