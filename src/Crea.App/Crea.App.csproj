@@ -42,6 +42,17 @@
     <InternalsVisibleTo Include="Crea.App.Tests" />
   </ItemGroup>
 
+  <!-- Crea's icon (packaging/icons, made by tools/make-icons.sh): the window and tray images
+       (AppIcon), and crea.exe's own icon on Windows. Each file is named, never globbed: a link
+       built from %(RecursiveDir) has backslashes on Windows (src/AGENTS.md). -->
+  <PropertyGroup>
+    <ApplicationIcon>../../packaging/icons/crea.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="../../packaging/icons/crea-256.png" Link="Assets/crea-256.png" />
+    <AvaloniaResource Include="../../packaging/icons/crea-64.png" Link="Assets/crea-64.png" />
+  </ItemGroup>
+
   <!-- The bundled plugins, built with the app and copied to plugins/<id>/ beside it, so a run from
        the build output has them as a published one does (build.sh publish copies them there too).
        Built, never referenced: they load like any plugin. -->

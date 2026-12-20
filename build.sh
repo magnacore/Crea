@@ -170,7 +170,7 @@ cmd_translations() {
 # fusermount3 (the fuse3 package) to run, not libfuse2: appimagetool's type2 runtime bundles
 # libfuse itself. Chromium's sandbox is off (CefGlue), so the nosuid mount does not matter.
 cmd_appimage() {
-    local version rid arch appdir image lib
+    local version rid arch appdir image lib size
     version="$(product_version)"
     rid="$(target_rid)"
     case "$rid" in
@@ -186,7 +186,7 @@ cmd_appimage() {
     image="$ROOT/dist/Crea-$version-$arch.AppImage"
     lib="$appdir/usr/lib/crea"
     rm -rf -- "$appdir"
-    mkdir -p "$lib" "$appdir/usr/share/applications" "$appdir/usr/share/icons/hicolor/scalable/apps" "$appdir/usr/share/man/man1"
+    mkdir -p "$lib" "$appdir/usr/share/applications" "$appdir/usr/share/man/man1"
     cp -a "$ROOT/publish/$rid/." "$lib/"
 
     # The manual from the binary being packaged, never a copy; --clean so it names the default
@@ -202,8 +202,14 @@ APPRUN
     chmod +x "$appdir/AppRun"
     cp packaging/linux/crea.desktop "$appdir/crea.desktop"
     cp packaging/linux/crea.desktop "$appdir/usr/share/applications/crea.desktop"
-    cp packaging/linux/crea.svg "$appdir/crea.svg"
-    cp packaging/linux/crea.svg "$appdir/usr/share/icons/hicolor/scalable/apps/crea.svg"
+    # The icon (packaging/icons, made by tools/make-icons.sh) in every freedesktop size, and at
+    # 256 pixels as the image's own icon (crea.png, named by the desktop entry's Icon=crea).
+    for size in 16 24 32 48 64 128 256 512; do
+        mkdir -p "$appdir/usr/share/icons/hicolor/${size}x${size}/apps"
+        cp packaging/icons/crea-$size.png "$appdir/usr/share/icons/hicolor/${size}x${size}/apps/crea.png"
+    done
+    cp packaging/icons/crea-256.png "$appdir/crea.png"
+    ln -s crea.png "$appdir/.DirIcon"
     if command -v desktop-file-validate >/dev/null 2>&1; then
         desktop-file-validate "$appdir/crea.desktop" || die "the desktop entry is not valid"
     fi

@@ -165,12 +165,14 @@ This file (`AGENT.md`, imported by `../CLAUDE.md`) is the root DOX doc; child do
 - `TODO.md` — phase-by-phase work list; the resume point for every session.
 - `build.sh` — build, test, publish and release driver (repo root, owned here). `publish` is self-contained ReadyToRun with its own intermediates under `artifacts/`, staged and swapped in only after the binary reports `Crea <Version>` for `--version`. `appimage` packages that folder into `dist/Crea-<version>-<arch>.AppImage` (manual from `--clean --man`, desktop entry, icon) and runs the image. `release [--dry-run]` refuses a dirty tree, an untagged `HEAD`, a tag other than `v<Version>`, a tag already released, a build that dirties the tree, a binary or image reporting another version, and a packaged manual that is not what `--clean --man` prints; it also attaches the Windows zip (its version read from the zip, since Linux cannot start it) and `SHA256SUMS`, and publishes with `gh release create --verify-tag`, then removes `artifacts/` (publish intermediates; a failed or dry run keeps them). `translations` re-imports liferea's catalogues. `CREA_RID=win-x64 ./build.sh zip` cross-publishes the Windows build into `dist/Crea-<version>-win-x64.zip` (the binary is started only where it can run: CI's Windows job).
 - `.github/workflows/ci.yml` — CI through `build.sh` on Linux (test, AppImage), Windows (test, zip with `crea.exe --version`) and macOS (test); uploads the packages as artifacts, never publishes. Runs on push to `main`/`develop` and on pull requests.
-- `packaging/linux/` — the desktop entry (`crea.desktop`, the id notifications name) and the icon (`crea.svg`, the tray icon's design) the AppImage carries.
+- `packaging/linux/` — the desktop entry (`crea.desktop`, the id notifications name; `Icon=crea`) the AppImage carries.
+- `packaging/icons/` — Crea's icon: the master `crea.png` (1024 px, the user's design), `crea-<size>.png` (16–512: AppImage sizes, 64 the tray, 256 the windows and About) and `crea.ico` (`crea.exe`), all made by `tools/make-icons.sh` (ImageMagick; the outputs are committed, so builds and CI need no image tools). Change the icon by running `tools/make-icons.sh <new.png>`, never by editing a size by hand.
 - `src/AGENTS.md` — production projects: layout, project boundaries, coding rules.
 - `docs/AGENTS.md` — liferea reference inventories and the divergence log.
 - `plugins/AGENTS.md` — plugins built in this repository: the sample and liferea's bundled plugins, ported (`Bundled.targets`).
 - `tests/AGENTS.md` — test projects, fixtures and the mutation-control workflow.
 - `tools/mutate.sh` — the mutation control every fix ends with (usage in `tests/AGENTS.md`).
+- `tools/make-icons.sh` — every icon size and `crea.ico` from the master (usage in its header).
 - `tools/import-translations.py` — liferea's translations into the generated `<Name>Strings.<culture>.resx` files (`./build.sh translations`).
 - `.claude/skills/` — project skills distilled from hard-won lessons (`cefglue-avalonia`: hosting Chromium, keys in pages, schemes, shutdown, running the app against a throwaway profile).
 
