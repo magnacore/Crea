@@ -6,7 +6,7 @@ using Crea.App.Resources;
 
 namespace Crea.App.Dialogs;
 
-/// <summary>About Crea (liferea's about dialog): name, version, what it is, the licence and the website.</summary>
+/// <summary>About Crea (liferea's about dialog): logo, name, version, what it is, the licence and the website.</summary>
 public sealed class AboutWindow : Window
 {
     /// <summary>Where Crea lives.</summary>
@@ -45,6 +45,7 @@ public sealed class AboutWindow : Window
             Width = 380,
             Children =
             {
+                new Image { Source = AppIcon.Logo, Width = 128, Height = 128, HorizontalAlignment = HorizontalAlignment.Center },
                 new TextBlock { Text = "Crea", FontSize = 26, FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center },
                 new TextBlock { Text = Program.ProductVersion, Opacity = 0.75, HorizontalAlignment = HorizontalAlignment.Center },
                 new TextBlock { Text = AppText.Get("AboutComments"), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center },

@@ -1,3 +1,5 @@
+<p align="center"><img src="packaging/icons/crea-256.png" alt="Crea's icon" width="128" height="128"></p>
+
 # Crea
 
 Crea is a desktop news aggregator for RSS, Atom and other feeds. It is a port of

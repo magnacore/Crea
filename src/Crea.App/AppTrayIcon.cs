@@ -1,7 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Media;
-using Avalonia.Media.Imaging;
 using Crea.Sdk;
 
 namespace Crea.App;
@@ -19,13 +17,16 @@ public sealed class AppTrayIcon : ITrayIcon
     /// <param name="tooltip">The tooltip.</param>
     public AppTrayIcon(string tooltip)
     {
-        _icon = new TrayIcon { ToolTipText = tooltip, Icon = new WindowIcon(DrawIcon()), Menu = _menu, IsVisible = true };
+        _icon = new TrayIcon { ToolTipText = tooltip, Icon = AppIcon.Tray, Menu = _menu, IsVisible = true };
         _icon.Clicked += (_, e) => Clicked?.Invoke(this, e);
         Icons.Add(_icon);
     }
 
     /// <inheritdoc />
     public event EventHandler? Clicked;
+
+    /// <summary>The Avalonia tray icon behind this one (tests).</summary>
+    internal TrayIcon Native => _icon;
 
     private static TrayIcons Icons
     {
@@ -70,22 +71,5 @@ public sealed class AppTrayIcon : ITrayIcon
         _icon.IsVisible = false;
         Icons.Remove(_icon);
         _icon.Dispose();
-    }
-
-    /// <summary>Crea's feed glyph on an orange square (no image files are shipped).</summary>
-    private static Bitmap DrawIcon()
-    {
-        RenderTargetBitmap bitmap = new(new PixelSize(64, 64), new Vector(96, 96));
-        using DrawingContext context = bitmap.CreateDrawingContext();
-        context.DrawRectangle(new SolidColorBrush(Color.FromRgb(0xEE, 0x80, 0x22)), null, new RoundedRect(new Rect(0, 0, 64, 64), 12));
-        if (Application.Current?.TryFindResource("IconFeed", out object? resource) == true && resource is Geometry glyph)
-        {
-            using (context.PushTransform(Matrix.CreateScale(2, 2) * Matrix.CreateTranslation(8, 8)))
-            {
-                context.DrawGeometry(Brushes.White, null, glyph);
-            }
-        }
-
-        return bitmap;
     }
 }
