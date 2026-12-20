@@ -1,10 +1,15 @@
 <!-- The application: Fluent theme following Crea's theme rule (set in code), and shared icons. -->
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:Crea.App"
              x:Class="Crea.App.App"
              RequestedThemeVariant="Dark">
   <Application.Styles>
     <FluentTheme />
+    <!-- Every window, dialogs included, carries Crea's icon. -->
+    <Style Selector=":is(Window)">
+      <Setter Property="Icon" Value="{x:Static app:AppIcon.Window}" />
+    </Style>
     <!-- Dialog tabs at the size of liferea's notebook tabs, not Fluent's page headers. -->
     <Style Selector="TabItem">
       <Setter Property="FontSize" Value="15" />

@@ -20,3 +20,6 @@ coverage/
 
 # Local-only inputs (personal feed lists must never be committed)
 *.local.opml
+
+# Python bytecode (tools/*.py)
+__pycache__/
