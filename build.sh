@@ -18,7 +18,11 @@
 #                               Check, build the AppImage and the Windows zip, and publish them
 #                               (with SHA256SUMS) as the GitHub release of the tag on HEAD.
 #                               --dry-run does everything but publish. A published release
-#                               removes artifacts/ (the publish intermediates) afterwards.
+#                               then runs `clean`.
+#   ./build.sh clean            Reclaim disk space: remove what any build recreates (artifacts/,
+#                               every project's bin/ and obj/, test results, other runtimes'
+#                               publish folders, the Windows zip and SHA256SUMS in dist/). Keeps
+#                               publish/<rid> (`crea` runs from it) and dist/'s AppImage.
 #
 # Anything else is passed to `dotnet build`, so `./build.sh --no-restore` works.
 #
@@ -111,6 +115,12 @@ cmd_publish() {
     [[ "$rid" == win-* ]] && exe="$staging/crea.exe"
     [[ -f "$exe" ]] || die "publish produced no crea executable in $staging"
     [[ ! -e "$staging/plugin.json" ]] || die "a plugin manifest landed beside crea; plugin files belong in plugins/<id>"
+    # A copy step that joins the folder and a file name without a separator writes beside the
+    # folder ("win-x64.staginglibcef.dll"): hundreds of MB of Chromium nobody packages.
+    local -a beside=()
+    mapfile -t beside < <(compgen -G "$staging?*" || true)
+    [[ ${#beside[@]} -eq 0 ]] \
+        || die "publish wrote beside $staging (e.g. $(basename "${beside[0]}")): a copy step lost its path separator; ./build.sh clean removes them"
 
     # The licence travels with the binary: Crea is GPL-2.0-or-later as a port of liferea.
     cp COPYING "$staging/"
@@ -313,11 +323,53 @@ cmd_release() {
     # --verify-tag: never let gh create the tag from the remote's default branch.
     gh release create "$tag" "$image" "$zip" "$ROOT/dist/SHA256SUMS" --verify-tag --title "Crea $version" --notes-from-tag
 
-    # Released: the publish intermediates (artifacts/, build output only, gitignored) have done
-    # their job; the next build recreates them. Not after a failure or a dry run (set -e stops
-    # before this line), where they make the retry quicker.
-    rm -rf -- "$ROOT/artifacts"
-    echo "Removed artifacts/ (publish intermediates)"
+    # Released: the build output has done its job and the packages are on the release page.
+    # Not after a failure or a dry run (set -e stops before this line), where it makes the retry
+    # quicker.
+    cmd_clean
+}
+
+# Removes one piece of build output, only if git ignores it and it holds no tracked file: the
+# guard that keeps a mistake in a path list from deleting source or a personal file.
+remove_build_output() {
+    local path="$1"
+    [[ -e "$path" || -L "$path" ]] || return 0
+    case "$(realpath -m -- "$path")" in
+        "$ROOT"/?*) ;;
+        *) die "refusing to remove $path: it is outside the repository" ;;
+    esac
+    git -C "$ROOT" check-ignore -q -- "$path" || die "refusing to remove $path: git does not ignore it"
+    [[ -z "$(git -C "$ROOT" ls-files -- "$path")" ]] || die "refusing to remove $path: it holds tracked files"
+    rm -rf -- "$path"
+}
+
+# Reclaims disk space after a release (or whenever asked): everything here is recreated by the
+# next build, test, publish or package. Kept: publish/<this machine's rid>, which `crea` runs
+# from, and dist/'s AppImages, the builds the user tests (each `appimage` replaces them).
+cmd_clean() {
+    local before after rid path
+    rid="$(target_rid)"
+    before="$(du -sm "$ROOT" | cut -f1)"
+
+    remove_build_output "$ROOT/artifacts"
+    remove_build_output "$ROOT/TestResults"
+    remove_build_output "$ROOT/coverage"
+    # Every project's build output (src/, tests/, plugins/), found by its project file.
+    while IFS= read -r -d '' path; do
+        remove_build_output "$(dirname "$path")/bin"
+        remove_build_output "$(dirname "$path")/obj"
+    done < <(find "$ROOT/src" "$ROOT/tests" "$ROOT/plugins" -name '*.csproj' -print0)
+    # Other runtimes' publish folders and leftovers (staging folders of an interrupted publish).
+    for path in "$ROOT"/publish/* "$ROOT"/publish/.[!.]*; do
+        [[ "$path" == "$ROOT/publish/$rid" ]] || remove_build_output "$path"
+    done
+    # dist/: everything but the AppImages (the zip and SHA256SUMS are on the release page).
+    for path in "$ROOT"/dist/* "$ROOT"/dist/.[!.]*; do
+        [[ "$path" == *.AppImage ]] || remove_build_output "$path"
+    done
+
+    after="$(du -sm "$ROOT" | cut -f1)"
+    echo "Cleaned build output: ${before} MB -> ${after} MB (kept publish/$rid and dist/*.AppImage)"
 }
 
 target="${1:-Debug}"
@@ -332,5 +384,6 @@ case "$target" in
     zip) cmd_zip "$@" ;;
     translations) cmd_translations "$@" ;;
     release) cmd_release "$@" ;;
+    clean) cmd_clean "$@" ;;
     *) exec "$DOTNET" build "$SOLUTION" "$target" "$@" ;;
 esac

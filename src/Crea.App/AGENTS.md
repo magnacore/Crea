@@ -26,7 +26,7 @@ The desktop application: the Avalonia window that draws `Crea.Presentation`, Cre
 - **Schemes:** `crea:` is standard, secure and local; no scheme is fetch- or CORS-enabled and no answer carries CORS headers, so web pages cannot read Crea's pages. Crea's pages load at `crea://page/<n>`.
 - **Theme:** Linux reads the portal (`FreedesktopColorSchemeMonitor`), Windows and macOS Avalonia's platform settings; `MainViewModel.ApplyColorScheme` decides; web pages get it as `prefers-color-scheme` through DevTools emulation.
 - **CefGlue types stay in this project**; everything else talks to `IWebContentView`.
-- **Publish:** `CefRedist<Rid>TargetDir` points CEF's copy at `$(PublishDir)` while publishing.
+- **Publish:** `CefRedistLinux<Arch>TargetDir` points the Linux CEF copy at `$(PublishDir)` while publishing; the Windows packages copy on publish themselves, and redirecting theirs writes Chromium beside the publish folder.
 - **Bundled plugins:** `plugins/Bundled.targets` (imported here) builds them and copies each to `$(OutDir)plugins/<id>`; `build.sh publish` publishes them to `publish/<rid>/plugins/<id>`.
 - `CREA_CEF_LOG=<file>` writes Chromium's log to that file.
 - Full rules and symptoms: `.claude/skills/cefglue-avalonia/SKILL.md`.
