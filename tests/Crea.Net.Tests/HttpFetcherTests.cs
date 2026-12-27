@@ -39,6 +39,31 @@ public sealed class HttpFetcherTests
     }
 
     [Fact]
+    public async Task AsksForHttp2AndAcceptsLess()
+    {
+        ScriptedHandler handler = ScriptedHandler.Always();
+        await Fetch(Fetcher(handler), new UpdateRequest("https://example.com/feed"));
+
+        Assert.Equal(HttpVersion.Version20, handler.Requests[0].Version);
+        Assert.Equal(HttpVersionPolicy.RequestVersionOrLower, handler.Requests[0].VersionPolicy);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheNetworkHandlerSharesConnectionsWithinLimits(bool useProxy)
+    {
+        using SocketsHttpHandler handler = HttpFetcher.CreateHandler(useProxy);
+
+        Assert.Equal(useProxy, handler.UseProxy);
+        Assert.Equal(HttpFetcher.MaxConnectionsPerServer, handler.MaxConnectionsPerServer);
+        Assert.InRange(HttpFetcher.MaxConnectionsPerServer, 2, 16);
+        Assert.True(handler.EnableMultipleHttp2Connections);
+        Assert.False(handler.AllowAutoRedirect); // redirects are followed by the fetcher, which tracks permanent moves
+        Assert.False(handler.UseCookies);
+    }
+
+    [Fact]
     public async Task ConditionalRequestCarriesValidatorsAndAim()
     {
         ScriptedHandler handler = ScriptedHandler.Always();

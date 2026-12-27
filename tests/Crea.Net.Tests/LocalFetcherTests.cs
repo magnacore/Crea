@@ -31,6 +31,19 @@ public sealed class LocalFetcherTests : IDisposable
 
     private static string Text(UpdateResult result) => Encoding.UTF8.GetString(result.Data ?? []);
 
+    [Theory]
+    [InlineData("https://www.youtube.com/feeds/videos.xml?channel_id=x", null, true)]
+    [InlineData("http://example.com/feed", null, true)]
+    [InlineData("HTTPS://example.com/feed", null, true)]
+    [InlineData("gopher://gopher.example/1/", null, true)]
+    [InlineData("https://example.com/feed", "xsltproc filter.xsl -", false)] // a command runs on the result
+    [InlineData("|echo <rss/>", null, false)]
+    [InlineData("/home/someone/feed.xml", null, false)]
+    [InlineData("file:///home/someone/feed.xml", null, false)]
+    [InlineData("feed.xml", null, false)]
+    public void OnlyWebDownloadsWaitOnTheNetwork(string source, string? filter, bool expected) =>
+        Assert.Equal(expected, _fetcher.WaitsOnNetwork(new UpdateRequest(source) { FilterCommand = filter }));
+
     [Fact]
     public async Task File_IsReadFromPathOrFileUrl()
     {
