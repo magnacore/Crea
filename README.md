@@ -11,7 +11,7 @@ Ctrl on macOS). It reads and writes Liferea's OPML feed lists, so you can move y
 over unchanged. Where Crea behaves differently, usually to fix a Liferea bug, the reason is
 recorded in [docs/divergences.md](docs/divergences.md).
 
-**Status:** 0.2.1 is the current release. The Linux AppImage is the tested package. The Windows zip
+**Status:** 0.2.2 is the current release. The Linux AppImage is the tested package. The Windows zip
 is a preview: CI starts it and runs Crea's tests on Windows, but it has had little use there yet.
 There is no macOS package yet (Crea's tests pass on macOS).
 
@@ -19,7 +19,8 @@ There is no macOS package yet (Crea's tests pass on macOS).
 
 - **Feeds:** RSS 0.9x/1.0/2.0, Atom, RDF, every namespace Liferea reads (Media RSS, Dublin Core,
   iTunes, Slash, …), HTML5 and JSON-LD pages, gopher, feed autodiscovery, command and filter
-  sources.
+  sources. Feeds download many at a time over HTTP/2 where offered, so a few hundred update in
+  seconds.
 - **YouTube:** channel feeds show the video's thumbnail and its description.
 - **Organising:** folders, search folders with rules, news bins, unread counts, mark all read,
   item flags, per-feed sorting (by date, title, feed or status, and reversed), cache limits.
@@ -51,15 +52,15 @@ Download the packages from the [releases page](https://github.com/magnacore/Crea
 **Linux (AppImage):**
 
 ```sh
-chmod +x Crea-0.2.1-x86_64.AppImage
-./Crea-0.2.1-x86_64.AppImage
+chmod +x Crea-0.2.2-x86_64.AppImage
+./Crea-0.2.2-x86_64.AppImage
 ```
 
 It contains everything Crea needs, including the .NET runtime and Chromium. Running it needs FUSE
 3 (`fusermount3` from the `fuse3` package). Without FUSE, run
-`./Crea-0.2.1-x86_64.AppImage --appimage-extract-and-run`.
+`./Crea-0.2.2-x86_64.AppImage --appimage-extract-and-run`.
 
-**Windows (preview):** unzip `Crea-0.2.1-win-x64.zip` and run `crea.exe` in the folder it
+**Windows (preview):** unzip `Crea-0.2.2-win-x64.zip` and run `crea.exe` in the folder it
 creates.
 
 Crea keeps its data in the usual places for each system:
@@ -89,10 +90,11 @@ You need the .NET 10 SDK. Everything goes through `build.sh`:
 ./build.sh publish            # self-contained release build in publish/<runtime>/
 ./build.sh appimage           # dist/Crea-<version>-<arch>.AppImage (needs appimagetool)
 CREA_RID=win-x64 ./build.sh zip   # the Windows zip, from any system
+./build.sh clean              # remove build output the next build recreates
 ```
 
-`./build.sh release` checks the tree, the tag, the versions and the manual, builds the packages
-and publishes them as a GitHub release.
+`./build.sh release` checks the tree, the tag, the versions and the manual, builds the packages,
+publishes them as a GitHub release, then runs `clean`.
 
 ## For developers
 

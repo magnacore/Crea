@@ -152,4 +152,14 @@ public interface IUpdateFetcher
     /// <param name="cancellationToken">Cancels the fetch.</param>
     /// <returns>The result.</returns>
     Task<UpdateResult> FetchAsync(UpdateRequest request, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Whether fetching <paramref name="request"/> mostly waits on the network rather than keeping a
+    /// worker busy (a download, not a command or a file). <see cref="UpdateQueue"/> runs such requests
+    /// many at a time instead of one per <c>max-update-threads</c> worker, as liferea's workers only
+    /// started a download and moved on. Requests it is unsure of are not network-bound.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <returns>True for a download that only waits on the network.</returns>
+    bool WaitsOnNetwork(UpdateRequest request) => false;
 }
