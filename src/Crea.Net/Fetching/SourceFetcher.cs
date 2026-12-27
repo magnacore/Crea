@@ -100,6 +100,21 @@ public sealed class SourceFetcher(HttpFetcher http, TimeSpan commandTimeout) : I
             : result;
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// http(s) and gopher downloads, unless a filter command runs on the result: commands and
+    /// local files keep a worker busy, so they stay within <c>max-update-threads</c>.
+    /// </remarks>
+    public bool WaitsOnNetwork(UpdateRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        string source = request.Source;
+        bool download = source.StartsWith("gopher://", StringComparison.Ordinal)
+            || source.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+            || source.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+        return download && request.FilterCommand is not { Length: > 0 };
+    }
+
     private Task<UpdateResult> FetchRawAsync(UpdateRequest request, CancellationToken cancellationToken)
     {
         string source = request.Source;

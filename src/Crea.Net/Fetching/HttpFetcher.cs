@@ -22,6 +22,12 @@ public sealed class HttpFetcher : IDisposable
     /// <summary>The largest download accepted.</summary>
     public const int MaxResponseBytes = 50 * 1024 * 1024;
 
+    /// <summary>
+    /// Connections to one server. HTTP/2 servers take many downloads over each connection; an
+    /// HTTP/1.1 server hosting many feeds gets at most this many at once, as a browser would.
+    /// </summary>
+    public const int MaxConnectionsPerServer = 6;
+
     private readonly HttpClient _proxied;
     private readonly HttpClient _direct;
     private readonly NetworkPreferences _preferences;
@@ -149,7 +155,10 @@ public sealed class HttpFetcher : IDisposable
         }
     }
 
-    private static HttpMessageHandler CreateHandler(bool useProxy) => new SocketsHttpHandler
+    /// <summary>The real network handler (liferea's libsoup session: 30 s idle timeout).</summary>
+    /// <param name="useProxy">Whether requests go through the system proxy.</param>
+    /// <returns>The handler.</returns>
+    internal static SocketsHttpHandler CreateHandler(bool useProxy) => new()
     {
         UseProxy = useProxy,
         AllowAutoRedirect = false,
@@ -157,6 +166,9 @@ public sealed class HttpFetcher : IDisposable
         AutomaticDecompression = DecompressionMethods.All,
         PooledConnectionIdleTimeout = TimeSpan.FromSeconds(30),
         ConnectTimeout = TimeSpan.FromSeconds(30),
+        MaxConnectionsPerServer = MaxConnectionsPerServer,
+        // A server's stream limit (often 100) is no ceiling: another connection opens beside the first.
+        EnableMultipleHttp2Connections = true,
     };
 
     private static (string? User, string? Password) Credentials(UpdateRequest request, Uri uri)
@@ -183,7 +195,9 @@ public sealed class HttpFetcher : IDisposable
 
     private HttpRequestMessage BuildMessage(UpdateRequest request, HttpMethod method, Uri uri, bool sameHost, (string? User, string? Password) basic)
     {
-        HttpRequestMessage message = new(method, uri);
+        // HTTP/2 where the server offers it (over TLS), so many feeds from one host (YouTube's)
+        // share one connection as they did in liferea's libsoup; HTTP/1.1 otherwise.
+        HttpRequestMessage message = new(method, uri) { Version = HttpVersion.Version20, VersionPolicy = HttpVersionPolicy.RequestVersionOrLower };
         HttpRequestHeaders headers = message.Headers;
         headers.TryAddWithoutValidation("User-Agent", _userAgent);
         if (request.LastModified is not null)
